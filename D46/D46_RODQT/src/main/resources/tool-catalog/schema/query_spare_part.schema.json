@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tool-catalog/schema/query_spare_part.schema.json",
+  "name": "query_spare_part",
+  "description": "查询设备备件信息。该数据面 UNAVAILABLE（语料层之外无备件字段与库存表），正常调用返回 TOOL_DATA_UNAVAILABLE。何时用：用户询问备件型号/库存（预期得到'数据面未建立'的诚实回答）。何时不该用：下单采购或修改备件台账（写面被结构性禁止）。",
+  "x-tool-risk": "R1_READONLY_STATIC",
+  "x-side-effect": "NONE",
+  "x-timeout-millis": 3000,
+  "x-permission-rule": "AccessGuard.require + 同 search_fault_manual 的归因过滤；通过后→TOOL_DATA_UNAVAILABLE",
+  "x-data-availability": "UNAVAILABLE",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["deviceModel"],
+  "properties": {
+    "deviceModel": {
+      "type": "string",
+      "description": "设备型号（必填）。允许字母数字、空格、点、下划线、连字符，最长 64。",
+      "pattern": "^[A-Za-z0-9 ._-]{1,64}$"
+    },
+    "partKeyword": {
+      "type": "string",
+      "description": "可选备件关键字，1-64 字符。",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9 ._一-龥-]{1,64}$"
+    }
+  }
+}
