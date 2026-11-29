@@ -1,0 +1,24 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< org.ai.m4.qw:D46_RODQT >-----------------------
+[INFO] Building D46_RODQT 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] The artifact mysql:mysql-connector-java:jar:8.0.33 has been relocated to com.mysql:mysql-connector-j:jar:8.0.33: MySQL Connector/J artifacts moved to reverse-DNS compliant Maven 2+ coordinates.
+[INFO] 
+[INFO] --- dependency:3.8.1:tree (default-cli) @ D46_RODQT ---
+[WARNING] The artifact mysql:mysql-connector-java:jar:8.0.33 has been relocated to com.mysql:mysql-connector-j:jar:8.0.33: MySQL Connector/J artifacts moved to reverse-DNS compliant Maven 2+ coordinates.
+[INFO] org.ai.m4.qw:D46_RODQT:jar:1.0-SNAPSHOT
+[INFO] +- com.alibaba:dashscope-sdk-java:jar:2.23.6:compile
+[INFO] |  \- com.github.victools:jsonschema-generator:jar:4.38.0:compile
+[INFO] \- com.openai:openai-java:jar:4.107.0:compile
+[INFO]    \- com.openai:openai-java-client-okhttp:jar:4.107.0:compile
+[INFO]       \- com.openai:openai-java-core:jar:4.107.0:compile
+[INFO]          +- com.github.victools:jsonschema-module-jackson:jar:4.38.0:compile
+[INFO]          \- com.github.victools:jsonschema-module-swagger-2:jar:4.38.0:compile
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.446 s
+[INFO] Finished at: 2026-11-29T11:22:57+08:00
+[INFO] ------------------------------------------------------------------------

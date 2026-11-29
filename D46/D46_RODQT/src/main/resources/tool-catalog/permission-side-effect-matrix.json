@@ -1,7 +1,7 @@
 {
   "matrixVersion": "v1",
-  "catalogVersion": "v1",
-  "updatedAt": "2026-11-28",
+  "catalogVersion": "v2",
+  "updatedAt": "2026-11-29",
   "columnOrder": ["toolName", "riskLevel", "sideEffect", "allowedFields", "forbiddenFields", "required", "valueDomains", "identityRequirement", "scopeAxes", "crossTenantHandling", "idempotency", "timeoutDefaultMillis", "timeoutMaxMillis", "retryPolicy", "maxResultItems", "auditFields", "allowedResultCodes", "dataAvailability", "requiresAuthorization", "evidenceAnchor"],
   "rows": [
     {
@@ -44,7 +44,7 @@
         "faultCode": "^[A-Z0-9._-]{1,32}$"
       },
       "identityRequirement": "AccessGuard.require",
-      "scopeAxes": "设备轴：PermissionScope.deviceIds 精确命中或 ALL 哨兵；租户轴由身份上下文固定，入参禁传",
+      "scopeAxes": "设备轴：PermissionScope.deviceIds 精确命中或 ALL 哨兵；租户轴由身份上下文固定，入参禁传；D46 会话轴：owner=ctx.actorUserId 服务端取，聚合读跨 owner 结构不可达（KP3）",
       "crossTenantHandling": "不命中→TOOL_DENIED_SCOPE + 台账留痕 + 响应与不存在同型（items=[]、resultCount=0、msg 无存在性断言）",
       "idempotency": "只读恒等",
       "timeoutDefaultMillis": 3000,
@@ -52,10 +52,10 @@
       "retryPolicy": "不重试",
       "maxResultItems": 5,
       "auditFields": ["同上 21 列", "targetRef=deviceId 的 sha256 摘要（R2 全摘要化，KP6）"],
-      "allowedResultCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_DATA_UNAVAILABLE", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_SCOPE"],
-      "dataAvailability": "SESSION_SCOPED",
+      "allowedResultCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_DATA_UNAVAILABLE", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_SCOPE", "TOOL_TIMEOUT", "TOOL_UPSTREAM_ERROR"],
+      "dataAvailability": "SESSION_DERIVED",
       "requiresAuthorization": "否",
-      "evidenceAnchor": "F09 无台账表；F10 EquipmentFacts；F06 scope 代数 L48-60"
+      "evidenceAnchor": "D46/D-02 会话派生适配器；F10 EquipmentFacts；F06 scope 代数 L48-60；requireOwnedSession L283"
     },
     {
       "toolName": "query_ticket",

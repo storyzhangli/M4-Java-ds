@@ -43,3 +43,6 @@ Thumbs.db
 /docs/temp_docs/
 # 评测器 `out` 目录忽略
 /docs/evidence/D37/evaluator/out/
+
+# D46-R02: 模块级 temp_docs（tool 台账 CWD 相对落盘防误提交）
+/D46/D46_RODQT/docs/temp_docs/

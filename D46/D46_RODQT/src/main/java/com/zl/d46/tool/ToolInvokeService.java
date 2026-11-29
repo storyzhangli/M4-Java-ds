@@ -39,6 +39,14 @@ public final class ToolInvokeService {
     @FunctionalInterface
     public interface ToolPortExecutor {
         List<?> execute(Map<String, Object> args) throws Exception;
+
+        /**
+         * D46-R02（D-04 补线）：携带服务端调用上下文的一等执行面。默认委托单参面，
+         * 存量 lambda 零破坏；需要 ctx 的端口（equipment）覆写本法。
+         */
+        default List<?> execute(Map<String, Object> args, ToolCallContext ctx) throws Exception {
+            return execute(args);
+        }
     }
 
     /** 写语义动词黑名单（T-P09：未注册名命中写语义→SIDE_EFFECT_FORBIDDEN，否则 UNKNOWN）。 */
@@ -137,14 +145,8 @@ public final class ToolInvokeService {
                     "无权访问该资源", started, spec.timeoutMillis(), traceId, requestId,
                     request.args());
         } catch (RetrievalException e) {
-            ToolReasonCode code = "AUTH_FORBIDDEN".equals(errorCodeOf(e))
-                    && "query_ticket".equals(toolName)
-                    ? ToolReasonCode.TOOL_DENIED_ROLE
-                    : "AUTH_CONTEXT_MISSING".equals(errorCodeOf(e))
-                            ? ToolReasonCode.TOOL_DENIED_CONTEXT
-                            : ToolReasonCode.TOOL_DENIED_SCOPE;
-            return denied(toolName, code, "无权访问该资源", started, spec.timeoutMillis(),
-                    traceId, requestId, request.args());
+            return denied(toolName, mapAuthDeniedCode(toolName, e), "无权访问该资源",
+                    started, spec.timeoutMillis(), traceId, requestId, request.args());
         }
 
         // G4 副作用+执行预算
@@ -160,10 +162,12 @@ public final class ToolInvokeService {
         }
 
         final AuthContext snapshot = AuthContextHolder.snapshot();
+        // D46-R02：ctx 同步段构造（ThreadLocal 存活），经双参面下传端口——D-04 接线闭合
+        final ToolCallContext toolCtx = buildContext(traceId, requestId);
         CompletableFuture<List<?>> future = CompletableFuture.supplyAsync(() -> {
             AuthContextHolder.restore(snapshot); // F08 跨线程身份快照-恢复
             try {
-                return executor.execute(request.args());
+                return executor.execute(request.args(), toolCtx);
             } catch (RuntimeException e) {
                 throw e;
             } catch (Exception e) {
@@ -182,6 +186,12 @@ public final class ToolInvokeService {
                     List.of(), 0, started, "ALLOW", traceId, requestId, auth, request.args());
         } catch (ExecutionException e) {
             Throwable cause = e.getCause() == null ? e : e.getCause();
+            if (cause instanceof RetrievalException re) {
+                // D46/D-15：端口线程抛出的 AUTH_* 复用 G3 同一码表映射（D46-R02 提取
+                // mapAuthDeniedCode 与同步段共用，判定权威仍只在 service，H5）。
+                return denied(toolName, mapAuthDeniedCode(toolName, re), "无权访问该资源",
+                        started, spec.timeoutMillis(), traceId, requestId, request.args());
+            }
             if (cause instanceof DataUnavailableException) {
                 return finish(toolName, spec, ToolStatus.UNSUPPORTED,
                         ToolReasonCode.TOOL_DATA_UNAVAILABLE,
@@ -331,7 +341,22 @@ public final class ToolInvokeService {
         }
         return new ToolCallContext(traceId, auth.userId(), auth.tenantId(),
                 auth.isAdmin() ? "ADMIN" : "USER",
-                policyService.scopeFor(auth), requestId, Instant.now());
+                policyService == null ? null : policyService.scopeFor(auth), // D46-R02 null 防御
+                requestId, Instant.now());
+    }
+
+    /**
+     * D46-R02：AUTH_* → 拒绝码表唯一映射点（同步段 G3 与异步段 cause 承接共用，去重）。
+     */
+    private static ToolReasonCode mapAuthDeniedCode(String toolName, RetrievalException e) {
+        String code = errorCodeOf(e);
+        if ("AUTH_FORBIDDEN".equals(code) && "query_ticket".equals(toolName)) {
+            return ToolReasonCode.TOOL_DENIED_ROLE;   // T-P04 admin 面
+        }
+        if ("AUTH_CONTEXT_MISSING".equals(code)) {
+            return ToolReasonCode.TOOL_DENIED_CONTEXT;
+        }
+        return ToolReasonCode.TOOL_DENIED_SCOPE;      // 含 equipment 跨 owner 同型异常
     }
 
     /** 链预算声明（D46 多工具编排消费；本轮单调用=单工具，预算=超时同值）。 */

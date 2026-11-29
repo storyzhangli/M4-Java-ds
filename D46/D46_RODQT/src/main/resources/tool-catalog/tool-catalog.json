@@ -1,8 +1,8 @@
 {
-  "catalogVersion": "v1",
+  "catalogVersion": "v2",
   "catalogId": "d46-tool-catalog",
-  "module": "D46/D46_TC_PASM",
-  "updatedAt": "2026-11-28",
+  "module": "D46/D46_RODQT",
+  "updatedAt": "2026-11-29",
   "policy": {
     "riskLevels": ["R1_READONLY_STATIC", "R2_READONLY_SCOPED", "R3_WRITE_FORBIDDEN"],
     "sideEffects": ["NONE", "AUDIT_ONLY", "REMOTE_READ", "DB_WRITE"],
@@ -40,7 +40,7 @@
     {
       "toolName": "get_device_status",
       "title": "设备状态检索",
-      "description": "查询设备当前运行状态。仅回显服务端会话内已确认的设备事实（型号/标识/故障码/观测症状），本阶段无设备台账主数据源。何时用：用户询问某台设备现状且会话内已出现该设备标识。何时不该用：需要历史趋势、跨租户设备、或工单/备件信息时。",
+      "description": "查询设备当前运行状态。仅回显服务端会话历史用户消息重算出的设备事实（型号/标识/故障码/观测症状），来源为会话重算（SESSION_DERIVED），本阶段无设备台账主数据源。何时用：用户询问某台设备现状且会话内已出现该设备标识。何时不该用：需要历史趋势、跨租户设备、或工单/备件信息时。",
       "riskLevel": "R2_READONLY_SCOPED",
       "sideEffect": "NONE",
       "timeoutMillis": 3000,
@@ -51,11 +51,11 @@
       "oneOfGroups": [["deviceId", "deviceModel"]],
       "schemaRef": "classpath:tool-catalog/schema/get_device_status.schema.json",
       "port": "EquipmentQueryPort",
-      "dataAvailability": "SESSION_SCOPED",
-      "possibleReasonCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_SCOPE", "TOOL_DATA_UNAVAILABLE"],
-      "permissionRule": "AccessGuard.require + PermissionScope.deviceIds 精确命中或 ALL 哨兵；跨租户→TOOL_DENIED_SCOPE 且响应与不存在同型（KP4）",
+      "dataAvailability": "SESSION_DERIVED",
+      "possibleReasonCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_SCOPE", "TOOL_DATA_UNAVAILABLE", "TOOL_TIMEOUT", "TOOL_UPSTREAM_ERROR"],
+      "permissionRule": "AccessGuard.require + PermissionScope.deviceIds 精确命中或 ALL 哨兵；跨租户→TOOL_DENIED_SCOPE 且响应与不存在同型（KP4）；D46 增会话归属轴：requireOwnedSession 不存在/无权同一异常→AUTH_FORBIDDEN→TOOL_DENIED_SCOPE（KP3/D-04）",
       "auditAction": "invoke.get_device_status",
-      "evidenceAnchor": "F09 无设备台账表；F10 EquipmentFacts record 9 字段；F06 PermissionScope.deviceIds"
+      "evidenceAnchor": "D46/D-02 SessionDerivedEquipmentAdapter；F10 EquipmentFacts record 9 字段；F06 PermissionScope.deviceIds；requireOwnedSession L283"
     },
     {
       "toolName": "query_ticket",

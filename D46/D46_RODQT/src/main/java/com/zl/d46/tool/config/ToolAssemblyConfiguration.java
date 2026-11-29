@@ -2,8 +2,11 @@ package com.zl.d46.tool.config;
 
 import com.zl.d46.access.AccessGuard;
 import com.zl.d46.access.AccessPolicyService;
+import com.zl.d46.equipment.EquipmentInformationExtractor;
+import com.zl.d46.history.ChatHistoryService;
 import com.zl.d46.knowledge.KnowledgeRetrievalService;
 import com.zl.d46.tool.ToolArgumentValidator;
+import com.zl.d46.tool.ToolCallContext;
 import com.zl.d46.tool.ToolCatalog;
 import com.zl.d46.tool.ToolCatalogLoader;
 import com.zl.d46.tool.ToolCatalogService;
@@ -11,9 +14,10 @@ import com.zl.d46.tool.ToolInvokeService;
 import com.zl.d46.tool.adapter.DisabledSparePartQueryAdapter;
 import com.zl.d46.tool.adapter.DisabledTicketQueryAdapter;
 import com.zl.d46.tool.adapter.KnowledgeManualSearchAdapter;
-import com.zl.d46.tool.adapter.SessionScopedEquipmentAdapter;
+import com.zl.d46.tool.adapter.SessionDerivedEquipmentAdapter;
 import com.zl.d46.tool.audit.ToolCallLedger;
 import com.zl.d46.tool.port.EquipmentQueryPort;
+import com.zl.d46.tool.port.HistorySessionEquipmentFactReader;
 import com.zl.d46.tool.port.FaultManualSearchPort;
 import com.zl.d46.tool.port.SparePartQueryPort;
 import com.zl.d46.tool.port.TicketQueryPort;
@@ -72,8 +76,11 @@ public class ToolAssemblyConfiguration {
     }
 
     @Bean
-    public EquipmentQueryPort equipmentQueryPort() {
-        return SessionScopedEquipmentAdapter.empty(); // 无会话事实源=EMPTY 诚实口径（H4）
+    public EquipmentQueryPort equipmentQueryPort(ObjectProvider<ChatHistoryService> historyProvider,
+                                                 EquipmentInformationExtractor extractor) {
+        // D46/D-02(A2)：空心 .empty() → 会话派生真数据源（extractor+history 复用，禁建表 H1）
+        return new SessionDerivedEquipmentAdapter(new HistorySessionEquipmentFactReader(historyProvider),
+                extractor);
     }
 
     @Bean
@@ -105,9 +112,7 @@ public class ToolAssemblyConfiguration {
                 "search_fault_manual", args -> manualPort.searchManual(new ManualSearchArgs(
                         str(args, "query"), str(args, "documentId"), str(args, "section"),
                         intOrNull(args, "topK"))),
-                "get_device_status", args -> equipmentPort.lookupEquipmentStatus(
-                        new EquipmentQueryArgs(str(args, "deviceId"), str(args, "deviceModel"),
-                                str(args, "faultCode"))),
+                "get_device_status", equipmentExecutor(equipmentPort),
                 "query_ticket", args -> ticketPort.queryTicket(new TicketQueryArgs(
                         str(args, "deviceIdentifier"), str(args, "faultCode"), str(args, "category"))),
                 "query_spare_part", args -> sparePort.querySparePart(new SparePartQueryArgs(
@@ -126,14 +131,38 @@ public class ToolAssemblyConfiguration {
         return v == null ? null : String.valueOf(v);
     }
 
+    /**
+     * D46-R02（D-04 接线闭合）：equipment 项以匿名类同时实现单/双参面——service 经
+     * 双参面把 ToolCallContext 下传端口重载；单参面保留为兼容兜底（ThreadLocal 现取）。
+     * 提取为 static 使件可被测试直接构造（ctx 独立通路断言，不依赖 Spring 容器）。
+     */
+    public static ToolInvokeService.ToolPortExecutor equipmentExecutor(EquipmentQueryPort port) {
+        return new ToolInvokeService.ToolPortExecutor() {
+            @Override
+            public List<?> execute(Map<String, Object> args) {
+                return port.lookupEquipmentStatus(toQueryArgs(args));
+            }
+
+            @Override
+            public List<?> execute(Map<String, Object> args, ToolCallContext ctx) {
+                return port.lookupEquipmentStatus(toQueryArgs(args), ctx);
+            }
+        };
+    }
+
+    private static EquipmentQueryArgs toQueryArgs(Map<String, Object> args) {
+        return new EquipmentQueryArgs(str(args, "deviceId"), str(args, "deviceModel"),
+                str(args, "faultCode"));
+    }
+
     private static Integer intOrNull(Map<String, Object> args, String key) {
         Object v = args.get(key);
         return v instanceof Number n ? n.intValue() : null;
     }
 
-    /** 未被 Bean 化但保留装配说明：4 端口清单（防误删构造依赖）。 */
+    /** 未被 Bean 化但保留装配说明：4 端口清单（防误删构造依赖；D46-R02 修正 equipment 项为现行实现）。 */
     static List<Class<?>> registeredPorts() {
-        return List.of(KnowledgeManualSearchAdapter.class, SessionScopedEquipmentAdapter.class,
+        return List.of(KnowledgeManualSearchAdapter.class, SessionDerivedEquipmentAdapter.class,
                 DisabledTicketQueryAdapter.class, DisabledSparePartQueryAdapter.class);
     }
 }

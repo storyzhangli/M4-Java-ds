@@ -50,6 +50,10 @@
     -->
     <dependencyManagement>
         <dependencies>
+            <!-- D46/D-01(A1)：victools 三件 pin=4.38.0，解 dashscope 传递 4.31.1 nearest-wins 冲突（F01，零联网） -->
+            <dependency><groupId>com.github.victools</groupId><artifactId>jsonschema-generator</artifactId><version>4.38.0</version></dependency>
+            <dependency><groupId>com.github.victools</groupId><artifactId>jsonschema-module-jackson</artifactId><version>4.38.0</version></dependency>
+            <dependency><groupId>com.github.victools</groupId><artifactId>jsonschema-module-swagger-2</artifactId><version>4.38.0</version></dependency>
             <!--
                 D01 新增：Spring AI BOM（import 范围）。
                 统一约束 spring-ai-starter-model-deepseek 及其传递的 spring-ai-* 构件版本为 1.1.8；
