@@ -35,7 +35,9 @@ import static com.zl.d47.tool.ToolTestKit.providerOf;
  * 台账列序恒等 21 列；argsSha256 确定性可复算；remoteCalled=false（词面轨零远程）。
  *
  * <p>路线裁决（D-08"两路任一"）：本类走控制器直构（纯 JVM，等价 HTTP 面序列化前形态）；
- * ChatClient+mock ChatModel 第二路 NOT RUN（D46 教训：模型回环对证真目标零增益，登记）。</p>
+ * 模型回环路已于整改轮建成——见 KnowledgeToolChatClientMockTest（ChatClient + 脚本化
+ * ChatModel + 真实 DefaultToolCallingManager 闭环，任务书§9.2）；真实模型层仍 NOT RUN
+ * （全仓 ChatModel 实现=0，阻碍登记 docs/evidence/D47/e2e/real-model-tool-call.md）。</p>
  */
 class KnowledgeToolEndToEndTraceTest {
 

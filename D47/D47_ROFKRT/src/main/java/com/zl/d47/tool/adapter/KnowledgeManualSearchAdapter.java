@@ -3,10 +3,12 @@ package com.zl.d47.tool.adapter;
 import com.zl.d47.access.AccessGuard;
 import com.zl.d47.knowledge.KnowledgeChunk;
 import com.zl.d47.knowledge.KnowledgeRetrievalService;
+import com.zl.d47.knowledge.retrieval.RetrievalException;
 import com.zl.d47.rag.config.RagProperties;
 import com.zl.d47.rag.support.CitationText;
 import com.zl.d47.tool.port.DocumentAttributionPort;
 import com.zl.d47.tool.port.FaultManualSearchPort;
+import com.zl.d47.tool.port.model.AttributionStatus;
 import com.zl.d47.tool.port.model.DocumentAttribution;
 import com.zl.d47.tool.port.model.ManualHitView;
 import com.zl.d47.tool.port.model.ManualSearchArgs;
@@ -20,27 +22,44 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
 
 /**
- * 手册检索适配器——本迭代唯一 REAL 数据面（F11/F12）。
+ * 手册检索适配器——本迭代唯一 REAL 数据面（F11/F12；D47 专项整改重写）。
  *
- * <p><b>D47/D-05 决定性修复（F03 死分支复活）</b>：旧实现 {@code hasAttribution()}
- * 恒 false，catalog 声称的"逐命中 requireDocumentVisible"从未执行。现接入
- * {@link DocumentAttributionPort}（生产实现委托既有 knowledge_document 三列，
- * 零 DDL）：有归因命中必过 {@code AccessGuard.requireDocumentVisible}
- * （KP1 判定权威唯一，H2 零第二套比较）；越权仅丢弃该命中（保持部分可见语义），
- * 归因不可得＝公共教学语料显式放行（D10 沿用）并以日志面区分（§7.5）。</p>
+ * <p><b>整改一（权限前移）</b>：归因/guard/参数谓词合并为候选过滤器，经
+ * {@link KnowledgeRetrievalService#search(String, Predicate)} 重载在<b>评分与
+ * maxSources 截断之前</b>逐片段生效——不可见文档不进候选池、不占 Top-K 名额
+ * （修复 §4.1 缺陷：旧流程截断先于过滤，排名靠后的合法命中"回不来"）。</p>
+ *
+ * <p><b>整改三（归因三态）</b>：{@link AttributionStatus} PUBLIC/ATTRIBUTED/
+ * UNKNOWN——UNKNOWN（表无记录/登记失效）fail-closed 丢弃，
+ * <b>不再等同公共放行</b>；PUBLIC 唯一依据=knowledge_document 无主登记行。
+ * 判定按 documentId 粒度 memo（查询生命周期内每文档至多判定一次）。</p>
+ *
+ * <p><b>整改四（异常分类）</b>：guard 异常仅 {@code AUTH_FORBIDDEN} 计为越权
+ * 丢弃（部分可见语义保留）；权限服务故障、空键等其余 RuntimeException
+ * <b>一律上抛</b>→ service 分码 TOOL_UPSTREAM_ERROR，禁止伪装成"该命中越权"
+ * 静默吞掉（PF-08/ATTR-05）。</p>
+ *
+ * <p>检索类型（整改二）：本工具=词面（LEXICAL）bigram 轨，零 Embedding 零网络；
+ * pgvector/VectorStore 在 M3 链路真实存在但未接入本工具（见契约声明），
+ * 禁止把词面结果描述为向量检索。</p>
  *
  * <p>引用片段（KP4/D-04）：{@code excerpt} 统一经 {@link CitationText#excerpt}
- * 截取（代理对安全，上限 {@code app.rag.citation.excerpt-max-chars} 默认 200），
- * 禁自造 substring。guard 缺席 fail-closed：有归因命中丢弃（service 层 G3 已先
- * DENIED_CONTEXT，本分支仅护 @Tool 直调面）。</p>
+ * 截取；guard 缺席 fail-closed：ATTRIBUTED/UNKNOWN 全丢，仅 PUBLIC 可出。</p>
  */
 public class KnowledgeManualSearchAdapter implements FaultManualSearchPort {
 
     private static final Logger LOG = LoggerFactory.getLogger(KnowledgeManualSearchAdapter.class);
+
+    /** guard 既有拒绝码（AccessGuard L38/L48 实测）——唯一允许按"越权"归类的错误码。 */
+    static final String AUTH_FORBIDDEN = "AUTH_FORBIDDEN";
 
     private final ObjectProvider<KnowledgeRetrievalService> retrievalProvider;
     private final ObjectProvider<AccessGuard> guardProvider;
@@ -57,6 +76,25 @@ public class KnowledgeManualSearchAdapter implements FaultManualSearchPort {
         this.ragPropertiesProvider = ragPropertiesProvider;
     }
 
+    /** 文档级可见性判定终态（memo 缓存单元）。 */
+    private enum Verdict {
+        /** PUBLIC 登记或 ATTRIBUTED 且 guard 放行。 */
+        VISIBLE,
+        /** AUTH_FORBIDDEN 明确拒绝。 */
+        DENIED,
+        /** 登记缺失/失效，或 guard 缺席下的带归因文档（fail-closed）。 */
+        BLOCKED
+    }
+
+    /** 每次 searchManual 调用内的判定 memo：一文档至多一次 resolve + 一次 guard。 */
+    private static final class DecisionMemo {
+        final Map<String, Verdict> byDoc = new HashMap<>();
+        final Map<String, DocumentAttribution> attributionByDoc = new HashMap<>();
+        final Set<String> publicDocs = new HashSet<>();
+        final Set<String> attributedDocs = new HashSet<>();
+        final Set<String> unknownDocs = new HashSet<>();
+    }
+
     @Override
     public List<ManualHitView> searchManual(ManualSearchArgs args) {
         KnowledgeRetrievalService service = retrievalProvider.getIfAvailable();
@@ -66,54 +104,109 @@ public class KnowledgeManualSearchAdapter implements FaultManualSearchPort {
         }
         AccessGuard guard = guardProvider.getIfAvailable();
         int excerptMax = resolveExcerptMaxChars();
-        List<ManualHitView> out = new ArrayList<>();
-        int rank = 0;
-        int hits = 0;      // documentId/section 过滤后的原始命中数
-        int dropped = 0;   // 越权丢弃数
-        boolean attributedSeen = false;
-        boolean publicSeen = false;
-        for (KnowledgeChunk chunk : service.search(args.query())) {
+        DecisionMemo memo = new DecisionMemo();
+        int[] counters = new int[2]; // {deniedChunks, unknownChunks}
+
+        // 整改一：documentId/section 参数谓词与权限谓词合并，全部前移到评分/截断之前
+        Predicate<KnowledgeChunk> candidateFilter = chunk -> {
             if (args.documentId() != null && !args.documentId().equals(chunk.documentId())) {
-                continue;
+                return false;
             }
             if (args.section() != null
                     && (chunk.section() == null || !chunk.section().contains(args.section()))) {
+                return false;
+            }
+            Verdict verdict = verdictOf(chunk.documentId(), guard, memo);
+            if (verdict == Verdict.DENIED) {
+                counters[0]++;
+            } else if (verdict == Verdict.BLOCKED) {
+                counters[1]++;
+            }
+            return verdict == Verdict.VISIBLE;
+        };
+
+        List<KnowledgeChunk> candidates = service.search(args.query(), candidateFilter);
+
+        List<ManualHitView> out = new ArrayList<>();
+        int rank = 0;
+        int recheckDropped = 0;
+        for (KnowledgeChunk chunk : candidates) {
+            // 复核环（任务书§4.3-7）：当前同步单线程链路无中途漂移窗口，
+            // memo 终态复核为对"带缓存/异步检索实现"的防御位，禁省略。
+            if (memo.byDoc.get(chunk.documentId()) != Verdict.VISIBLE) {
+                recheckDropped++;
                 continue;
             }
-            hits++;
-            Optional<DocumentAttribution> attribution = attributionPort.resolve(chunk.documentId());
-            if (attribution.isPresent()) {
-                attributedSeen = true;
-                if (guard == null) {
-                    dropped++; // fail-closed：归因命中无判定权威可用，丢弃（KP1）
-                    continue;
-                }
-                try {
-                    guard.requireDocumentVisible(attribution.get().tenantId(),
-                            attribution.get().deptId(), attribution.get().deviceId());
-                } catch (RuntimeException filtered) {
-                    dropped++; // 仅丢弃该命中，整体结果保持"部分可见"语义（D-05）
-                    continue;
-                }
-            } else {
-                publicSeen = true; // 公共教学语料显式放行（D10 沿用）
-            }
+            DocumentAttribution attribution = memo.attributionByDoc.get(chunk.documentId());
             rank++;
-            out.add(new ManualHitView(chunk.documentId(), chunk.documentVersion(), chunk.chunkId(),
+            out.add(new ManualHitView(chunk.documentId(),
+                    attribution != null && attribution.documentVersion() != null
+                            ? attribution.documentVersion() : chunk.documentVersion(),
+                    chunk.chunkId(),
+                    chunk.documentId() + "#" + chunk.chunkId(), // 整改五 sourceId
                     chunk.title(), chunk.section(), chunk.page(),
                     CitationText.excerpt(chunk.excerpt(), excerptMax), chunk.url(),
-                    attribution.map(DocumentAttribution::tenantId).orElse(null),
-                    attribution.map(DocumentAttribution::deptId).orElse(null),
-                    attribution.map(DocumentAttribution::deviceId).orElse(null), rank));
+                    attribution != null ? attribution.tenantId() : null,
+                    attribution != null ? attribution.deptId() : null,
+                    attribution != null ? attribution.deviceId() : null, rank));
             if (args.topK() != null && out.size() >= args.topK()) {
                 break;
             }
         }
-        // §7.5 可观测单行：只打计数与 query 哈希前 8 位，禁打原文（防 PII/注入内容入日志）
-        LOG.info("tool=search_fault_manual hits={} dropped={} visible={} attributionSource={} q#{}",
-                hits, dropped, out.size(), attributionSource(attributedSeen, publicSeen, hits),
+        // §7.5 可观测单行：只打计数与 query 哈希前 8 位，禁打原文（防 PII/注入内容入日志）。
+        // 字段口径（整改三/四）：denied=AUTH_FORBIDDEN 越权 chunk 数；blocked=fail-closed
+        // 丢弃数（UNKNOWN 登记缺失/失效 + guard 缺席下的带归因命中），两者分列禁合并。
+        LOG.info("tool=search_fault_manual mode=LEXICAL hits={} denied={} blocked={} visible={} "
+                        + "docsPublic={} docsAttributed={} docsUnknown={} q#{}",
+                rank + counters[0] + counters[1] + recheckDropped,
+                counters[0], counters[1], out.size(),
+                memo.publicDocs.size(), memo.attributedDocs.size(), memo.unknownDocs.size(),
                 sha8(args.query()));
         return List.copyOf(out);
+    }
+
+    /**
+     * 文档级判定（memo 化）。异常分类纪律（整改四）在此收口：
+     * AUTH_FORBIDDEN→DENIED；其余异常原样上抛（service→TOOL_UPSTREAM_ERROR）。
+     */
+    private Verdict verdictOf(String documentId, AccessGuard guard, DecisionMemo memo) {
+        Verdict cached = memo.byDoc.get(documentId);
+        if (cached != null) {
+            return cached;
+        }
+        Verdict verdict;
+        DocumentAttribution attribution = attributionPort.resolve(documentId);
+        if (attribution == null || attribution.status() == AttributionStatus.UNKNOWN) {
+            // 整改三核心：UNKNOWN（无登记/登记失效）fail-closed，禁当公共放行
+            verdict = Verdict.BLOCKED;
+            memo.unknownDocs.add(documentId);
+        } else if (attribution.status() == AttributionStatus.PUBLIC) {
+            verdict = Verdict.VISIBLE;
+            memo.publicDocs.add(documentId);
+        } else {
+            memo.attributedDocs.add(documentId);
+            if (guard == null) {
+                // fail-closed：带归因命中无判定权威可用（KP1；service 层 G3 已先
+                // DENIED_CONTEXT，本分支仅护 @Tool 直调面）
+                verdict = Verdict.BLOCKED;
+            } else {
+                try {
+                    guard.requireDocumentVisible(attribution.tenantId(),
+                            attribution.deptId(), attribution.deviceId());
+                    verdict = Verdict.VISIBLE;
+                } catch (RetrievalException e) {
+                    if (AUTH_FORBIDDEN.equals(e.getErrorCode())) {
+                        verdict = Verdict.DENIED; // 仅该文档被拒，部分可见语义保留
+                    } else {
+                        throw e; // 其他 AUTH_*（如上下文缺失）不是"该文档越权"
+                    }
+                }
+                // 非 RetrievalException（权限服务 DB 故障/NPE）不 catch——上抛（PF-08）
+            }
+        }
+        memo.attributionByDoc.put(documentId, attribution);
+        memo.byDoc.put(documentId, verdict);
+        return verdict;
     }
 
     /** 裁剪上限权威：RagProperties 在场取其配置值，缺席回退 CitationText 默认（D-04）。 */
@@ -122,16 +215,6 @@ public class KnowledgeManualSearchAdapter implements FaultManualSearchPort {
         return rag == null || rag.getCitation() == null
                 ? CitationText.DEFAULT_EXCERPT_MAX_CHARS
                 : rag.getCitation().getExcerptMaxChars();
-    }
-
-    private static String attributionSource(boolean attributed, boolean unattributed, int hits) {
-        if (hits == 0) {
-            return "NONE";
-        }
-        if (attributed && unattributed) {
-            return "MIXED";
-        }
-        return attributed ? "ATTRIBUTED" : "PUBLIC_UNATTRIBUTED";
     }
 
     private static String sha8(String query) {

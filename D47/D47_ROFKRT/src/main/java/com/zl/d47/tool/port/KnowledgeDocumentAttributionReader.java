@@ -1,24 +1,28 @@
 package com.zl.d47.tool.port;
 
 import com.zl.d47.knowledge.document.KnowledgeDocument;
+import com.zl.d47.knowledge.document.KnowledgeDocumentStatus;
 import com.zl.d47.knowledge.document.repository.KnowledgeDocumentRepository;
 import com.zl.d47.tool.port.model.DocumentAttribution;
 
-import java.util.Optional;
-
 /**
- * 生产归因读取器（D47/D-05，唯一新增 IO 桥，只读 H2/KP2）。
+ * knowledge_document 表驱动归因读取器（D47/D-05 引入；整改三三态化）。
  *
  * <p>委托既有 {@code KnowledgeDocumentRepository.findByDocumentId(String)}
- * （F05：MybatisKnowledgeDocumentRepository 回填三列），零新 SQL、零新表。</p>
+ * （F05：MybatisKnowledgeDocumentRepository 回填三列），零新 SQL、零新表、
+ * 零硬编码 documentId。三态映射（DB 实测：表 18 行，语料 3 篇均登记为
+ * COMPLETED/ACTIVE/三列 NULL——PUBLIC 的"明确数据依据"即登记行本身）：</p>
+ * <ol>
+ *   <li>表无记录 → UNKNOWN（"没登记"≠"公共"，调用侧 fail-closed 丢弃）；</li>
+ *   <li>status≠COMPLETED 或 lifecycle_status=DELETED → UNKNOWN（登记失效，
+ *   覆盖 ATTR-06 已删文档残留 chunk 场景）；</li>
+ *   <li>有效 + 归因三列全 NULL → PUBLIC；</li>
+ *   <li>有效 + 任一归因列非空 → ATTRIBUTED（guard 判定，version 透传）。</li>
+ * </ol>
  *
- * <p><b>R02/D-47R2-01 fail-open 消除</b>：仓储改为必需注入（fail-fast）。
- * 旧实现用 ObjectProvider 缺席时返回 {@code Optional.empty()}——把"归因机制不可用"
- * 误标为"无归因公共语料"，违反 {@link DocumentAttributionPort} javadoc 的 KP3 纪律
- * （"归因不可判定"≠"无归因"，前者必须让调用方可区分）。现缺席即启动失败，运行期
- * {@code empty} 只剩唯一语义：该 documentId 确实不在 knowledge_document。</p>
- *
- * <p>回读故障（DataAccessException）仍不 catch——上抛走 TOOL_UPSTREAM_ERROR 通道。</p>
+ * <p><b>fail-fast 装配（R02/D-47R2-01 保留）</b>：仓储必需注入，缺席即抛。
+ * 回读故障（DataAccessException）仍不 catch——上抛走 TOOL_UPSTREAM_ERROR
+ * 通道（ATTR-05），禁吞成 UNKNOWN。</p>
  */
 public class KnowledgeDocumentAttributionReader implements DocumentAttributionPort {
 
@@ -32,12 +36,23 @@ public class KnowledgeDocumentAttributionReader implements DocumentAttributionPo
     }
 
     @Override
-    public Optional<DocumentAttribution> resolve(String documentId) {
+    public DocumentAttribution resolve(String documentId) {
         if (documentId == null || documentId.isBlank()) {
-            return Optional.empty();
+            return DocumentAttribution.unknown(documentId);
         }
-        return repository.findByDocumentId(documentId)
-                .map(doc -> new DocumentAttribution(doc.getTenantId(), doc.getDeptId(),
-                        doc.getDeviceId()));
+        KnowledgeDocument doc = repository.findByDocumentId(documentId).orElse(null);
+        if (doc == null) {
+            return DocumentAttribution.unknown(documentId);
+        }
+        boolean effective = doc.getStatus() == KnowledgeDocumentStatus.COMPLETED
+                && !"DELETED".equalsIgnoreCase(doc.getLifecycleStatus());
+        if (!effective) {
+            return DocumentAttribution.unknown(documentId);
+        }
+        if (doc.getTenantId() == null && doc.getDeptId() == null && doc.getDeviceId() == null) {
+            return DocumentAttribution.publicOf(documentId, doc.getVersion());
+        }
+        return DocumentAttribution.attributed(documentId, doc.getTenantId(),
+                doc.getDeptId(), doc.getDeviceId(), doc.getVersion());
     }
 }

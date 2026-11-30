@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * 最小确定性知识检索服务。
@@ -35,6 +36,19 @@ public class KnowledgeRetrievalService {
      * @return 去重后的有序命中片段；无命中返回空列表
      */
     public List<KnowledgeChunk> search(String query) {
+        return search(query, chunk -> true);
+    }
+
+    /**
+     * 权限前移检索（D47 整改一）：{@code candidateFilter} 在评分、排序与
+     * {@code maxSources} 截断<b>之前</b>逐片段生效——不可见候选根本不进入
+     * 评分池，不占截断名额（修复"越权文档占 Top-K 名额、检索后过滤回不来"）。
+     *
+     * @param query           用户原始问题
+     * @param candidateFilter 候选谓词（权限可见性 + 参数约束），null 按恒真处理
+     * @return 仅含谓词通过片段的有序命中列表
+     */
+    public List<KnowledgeChunk> search(String query, Predicate<KnowledgeChunk> candidateFilter) {
         if (!StringUtils.hasText(query)) {
             return List.of();
         }
@@ -42,9 +56,14 @@ public class KnowledgeRetrievalService {
         if (terms.isEmpty()) {
             return List.of();
         }
+        Predicate<KnowledgeChunk> filter =
+                candidateFilter == null ? chunk -> true : candidateFilter;
 
         List<ScoredChunk> scored = new ArrayList<>();
         for (KnowledgeChunk chunk : corpus.allChunks()) {
+            if (!filter.test(chunk)) {
+                continue; // 整改一：先过滤后评分——被拒候选对排序/截断不可见
+            }
             int score = scoreChunk(chunk, terms);
             if (score > 0) {
                 scored.add(new ScoredChunk(chunk, score));

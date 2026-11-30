@@ -1,14 +1,43 @@
 package com.zl.d47.tool.port.model;
 
 /**
- * 文档级归因三元组（D47/D-05，F05：复用 knowledge_document 既有三列，零 DDL）。
+ * 文档级归因判定结果（D47/D-05 引入，整改三扩展为三态）。
  *
- * <p>语义纪律（KP1/H2）：本 record 只是数据搬运，不做任何可见性判定；
- * 判定唯一权威是 {@code AccessGuard.requireDocumentVisible}（既有 5 处调用点同构）。</p>
+ * <p>语义纪律（KP1/H2）：本 record 只是数据搬运与状态标注，不做任何
+ * "可见/不可见"结论——ATTRIBUTED 的可见性判定唯一权威仍是
+ * {@code AccessGuard.requireDocumentVisible}；PUBLIC/UNKNOWN 的处置
+ * （放行/丢弃）由检索适配器按 {@link AttributionStatus} 执行。</p>
  *
- * @param tenantId 租户（可 null=缺失键，guard 侧 fail-closed 拒）
- * @param deptId   部门（词面轨接入期暂传 null，F05 列存在但检索链不供）
- * @param deviceId 设备（同上）
+ * @param status          三态：PUBLIC / ATTRIBUTED / UNKNOWN
+ * @param documentId      被判定的文档编号
+ * @param tenantId        归因租户（PUBLIC/UNKNOWN 为 null）
+ * @param deptId          归因部门（同上）
+ * @param deviceId        归因设备（同上）
+ * @param documentVersion knowledge_document.version 权威值（可 null=无登记）
  */
-public record DocumentAttribution(String tenantId, String deptId, String deviceId) {
+public record DocumentAttribution(
+        AttributionStatus status,
+        String documentId,
+        String tenantId,
+        String deptId,
+        String deviceId,
+        String documentVersion
+) {
+
+    public static DocumentAttribution unknown(String documentId) {
+        return new DocumentAttribution(AttributionStatus.UNKNOWN, documentId,
+                null, null, null, null);
+    }
+
+    public static DocumentAttribution publicOf(String documentId, String documentVersion) {
+        return new DocumentAttribution(AttributionStatus.PUBLIC, documentId,
+                null, null, null, documentVersion);
+    }
+
+    public static DocumentAttribution attributed(String documentId, String tenantId,
+                                                 String deptId, String deviceId,
+                                                 String documentVersion) {
+        return new DocumentAttribution(AttributionStatus.ATTRIBUTED, documentId,
+                tenantId, deptId, deviceId, documentVersion);
+    }
 }

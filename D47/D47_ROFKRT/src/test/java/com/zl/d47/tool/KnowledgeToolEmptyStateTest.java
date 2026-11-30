@@ -97,7 +97,7 @@ class KnowledgeToolEmptyStateTest {
     @DisplayName("ES2 检索服务抛 IllegalStateException（装配异常）→UPSTREAM_ERROR 禁降级 EMPTY/OK")
     void illegalStateUpstream() {
         KnowledgeRetrievalService svc = Mockito.mock(KnowledgeRetrievalService.class);
-        Mockito.when(svc.search(Mockito.anyString()))
+        Mockito.when(svc.search(Mockito.anyString(), Mockito.any()))
                 .thenThrow(new IllegalStateException("KnowledgeRetrievalService 未装配"));
         newService(svc);
         ToolExecutionResult r = invokeAsUser(Map.of("query", "过热报警"));
@@ -109,7 +109,7 @@ class KnowledgeToolEmptyStateTest {
     @DisplayName("ES3 检索抛 RuntimeException→UPSTREAM_ERROR，items 空（KP4 拒绝态零数据）")
     void runtimeUpstream() {
         KnowledgeRetrievalService svc = Mockito.mock(KnowledgeRetrievalService.class);
-        Mockito.when(svc.search(Mockito.anyString())).thenThrow(new RuntimeException("语料损坏"));
+        Mockito.when(svc.search(Mockito.anyString(), Mockito.any())).thenThrow(new RuntimeException("语料损坏"));
         newService(svc);
         ToolExecutionResult r = invokeAsUser(Map.of("query", "过热报警"));
         assertEquals(ToolReasonCode.TOOL_UPSTREAM_ERROR, r.reasonCode());
@@ -121,7 +121,7 @@ class KnowledgeToolEmptyStateTest {
     void slowSourceTimeout() {
         AtomicInteger calls = new AtomicInteger();
         KnowledgeRetrievalService svc = Mockito.mock(KnowledgeRetrievalService.class);
-        Mockito.when(svc.search(Mockito.anyString())).thenAnswer(inv -> {
+        Mockito.when(svc.search(Mockito.anyString(), Mockito.any())).thenAnswer(inv -> {
             calls.incrementAndGet();
             Thread.sleep(3600);
             return List.<KnowledgeChunk>of();
@@ -138,7 +138,7 @@ class KnowledgeToolEmptyStateTest {
     void noContextDenied() {
         AtomicInteger calls = new AtomicInteger();
         KnowledgeRetrievalService svc = Mockito.mock(KnowledgeRetrievalService.class);
-        Mockito.when(svc.search(Mockito.anyString())).thenAnswer(inv -> {
+        Mockito.when(svc.search(Mockito.anyString(), Mockito.any())).thenAnswer(inv -> {
             calls.incrementAndGet();
             return List.<KnowledgeChunk>of();
         });
@@ -158,7 +158,7 @@ class KnowledgeToolEmptyStateTest {
         java.util.Set<ToolReasonCode> codes = new java.util.HashSet<>();
         codes.add(invokeAsUser(Map.of("query", "▲▼◆※§◎")).reasonCode());
         KnowledgeRetrievalService broken = Mockito.mock(KnowledgeRetrievalService.class);
-        Mockito.when(broken.search(Mockito.anyString())).thenThrow(new RuntimeException("x"));
+        Mockito.when(broken.search(Mockito.anyString(), Mockito.any())).thenThrow(new RuntimeException("x"));
         service.shutdown();
         newService(broken);
         codes.add(invokeAsUser(Map.of("query", "过热报警")).reasonCode());
@@ -166,7 +166,7 @@ class KnowledgeToolEmptyStateTest {
         codes.add(service.invoke(new ToolInvocationRequest(
                 "search_fault_manual", null, Map.of("query", "过热报警"), false)).reasonCode());
         KnowledgeRetrievalService slow = Mockito.mock(KnowledgeRetrievalService.class);
-        Mockito.when(slow.search(Mockito.anyString())).thenAnswer(inv -> {
+        Mockito.when(slow.search(Mockito.anyString(), Mockito.any())).thenAnswer(inv -> {
             Thread.sleep(3600);
             return List.<KnowledgeChunk>of();
         });

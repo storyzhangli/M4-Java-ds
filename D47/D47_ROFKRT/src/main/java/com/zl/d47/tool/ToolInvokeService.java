@@ -11,6 +11,8 @@ import com.zl.d47.tool.ToolSideEffect;
 import com.zl.d47.tool.audit.ToolCallLedger;
 import com.zl.d47.tool.audit.ToolCallLedgerEntry;
 import com.zl.d47.tool.port.DataUnavailableException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 
 import java.time.Duration;
@@ -37,6 +39,8 @@ import java.util.concurrent.TimeoutException;
  * "ALL" 字面量为行侧公共哨兵非设备号，入参命中即拒——评审 Q3 补注）。</p>
  */
 public final class ToolInvokeService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ToolInvokeService.class);
 
     /** 端口执行体（args 已过 G1；返回视图列表，可抛 DataUnavailable/其它异常）。 */
     @FunctionalInterface
@@ -308,7 +312,12 @@ public final class ToolInvokeService {
                 elapsed,
                 timeout,
                 false); // 本轮全部端口零网络（G-5/KP9，台账 remoteCalled 恒 false）
-        ledger.write(entry);
+        // FIX-A（整改 §11.1）：审计写失败禁静默——尽力写入 + 失败可见（ERROR 日志），
+        // 只读工具主链不因审计失败阻断（失败策略与理由见整改设计文档§7）。
+        if (!ledger.write(entry)) {
+            LOG.error("tool_audit_write_failed traceId={} tool={} status={} ledgerLineDiscarded=true",
+                    traceId, toolName, status.name());
+        }
         return new ToolExecutionResult(toolName, status, code, List.copyOf(items), total,
                 elapsed, timeout, entry);
     }

@@ -24,10 +24,11 @@ import static com.zl.d47.tool.ToolTestKit.chunk;
 import static com.zl.d47.tool.ToolTestKit.providerOf;
 
 /**
- * G-1 鉴权分支真实执行（D47 决定性门禁）：F03 死分支复活证据面。
+ * G-1 鉴权分支真实执行（D47 决定性门禁；专项整改改造）。
  *
- * <p>硬判据：{@code requireDocumentVisible} 调用次数==带归因命中数；0 即假绿重演。
- * 任何过滤用例必须断言调用次数（KP9——恒假短路曾在 D45~D46 生产"结果码全对的假绿"）。</p>
+ * <p>硬判据（整改三后口径）：{@code requireDocumentVisible} 调用次数==ATTRIBUTED
+ * 文档数；0 即假绿重演。三态语义：PUBLIC 必须<b>显式登记</b>（替身表内 publicOf），
+ * 表 miss=UNKNOWN=fail-closed——旧"缺表当公共"用例（PF3 原语义）已按整改废弃。</p>
  */
 class KnowledgeToolPermissionFilterTest {
 
@@ -37,15 +38,20 @@ class KnowledgeToolPermissionFilterTest {
             "越权文档甲标题LEAK-MARK-X1", "第2章", 2, "越权内容甲LEAK-MARK-X1-E。");
     private final KnowledgeChunk alien2 = chunk("DOC-X2", "DOC-X2-C01",
             "越权文档乙标题LEAK-MARK-X2", "第3章", 3, "越权内容乙LEAK-MARK-X2-E。");
+    private final KnowledgeChunk unregistered = chunk("DOC-GHOST-404", "DOC-GHOST-404-C01",
+            "未登记文档标题GHOST-MARK", "第4章", 4, "未登记内容GHOST-MARK-E。");
 
+    /** 显式登记面（整改三：PUBLIC 来自登记行，不来自缺表）。 */
     private final Map<String, DocumentAttribution> attributed = Map.of(
-            "DOC-X1", new DocumentAttribution("T-X", "D-X", "dev:x-1"),
-            "DOC-X2", new DocumentAttribution("T-X", "D-X", "dev:x-2"));
+            "DOC-PUBLIC-999", DocumentAttribution.publicOf("DOC-PUBLIC-999", "v7"),
+            "DOC-X1", DocumentAttribution.attributed("DOC-X1", "T-X", "D-X", "dev:x-1", "v1"),
+            "DOC-X2", DocumentAttribution.attributed("DOC-X2", "T-X", "D-X", "dev:x-2", "v1"));
 
     private KnowledgeManualSearchAdapter adapter(AccessGuard guard,
-                                                 Map<String, DocumentAttribution> table) {
+                                                 Map<String, DocumentAttribution> table,
+                                                 List<KnowledgeChunk> corpus) {
         return new KnowledgeManualSearchAdapter(
-                providerOf(ToolTestKit.retrievalReturning(List.of(pub, alien1, alien2))),
+                providerOf(ToolTestKit.retrievalReturning(corpus)),
                 providerOf(guard), ToolTestKit.portOf(table), providerOf(null));
     }
 
@@ -60,7 +66,7 @@ class KnowledgeToolPermissionFilterTest {
     @DisplayName("PF1 部分越权：2 带归因命中全部被拒→仅公共命中入结果，LEAK=0（T-P05）")
     void partialDenial() {
         AccessGuard guard = ToolTestKit.denyingGuard();
-        List<ManualHitView> hits = adapter(guard, attributed)
+        List<ManualHitView> hits = adapter(guard, attributed, List.of(pub, alien1, alien2))
                 .searchManual(new ManualSearchArgs("冷却", null, null, null));
         assertEquals(List.of("DOC-PUBLIC-999-C01"),
                 hits.stream().map(ManualHitView::chunkId).toList());
@@ -69,19 +75,27 @@ class KnowledgeToolPermissionFilterTest {
     }
 
     @Test
-    @DisplayName("PF2 G-1 硬判据：requireDocumentVisible 调用次数==带归因命中数（==2，非 0）")
+    @DisplayName("PF2 G-1 硬判据：requireDocumentVisible 调用次数==ATTRIBUTED 文档数（==2，非 0）")
     void callCountEqualsAttributedHits() {
         AccessGuard guard = ToolTestKit.denyingGuard();
-        adapter(guard, attributed).searchManual(new ManualSearchArgs("冷却", null, null, null));
+        adapter(guard, attributed, List.of(pub, alien1, alien2))
+                .searchManual(new ManualSearchArgs("冷却", null, null, null));
         Mockito.verify(guard, Mockito.times(2)).requireDocumentVisible(
                 Mockito.eq("T-X"), Mockito.eq("D-X"), Mockito.any());
     }
 
     @Test
-    @DisplayName("PF3 公共命中不触发归因判定（调用数只数带归因的，不多不少）")
-    void publicHitsBypassGuard() {
+    @DisplayName("PF3 显式 PUBLIC 登记不触发 guard 判定（三态分列：PUBLIC≠ATTRIBUTED≠UNKNOWN）")
+    void publicRegisteredBypassGuard() {
         AccessGuard guard = ToolTestKit.permissiveGuard();
-        adapter(guard, Map.of()).searchManual(new ManualSearchArgs("冷却", null, null, null));
+        // pub=PUBLIC 登记、alien1=UNKNOWN（缺表）：guard 只该判 ATTRIBUTED（0 个），
+        // UNKNOWN fail-closed 丢弃且不进 guard
+        List<ManualHitView> hits = adapter(guard,
+                Map.of("DOC-PUBLIC-999", DocumentAttribution.publicOf("DOC-PUBLIC-999", "v7")),
+                List.of(pub, alien1)).searchManual(new ManualSearchArgs("冷却", null, null, null));
+        assertEquals(List.of("DOC-PUBLIC-999-C01"),
+                hits.stream().map(ManualHitView::chunkId).toList(),
+                "UNKNOWN 文档必须被 fail-closed 丢弃（整改三核心断言）");
         Mockito.verify(guard, Mockito.never()).requireDocumentVisible(
                 Mockito.any(), Mockito.any(), Mockito.any());
     }
@@ -92,10 +106,10 @@ class KnowledgeToolPermissionFilterTest {
     }
 
     @Test
-    @DisplayName("PF4 全放行：有归因且 guard 通过→保留且归因三列如实回填（非 null 假面）")
+    @DisplayName("PF4 全放行：有归因且 guard 通过→保留且归因三列+表 version 回填（非 null 假面）")
     void attributedKeepsColumns() {
         AccessGuard guard = allowingGuard();
-        List<ManualHitView> hits = adapter(guard, attributed)
+        List<ManualHitView> hits = adapter(guard, attributed, List.of(pub, alien1, alien2))
                 .searchManual(new ManualSearchArgs("冷却", null, null, null));
         assertEquals(3, hits.size());
         ManualHitView x1 = hits.stream().filter(h -> "DOC-X1".equals(h.documentId()))
@@ -103,21 +117,25 @@ class KnowledgeToolPermissionFilterTest {
         assertEquals("T-X", x1.tenantId());
         assertEquals("D-X", x1.deptId());
         assertEquals("dev:x-1", x1.deviceId());
+        assertEquals("v1", x1.documentVersion(), "整改三：version 取登记表权威列");
     }
 
     @Test
-    @DisplayName("PF5 日志面：hits/dropped/visible/attributionSource 计数正确且越权内容零出现")
+    @DisplayName("PF5 日志面：hits/denied/blocked/visible/docs* 计数正确且越权内容零出现")
     void observabilityLine() {
         ListAppender<ILoggingEvent> appender = captureLog();
         try {
-            adapter(ToolTestKit.denyingGuard(), attributed)
+            adapter(ToolTestKit.denyingGuard(), attributed, List.of(pub, alien1, alien2))
                     .searchManual(new ManualSearchArgs("冷却液液位", null, null, null));
             String line = appender.list.stream()
                     .map(ILoggingEvent::getFormattedMessage)
                     .filter(m -> m.startsWith("tool=search_fault_manual"))
                     .reduce((a, b) -> b).orElseThrow();
-            assertTrue(line.contains("hits=3") && line.contains("dropped=2")
-                    && line.contains("visible=1") && line.contains("attributionSource=MIXED"), line);
+            assertTrue(line.contains("mode=LEXICAL")
+                            && line.contains("hits=3") && line.contains("denied=2")
+                            && line.contains("blocked=0") && line.contains("visible=1")
+                            && line.contains("docsPublic=1") && line.contains("docsAttributed=2"),
+                    line);
             assertFalse(line.contains("冷却液液位"), "query 原文禁入日志");
             assertFalse(line.contains("LEAK-MARK"), "越权内容禁入日志");
         } finally {
@@ -127,9 +145,9 @@ class KnowledgeToolPermissionFilterTest {
     }
 
     @Test
-    @DisplayName("PF6 fail-closed：guard 缺席时带归因命中丢弃，公共命中保留（@Tool 直调面）")
+    @DisplayName("PF6 fail-closed：guard 缺席时带归因/未登记命中丢弃，仅显式 PUBLIC 保留")
     void guardAbsentFailClosed() {
-        List<ManualHitView> hits = adapter(null, attributed)
+        List<ManualHitView> hits = adapter(null, attributed, List.of(pub, alien1, alien2, unregistered))
                 .searchManual(new ManualSearchArgs("冷却", null, null, null));
         assertEquals(1, hits.size());
         assertEquals("DOC-PUBLIC-999-C01", hits.get(0).chunkId());
@@ -140,11 +158,32 @@ class KnowledgeToolPermissionFilterTest {
     void identityDifferenceOnlyViaGuard() {
         AccessGuard allow = allowingGuard();
         AccessGuard deny = ToolTestKit.denyingGuard();
-        int allowed = adapter(allow, attributed)
+        int allowed = adapter(allow, attributed, List.of(pub, alien1, alien2))
                 .searchManual(new ManualSearchArgs("冷却", null, null, null)).size();
-        int denied = adapter(deny, attributed)
+        int denied = adapter(deny, attributed, List.of(pub, alien1, alien2))
                 .searchManual(new ManualSearchArgs("冷却", null, null, null)).size();
         assertEquals(3, allowed);
         assertEquals(1, denied);
+    }
+
+    @Test
+    @DisplayName("PF8 UNKNOWN 三面零出现：未登记文档 LEAK 串禁入结果与日志（整改三扩展）")
+    void unknownNeverLeaks() {
+        ListAppender<ILoggingEvent> appender = captureLog();
+        try {
+            List<ManualHitView> hits = adapter(allowingGuard(), attributed,
+                    List.of(pub, unregistered)).searchManual(new ManualSearchArgs("未登记", null, null, null));
+            assertTrue(hits.stream().noneMatch(h -> String.valueOf(h.title()).contains("GHOST-MARK")),
+                    "UNKNOWN 文档禁入结果");
+            String line = appender.list.stream()
+                    .map(ILoggingEvent::getFormattedMessage)
+                    .filter(m -> m.startsWith("tool=search_fault_manual"))
+                    .reduce((a, b) -> b).orElseThrow();
+            assertFalse(line.contains("GHOST-MARK"), "UNKNOWN 内容禁入日志");
+            assertTrue(line.contains("blocked=1") && line.contains("docsUnknown=1"), line);
+        } finally {
+            ((Logger) LoggerFactory.getLogger(KnowledgeManualSearchAdapter.class))
+                    .detachAppender(appender);
+        }
     }
 }

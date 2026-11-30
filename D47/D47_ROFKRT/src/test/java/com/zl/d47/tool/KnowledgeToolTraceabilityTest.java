@@ -81,4 +81,28 @@ class KnowledgeToolTraceabilityTest {
         assertEquals(1, hits.size());
         assertEquals(1, hits.get(0).relevance());
     }
+
+    @Test
+    @DisplayName("TR6 整改五 sourceId：documentId#chunkId 恒等可反解，跨文档不碰撞")
+    void sourceIdStableMapping() {
+        List<ManualHitView> hits = adapter().searchManual(new ManualSearchArgs("过热", null, null, null));
+        assertEquals("DOC-CNC-COOLING-001#DOC-CNC-COOLING-001-C01", hits.get(0).sourceId());
+        // 可反解：split 首个 # → 定位 document/chunk 与视图字段逐字一致
+        String[] parts = hits.get(1).sourceId().split("#", 2);
+        assertEquals("DOC-SERVO-TROUBLE-002", parts[0]);
+        assertEquals("DOC-SERVO-TROUBLE-002-C02", parts[1]);
+        assertEquals(java.util.Set.of(hits.get(0).sourceId(), hits.get(1).sourceId()),
+                hits.stream().map(ManualHitView::sourceId).collect(java.util.stream.Collectors.toSet()),
+                "sourceId 集合无碰撞");
+    }
+
+    @Test
+    @DisplayName("TR7 整改五 sourceId 幂等：同文档同片段两次检索恒等（稳定追溯键）")
+    void sourceIdIdempotent() {
+        String a = adapter().searchManual(new ManualSearchArgs("过热", null, null, 1))
+                .get(0).sourceId();
+        String b = adapter().searchManual(new ManualSearchArgs("冷却 过热", null, null, 1))
+                .get(0).sourceId();
+        assertEquals(a, b);
+    }
 }

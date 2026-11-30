@@ -34,21 +34,33 @@ public final class ToolTestKit {
         return provider;
     }
 
-    /** 检索服务替身：固定返回给定命中列表。 */
+    /**
+     * 检索服务替身（整改一同步）：stub 双参重载并<b>真实应用 candidateFilter</b>——
+     * 替身语义与生产一致（不可见候选不出现在返回列表），PF 断言才不降级为
+     * "检索后过滤"的假绿；单参面保留（既有 HTTP 轨语义）。
+     */
     public static KnowledgeRetrievalService retrievalReturning(List<KnowledgeChunk> chunks) {
         KnowledgeRetrievalService service = Mockito.mock(KnowledgeRetrievalService.class);
+        Mockito.when(service.search(Mockito.anyString(), Mockito.any()))
+                .thenAnswer(inv -> {
+                    java.util.function.Predicate<KnowledgeChunk> f = inv.getArgument(1);
+                    return chunks.stream().filter(f).toList();
+                });
         Mockito.when(service.search(Mockito.anyString())).thenReturn(chunks);
         return service;
     }
 
-    /** 归因端口替身：Map 命中即有归因，否则公共语料。 */
+    /**
+     * 归因端口替身（整改三）：表命中按登记态返回；miss→<b>UNKNOWN</b>——
+     * "没登记"不再等同"公共放行"（旧 portOf 的 Optional.empty 语义已废）。
+     */
     public static DocumentAttributionPort portOf(Map<String, DocumentAttribution> table) {
-        return documentId -> Optional.ofNullable(table.get(documentId));
+        return documentId -> table.getOrDefault(documentId, DocumentAttribution.unknown(documentId));
     }
 
-    /** 全公共语料端口（无归因）。 */
+    /** 全公共端口（整改三：PUBLIC 必须显式登记，本替身模拟表内无主登记行）。 */
     public static DocumentAttributionPort publicOnlyPort() {
-        return documentId -> Optional.empty();
+        return documentId -> DocumentAttribution.publicOf(documentId, null);
     }
 
     /** 放行 guard（scope=ALL，不抛）。 */
@@ -61,10 +73,16 @@ public final class ToolTestKit {
             }
         };
         return Mockito.spy(new AccessGuard(policy));
-    }    /** 越权 guard：对 tenant=T-X 抛既有 AUTH_FORBIDDEN 同型异常。 */
+    }    /**
+     * 越权 guard：抛<b>真实同型异常</b>（整改扫描发现——R01 版曾抛裸
+     * RuntimeException"同型"自述失实，被当时的 catch(RuntimeException) 一把吞
+     * 掩盖；整改四异常分类规范化后必须用 RetrievalException+AUTH_FORBIDDEN，
+     * 否则按新纪律会被上抛为系统异常——假夹具暴露本身即整改四的正向证据）。
+     */
     public static AccessGuard denyingGuard() {
         AccessGuard guard = Mockito.mock(AccessGuard.class);
-        Mockito.doThrow(new RuntimeException("无权访问该文档"))
+        Mockito.doThrow(new com.zl.d47.knowledge.retrieval.RetrievalException(
+                        com.zl.d47.common.ResultCode.PARAM_INVALID, "无权访问该文档", "AUTH_FORBIDDEN"))
                 .when(guard).requireDocumentVisible(Mockito.eq("T-X"), Mockito.any(), Mockito.any());
         return guard;
     }

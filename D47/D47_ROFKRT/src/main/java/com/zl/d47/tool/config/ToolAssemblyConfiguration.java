@@ -30,7 +30,6 @@ import com.zl.d47.tool.port.model.EquipmentQueryArgs;
 import com.zl.d47.tool.port.model.ManualSearchArgs;
 import com.zl.d47.tool.port.model.SparePartQueryArgs;
 import com.zl.d47.tool.port.model.TicketQueryArgs;
-import jakarta.annotation.PreDestroy;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -116,7 +115,10 @@ public class ToolAssemblyConfiguration {
         return new ToolCatalogService(catalog);
     }
 
-    @Bean
+    // FIX-B（整改 §11.2）：旧 @PreDestroy shutdownToolExecutor 为空壳（方法体仅注释，
+    // service.shutdown()/shutdownNow 从不执行）。改为 destroyMethod 由容器关闭时
+    // 真调用 ToolInvokeService.shutdown()（L370 shutdownNow 实现在位）。
+    @Bean(destroyMethod = "shutdown")
     public ToolInvokeService toolInvokeService(ToolCatalog catalog,
                                                ToolArgumentValidator validator,
                                                ToolCallLedger ledger,
@@ -137,11 +139,6 @@ public class ToolAssemblyConfiguration {
                         str(args, "deviceModel"), str(args, "partKeyword"))));
         return new ToolInvokeService(catalog, validator, ledger, executors, guardProvider,
                 policyProvider.getIfAvailable());
-    }
-
-    @PreDestroy
-    public void shutdownToolExecutor() {
-        // ToolInvokeService 持有虚拟线程执行器；容器关闭时由 GC 自然终止（虚拟线程 per-task）
     }
 
     private static String str(Map<String, Object> args, String key) {

@@ -1,5 +1,5 @@
 {
-  "catalogVersion": "v3",
+  "catalogVersion": "v4",
   "catalogId": "d47-tool-catalog",
   "module": "D47/D47_ROFKRT",
   "updatedAt": "2026-11-30",
@@ -15,7 +15,7 @@
     "retryPolicy": "NONE",
     "ledgerFile": "docs/temp_docs/D47/tool-ledger.jsonl",
     "writeToolsRegistered": 0,
-    "notes": "R3/DB_WRITE 在 ToolCatalog 构造期即拒绝装载；模型请求写语义名→TOOL_SIDE_EFFECT_FORBIDDEN，未注册名→TOOL_UNKNOWN。"
+    "notes": "R3/DB_WRITE 在 ToolCatalog 构造期即拒绝装载；模型请求写语义名→TOOL_SIDE_EFFECT_FORBIDDEN，未注册名→TOOL_UNKNOWN。整改FIX-A：台账写失败→ERROR日志（traceId+tool+status），尽力写入+失败可见，只读主链不阻断；整改FIX-B：toolInvokeService bean destroyMethod=shutdown，容器关闭 shutdownNow 真接线（旧@PreDestroy空壳已删）。"
   },
   "tools": [
     {
@@ -33,9 +33,9 @@
       "port": "FaultManualSearchPort",
       "dataAvailability": "REAL",
       "possibleReasonCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_SCOPE", "TOOL_TIMEOUT", "TOOL_UPSTREAM_ERROR"],
-      "permissionRule": "AccessGuard.require（缺席→TOOL_DENIED_CONTEXT）；命中级：DocumentAttributionPort.resolve 有归因→requireDocumentVisible，AUTH_FORBIDDEN→仅丢弃该命中；无归因→PUBLIC_UNATTRIBUTED 显式放行并日志标注（D47/D-05 复活 F03，G-1 按调用次数核验）",
+      "permissionRule": "AccessGuard.require（缺席→TOOL_DENIED_CONTEXT）；前移：权限/参数谓词经 KnowledgeRetrievalService.search(query,filter) 重载在评分与 maxSources 截断之前生效，不可见候选不入池不占 Top-K 名额；三态：PUBLIC=knowledge_document 登记的无主行（COMPLETED/ACTIVE/归因三列 NULL，登记行即明确数据依据），ATTRIBUTED=有归因→requireDocumentVisible（仅 AUTH_FORBIDDEN 计越权丢弃，部分可见），UNKNOWN=无记录/登记失效→fail-closed 丢弃（修复 empty≠公共 混同）；权限服务异常（非 AUTH_FORBIDDEN）一律上抛 TOOL_UPSTREAM_ERROR 禁伪装越权；检索类型=词面 LEXICAL（零 Embedding 零网络），pgvector/VectorStore 在 M3 链路真实存在但未接入本工具（未完成能力，接入后权限条件须进 SQL metadata filter）",
       "auditAction": "invoke.search_fault_manual",
-      "evidenceAnchor": "D47 KnowledgeManualSearchAdapter 修复前 L58/L87 死分支 + 修复后 requireDocumentVisible 实调；AccessGuard.requireDocumentVisible L44；KnowledgeDocumentPO 三列 L45-49；F12 语料 3 篇；C10 词面轨零远程"
+      "evidenceAnchor": "D47 整改一/三/四/五：KnowledgeRetrievalService.search(query,Predicate) 重载（filter 先于评分 L52）；KnowledgeManualSearchAdapter.verdictOf 三态+AUTH_FORBIDDEN 分类；KnowledgeDocumentAttributionReader 表驱动三态（DB 实测 18 行、语料 3 篇 COMPLETED/ACTIVE/NULL/ver=1）；ManualHitView.sourceId；SimilarityRetrievalService(VectorStore) tool 包零引用=边界证据"
     },
     {
       "toolName": "get_device_status",

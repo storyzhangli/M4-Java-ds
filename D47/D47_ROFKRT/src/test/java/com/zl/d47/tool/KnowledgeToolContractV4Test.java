@@ -18,9 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * G-4 契约 v3 闭合（D-02/D-03/F09/O-R2-3）：四方逐字一致 + 口径收敛 + 不变量。
+ * G-4 契约 v4 闭合（专项整改版，替代 V3 类）：四方逐字一致 + 口径收敛 + 不变量。
+ *
+ * <p>v4 增量：三态/fail-closed/前移声明进入三方互锁文本；matrix v3；
+ * 台账写失败策略与 destroyMethod 真接线写入 policy.notes。</p>
  */
-class KnowledgeToolContractV3Test {
+class KnowledgeToolContractV4Test {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -33,8 +36,8 @@ class KnowledgeToolContractV3Test {
 
     private JsonNode catalog() throws Exception {
         JsonNode root = read("tool-catalog/tool-catalog.json");
-        assertEquals("v3", root.get("catalogVersion").asText(), "catalogVersion 必须 v3");
-        assertEquals("D47/D47_ROFKRT", root.get("module").asText(), "F22 错字修正");
+        assertEquals("v4", root.get("catalogVersion").asText(), "catalogVersion 必须 v4");
+        assertEquals("D47/D47_ROFKRT", root.get("module").asText(), "F22 错字修正（v3 沿袭）");
         return root;
     }
 
@@ -48,12 +51,12 @@ class KnowledgeToolContractV3Test {
     }
 
     @Test
-    @DisplayName("CT1 版本同步三处：catalog v3 / matrix.catalogVersion v3 / matrixVersion v2（KP5 前置）")
+    @DisplayName("CT1 版本同步三处：catalog v4 / matrix.catalogVersion v4 / matrixVersion v3（KP5 前置）")
     void versionSync() throws Exception {
         JsonNode matrix = read("tool-catalog/permission-side-effect-matrix.json");
-        assertEquals("v2", matrix.get("matrixVersion").asText());
-        assertEquals("v3", matrix.get("catalogVersion").asText());
-        assertEquals("v3", catalog().get("catalogVersion").asText());
+        assertEquals("v3", matrix.get("matrixVersion").asText());
+        assertEquals("v4", matrix.get("catalogVersion").asText());
+        assertEquals("v4", catalog().get("catalogVersion").asText());
     }
 
     @Test
@@ -109,7 +112,7 @@ class KnowledgeToolContractV3Test {
     }
 
     @Test
-    @DisplayName("CT5 topK 字段描述逐字一致：schema==@ToolParam，且 1-5 新口径（v3）")
+    @DisplayName("CT5 topK 字段描述逐字一致：schema==@ToolParam，且 1-5 口径（v4 沿袭）")
     void topKDescriptionVerbatim() throws Exception {
         JsonNode schema = read("tool-catalog/schema/search_fault_manual.schema.json");
         Method m = KnowledgeManualSearchAdapter.class.getMethod("searchManualTool",
@@ -119,21 +122,28 @@ class KnowledgeToolContractV3Test {
                 .filter(a -> a instanceof ToolParam).findFirst().orElseThrow();
         String schemaDesc = schema.get("properties").get("topK").get("description").asText();
         assertEquals(schemaDesc, tp.description());
-        assertTrue(schemaDesc.contains("1-5"), "v3 口径：1-5 非 1-20");
+        assertTrue(schemaDesc.contains("1-5"), "1-5 口径（v3 起沿袭）");
     }
 
     @Test
-    @DisplayName("CT6 权限声明逐字一致：catalog.permissionRule==schema.x-permission-rule；matrix 引用端口")
+    @DisplayName("CT6 权限声明逐字一致+整改语义在位：三态/fail-closed/Top-K 名额/LEXICAL")
     void permissionRuleVerbatim() throws Exception {
         JsonNode tool = searchTool(catalog());
         JsonNode schema = read("tool-catalog/schema/search_fault_manual.schema.json");
         assertEquals(tool.get("permissionRule").asText(), schema.get("x-permission-rule").asText());
-        assertTrue(tool.get("permissionRule").asText().contains("DocumentAttributionPort"),
-                "G-1 可核验表述");
+        String rule = tool.get("permissionRule").asText();
+        // v4 关键语：整改一（前移）、整改三（三态）、整改二（LEXICAL 声明）
+        assertTrue(rule.contains("Top-K 名额"), "整改一：前移声明");
+        assertTrue(rule.contains("fail-closed 丢弃"), "整改三：UNKNOWN 语义");
+        assertTrue(rule.contains("词面 LEXICAL"), "整改二：检索类型声明");
         JsonNode matrix = read("tool-catalog/permission-side-effect-matrix.json");
         for (JsonNode row : matrix.get("rows")) {
             if ("search_fault_manual".equals(row.get("toolName").asText())) {
-                assertTrue(row.get("scopeAxes").asText().contains("DocumentAttributionPort"));
+                assertTrue(row.get("scopeAxes").asText().contains("Top-K 名额"),
+                        "matrix 前移语义同步");
+                assertTrue(row.get("crossTenantHandling").asText()
+                                .contains("TOOL_UPSTREAM_ERROR"),
+                        "整改四：权限服务异常分列同步");
             }
         }
     }
@@ -163,5 +173,24 @@ class KnowledgeToolContractV3Test {
                         "身份字段禁传（H10）: " + name);
             }
         }
+    }
+
+    @Test
+    @DisplayName("CT8 v4 新增：matrix T-P11/T-P12 用例在位 + 审计失败策略/destroyMethod 入 notes")
+    void remediationContractEntries() throws Exception {
+        JsonNode matrix = read("tool-catalog/permission-side-effect-matrix.json");
+        List<String> caseIds = new ArrayList<>();
+        matrix.get("testCases").forEach(n -> caseIds.add(n.get("id").asText()));
+        assertTrue(caseIds.contains("T-P11"), "UNKNOWN fail-closed 契约用例");
+        assertTrue(caseIds.contains("T-P12"), "权限服务异常分类契约用例");
+        List<String> notImpl = new ArrayList<>();
+        matrix.get("notImplemented").forEach(n -> notImpl.add(n.asText()));
+        assertTrue(notImpl.stream().anyMatch(s -> s.contains("向量检索接入本工具")),
+                "整改二：向量未接入显式登记");
+        assertTrue(notImpl.stream().anyMatch(s -> s.contains("ChatModel")),
+                "整改六：真实模型阻碍显式登记");
+        JsonNode notes = catalog().get("policy").get("notes");
+        assertTrue(notes.asText().contains("FIX-A") && notes.asText().contains("FIX-B"),
+                "§11 两修复写入契约");
     }
 }
