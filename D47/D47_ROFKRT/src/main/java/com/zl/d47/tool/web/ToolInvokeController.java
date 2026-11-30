@@ -44,6 +44,8 @@ public class ToolInvokeController {
         data.put("totalCount", result.totalCount());
         data.put("elapsedMillis", result.elapsedMillis());
         data.put("timeoutMillis", result.timeoutMillis());
+        // D47/F23：响应体透传 traceId（D-08 三处一致成立的前提；骨架 controller 原缺该字段）
+        data.put("traceId", result.auditEntry() == null ? null : result.auditEntry().traceId());
         if (result.status() == com.zl.d47.tool.ToolStatus.OK
                 || result.status() == com.zl.d47.tool.ToolStatus.EMPTY) {
             return Result.success(data);

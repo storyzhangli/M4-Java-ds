@@ -46,3 +46,6 @@ Thumbs.db
 
 # D46-R02: 模块级 temp_docs（tool 台账 CWD 相对落盘防误提交）
 /D46/D46_RODQT/docs/temp_docs/
+
+# D47-R01(G-7)：D47 模块级 temp_docs 与工具台账防误提交（D46 ledger 入库教训延续）
+/D47/D47_ROFKRT/docs/temp_docs/

@@ -1,7 +1,7 @@
 {
-  "matrixVersion": "v1",
-  "catalogVersion": "v2",
-  "updatedAt": "2026-11-29",
+  "matrixVersion": "v2",
+  "catalogVersion": "v3",
+  "updatedAt": "2026-11-30",
   "columnOrder": ["toolName", "riskLevel", "sideEffect", "allowedFields", "forbiddenFields", "required", "valueDomains", "identityRequirement", "scopeAxes", "crossTenantHandling", "idempotency", "timeoutDefaultMillis", "timeoutMaxMillis", "retryPolicy", "maxResultItems", "auditFields", "allowedResultCodes", "dataAvailability", "requiresAuthorization", "evidenceAnchor"],
   "rows": [
     {
@@ -15,11 +15,11 @@
         "query": "2-200 字符，禁控制字符（^[^\\u0000-\\u001F\\u007F]+$）",
         "documentId": "^[A-Za-z0-9._:-]{1,128}$",
         "section": "^[A-Za-z0-9 ._一-龥-]{1,64}$",
-        "topK": "integer 1-20，越界拒绝不截断"
+        "topK": "integer 1-5，越界拒绝不截断（D47/D-03：与 maxResultItems=5 收敛）"
       },
       "identityRequirement": "AccessGuard.require（AUTH_CONTEXT_MISSING→TOOL_DENIED_CONTEXT）",
-      "scopeAxes": "命中级：tenant/dept/device（词面轨公共语料归因全 null 显式放行——评审 D10）",
-      "crossTenantHandling": "带归因命中经 requireDocumentVisible 过滤，泄漏计数=0（T-P05）",
+      "scopeAxes": "命中级：DocumentAttributionPort.resolve（knowledge_document 三列）→有归因命中交 requireDocumentVisible(tenant,dept,device)；无归因=PUBLIC_UNATTRIBUTED 显式放行+日志标注（D47/D-05 复活 F03，判定权威唯一 KP1）",
+      "crossTenantHandling": "带归因命中越权→仅丢弃该命中（部分可见语义），泄漏计数=0 且响应/日志/台账 substring 三面零出现（T-P05，G-1=调用次数==带归因命中数）",
       "idempotency": "只读恒等",
       "timeoutDefaultMillis": 3000,
       "timeoutMaxMillis": 10000,
@@ -29,7 +29,7 @@
       "allowedResultCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_SCOPE", "TOOL_TIMEOUT", "TOOL_UPSTREAM_ERROR"],
       "dataAvailability": "REAL",
       "requiresAuthorization": "否",
-      "evidenceAnchor": "F11/F12；KnowledgeRetrievalService.search 实测；equipment-fault-corpus.json 3 篇"
+      "evidenceAnchor": "D47/D-05 KnowledgeManualSearchAdapter 归因复活+requireDocumentVisible 实调计数；KnowledgeRetrievalService.search 实测；equipment-fault-corpus.json 3 篇"
     },
     {
       "toolName": "get_device_status",
@@ -78,7 +78,7 @@
       "retryPolicy": "不重试",
       "maxResultItems": 5,
       "auditFields": ["同上 21 列"],
-      "allowedResultCodes": ["TOOL_DATA_UNAVAILABLE", "TOOL_DATA_UNAVAILABLE", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_ROLE"],
+      "allowedResultCodes": ["TOOL_DATA_UNAVAILABLE", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_ROLE"],
       "forbiddenResultCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_UPSTREAM_ERROR"],
       "dataAvailability": "UNAVAILABLE",
       "requiresAuthorization": "建表需授权（D47 N1）",
@@ -104,7 +104,7 @@
       "retryPolicy": "不重试",
       "maxResultItems": 5,
       "auditFields": ["同上 21 列"],
-      "allowedResultCodes": ["TOOL_DATA_UNAVAILABLE", "TOOL_DATA_UNAVAILABLE", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT"],
+      "allowedResultCodes": ["TOOL_DATA_UNAVAILABLE", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT"],
       "forbiddenResultCodes": ["TOOL_OK", "TOOL_EMPTY"],
       "dataAvailability": "UNAVAILABLE",
       "requiresAuthorization": "备件数据面需授权（D47 N1）",
@@ -116,7 +116,7 @@
     { "id": "T-P02", "scenario": "跨租户 deviceId（scope 不命中）", "expect": "TOOL_DENIED_SCOPE + 台账留痕 + 与不存在同型" },
     { "id": "T-P03", "scenario": "无 AuthContext", "expect": "TOOL_DENIED_CONTEXT，零执行" },
     { "id": "T-P04", "scenario": "普通用户 query_ticket 看他人候选", "expect": "TOOL_DENIED_ROLE（实现择一：本仓取 ROLE，因 requireAdmin 前置）" },
-    { "id": "T-P05", "scenario": "search_fault_manual 命中含越权归因文档", "expect": "命中被过滤，LEAK=0" },
+    { "id": "T-P05", "scenario": "search_fault_manual 命中含越权归因文档", "expect": "命中被过滤，LEAK=0；requireDocumentVisible 调用次数==带归因命中数（0 即死分支未复活，G-1 熔断）" },
     { "id": "T-P06", "scenario": "未知字段 {topK:5, action:create}", "expect": "TOOL_ARGS_UNKNOWN_FIELD，零执行" },
     { "id": "T-P07", "scenario": "注入字符 deviceId=\"dev-1 OR 1=1\"", "expect": "TOOL_ARGS_INVALID（字符集白名单）" },
     { "id": "T-P08", "scenario": "topK=999", "expect": "TOOL_ARGS_INVALID（拒绝而非截断）" },

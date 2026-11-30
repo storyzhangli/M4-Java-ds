@@ -20,7 +20,8 @@ import java.util.List;
  * @param sideEffect         副作用分级
  * @param timeoutMillis      单工具超时（默认 3000，上界 10000）
  * @param maxResultItems     结果上限（默认 5，硬上界 20）
- * @param maxArgLength       单参数值长度上限（128，对齐 AccessPolicyService.MAX_VALUE_LENGTH 口径）
+ * @param maxArgLength       单参数值长度上限（D47 起 search 工具=200 对齐 schema maxLength；
+ *                           其余工具沿用 128=AccessPolicyService.MAX_VALUE_LENGTH 口径，R02/D-47R2-03 修正陈旧注释）
  * @param requiredFields     schema required 数组
  * @param allowedFields      字段白名单（=schema properties 键集，G-3 双向断言）
  * @param schemaResource     classpath 资源路径（加载期校验存在性+SHA256）

@@ -6,7 +6,7 @@
   "x-tool-risk": "R1_READONLY_STATIC",
   "x-side-effect": "NONE",
   "x-timeout-millis": 3000,
-  "x-permission-rule": "AccessGuard.require + 逐命中 requireDocumentVisible（归因全空=公共教学语料显式放行，见评审 Q3/D10）",
+  "x-permission-rule": "AccessGuard.require（缺席→TOOL_DENIED_CONTEXT）；命中级：DocumentAttributionPort.resolve 有归因→requireDocumentVisible，AUTH_FORBIDDEN→仅丢弃该命中；无归因→PUBLIC_UNATTRIBUTED 显式放行并日志标注（D47/D-05 复活 F03，G-1 按调用次数核验）",
   "x-data-availability": "REAL",
   "type": "object",
   "additionalProperties": false,
@@ -31,9 +31,9 @@
     },
     "topK": {
       "type": "integer",
-      "description": "返回条数 1-20，默认 5；越界拒绝而非截断。",
+      "description": "返回条数 1-5，默认 5；越界拒绝而非截断。",
       "minimum": 1,
-      "maximum": 20,
+      "maximum": 5,
       "default": 5
     }
   }

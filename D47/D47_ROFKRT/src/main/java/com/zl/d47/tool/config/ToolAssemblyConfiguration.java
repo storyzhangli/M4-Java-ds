@@ -5,6 +5,8 @@ import com.zl.d47.access.AccessPolicyService;
 import com.zl.d47.equipment.EquipmentInformationExtractor;
 import com.zl.d47.history.ChatHistoryService;
 import com.zl.d47.knowledge.KnowledgeRetrievalService;
+import com.zl.d47.knowledge.document.repository.KnowledgeDocumentRepository;
+import com.zl.d47.rag.config.RagProperties;
 import com.zl.d47.tool.ToolArgumentValidator;
 import com.zl.d47.tool.ToolCallContext;
 import com.zl.d47.tool.ToolCatalog;
@@ -17,8 +19,10 @@ import com.zl.d47.tool.adapter.KnowledgeManualSearchAdapter;
 import com.zl.d47.tool.adapter.SessionDerivedEquipmentAdapter;
 import com.zl.d47.tool.audit.ToolCallLedger;
 import com.zl.d47.tool.config.ToolProperties;
+import com.zl.d47.tool.port.DocumentAttributionPort;
 import com.zl.d47.tool.port.EquipmentQueryPort;
 import com.zl.d47.tool.port.HistorySessionEquipmentFactReader;
+import com.zl.d47.tool.port.KnowledgeDocumentAttributionReader;
 import com.zl.d47.tool.port.FaultManualSearchPort;
 import com.zl.d47.tool.port.SparePartQueryPort;
 import com.zl.d47.tool.port.TicketQueryPort;
@@ -70,10 +74,23 @@ public class ToolAssemblyConfiguration {
     }
 
     @Bean
-    public KnowledgeManualSearchAdapter KnowledgeManualSearchAdapter(
+    public DocumentAttributionPort documentAttributionPort(
+            KnowledgeDocumentRepository documentRepository) {
+        // D47/D-05 + R02/D-47R2-01：必需注入（fail-fast），杜绝"仓储缺席→恒 empty"
+        // 的 fail-open 误放行；@Repository 无条件注册，无新增启动负担
+        return new KnowledgeDocumentAttributionReader(documentRepository);
+    }
+
+    @Bean
+    public KnowledgeManualSearchAdapter knowledgeManualSearchAdapter(
             ObjectProvider<KnowledgeRetrievalService> retrievalProvider,
-            ObjectProvider<AccessGuard> guardProvider) {
-        return new KnowledgeManualSearchAdapter(retrievalProvider, guardProvider);
+            ObjectProvider<AccessGuard> guardProvider,
+            DocumentAttributionPort attributionPort,
+            ObjectProvider<RagProperties> ragPropertiesProvider) {
+        // D47/D-05：F03 死分支复活——归因端口注入，命中级 requireDocumentVisible 真实执行
+        // R02/D-47R2-05：方法名去大写开头（bean 名字符串零引用实测，改名安全）
+        return new KnowledgeManualSearchAdapter(retrievalProvider, guardProvider,
+                attributionPort, ragPropertiesProvider);
     }
 
     @Bean

@@ -15,6 +15,9 @@ spring:
 app:
   ai:
     mode: mock
+    knowledge:
+      # D47/D-03(A1)：来源数上限 3→5——语料实测 3 篇，5=不截断，消除"topK5 实际最多 3 条"口径歧义
+      max-sources: 5
   vectorstore:
     pgvector:
       enabled: false
