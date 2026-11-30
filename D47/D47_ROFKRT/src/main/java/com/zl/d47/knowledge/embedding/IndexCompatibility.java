@@ -1,0 +1,13 @@
+package com.zl.d47.knowledge.embedding;
+
+import com.zl.d47.knowledge.embedding.VectorIndexMetadata;
+
+/**
+ * Compatibility decision for writing a candidate model's vectors into an index.
+ */
+public record IndexCompatibility(
+        boolean compatible,
+        String reason,
+        VectorIndexMetadata index,
+        EmbeddingModelDescriptor candidate) {
+}
