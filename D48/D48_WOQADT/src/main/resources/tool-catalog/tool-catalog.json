@@ -1,8 +1,8 @@
 {
-  "catalogVersion": "v4",
+  "catalogVersion": "v5",
   "catalogId": "d48-tool-catalog",
-  "module": "D48/D48_ROFKRT",
-  "updatedAt": "2026-11-30",
+  "module": "D48/D48_WOQADT",
+  "updatedAt": "2026-12-01",
   "policy": {
     "riskLevels": ["R1_READONLY_STATIC", "R2_READONLY_SCOPED", "R3_WRITE_FORBIDDEN"],
     "sideEffects": ["NONE", "AUDIT_ONLY", "REMOTE_READ", "DB_WRITE"],
@@ -15,7 +15,7 @@
     "retryPolicy": "NONE",
     "ledgerFile": "docs/temp_docs/D48/tool-ledger.jsonl",
     "writeToolsRegistered": 0,
-    "notes": "R3/DB_WRITE 在 ToolCatalog 构造期即拒绝装载；模型请求写语义名→TOOL_SIDE_EFFECT_FORBIDDEN，未注册名→TOOL_UNKNOWN。整改FIX-A：台账写失败→ERROR日志（traceId+tool+status），尽力写入+失败可见，只读主链不阻断；整改FIX-B：toolInvokeService bean destroyMethod=shutdown，容器关闭 shutdownNow 真接线（旧@PreDestroy空壳已删）。"
+    "notes": "R3/DB_WRITE 在 ToolCatalog 构造期即拒绝装载；模型请求写语义名→TOOL_SIDE_EFFECT_FORBIDDEN，未注册名→TOOL_UNKNOWN。整改FIX-A：台账写失败→ERROR日志（traceId+tool+status），尽力写入+失败可见，只读主链不阻断；整改FIX-B：toolInvokeService bean destroyMethod=shutdown，容器关闭 shutdownNow 真接线（旧@PreDestroy空壳已删）。v5（D48）：query_ticket 升 SESSION_DERIVED（ticketRef=CAND-派生非业务工单号，candidateOnly 恒 true 外显）；get_ticket_detail 净新增第 5 枚（归属轴 ownerTag 同型拒绝，不加 admin 门）；ToolCatalog 构造新增三条结构守卫（possibleReasonCodes 去重等长 / matrix forbiddenFields∩allowedFields=∅ / oneOfGroups≡schema.oneOf 等价熔断），D-03/D-10 堵死『声明未生效』复发面；chainBudgetMillis 仍为声明未接线（F15/N3，禁当已实现）。"
   },
   "tools": [
     {
@@ -60,7 +60,7 @@
     {
       "toolName": "query_ticket",
       "title": "工单查询",
-      "description": "查询设备故障工单。当前阶段工单数据面未建立（本仓仅有对话候选工单 record，无持久化工单表），结构化工单查询未实现——数据源可达性为 UNAVAILABLE，正常调用返回 TOOL_DATA_UNAVAILABLE 而非空结果。何时用：用户询问某设备是否已有工单/处理进度（预期得到'数据面未建立'的诚实回答）。何时不该用：需要创建或修改工单时（写面被结构性禁止）。",
+      "description": "查询设备故障工单候选。本阶段无工单主数据：返回为服务端按当前身份会话历史重算的对话候选（SESSION_DERIVED，candidateOnly 恒 true），非正式工单、不可用于进度承诺。ticketId 为派生标识（CAND- 前缀），非业务工单号。何时用：用户询问某设备是否已整理出待提交工单候选。何时不该用：需要创建、关闭或催办正式工单（写面被结构性禁止）。",
       "riskLevel": "R2_READONLY_SCOPED",
       "sideEffect": "NONE",
       "timeoutMillis": 3000,
@@ -71,11 +71,30 @@
       "oneOfGroups": [["deviceIdentifier", "faultCode"]],
       "schemaRef": "classpath:tool-catalog/schema/query_ticket.schema.json",
       "port": "TicketQueryPort",
-      "dataAvailability": "UNAVAILABLE",
-      "possibleReasonCodes": ["TOOL_DATA_UNAVAILABLE", "TOOL_DATA_UNAVAILABLE", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_ROLE"],
-      "permissionRule": "AccessGuard.require + requireAdmin（非管理员→TOOL_DENIED_ROLE，对齐 D2 候选不外泄）；通过→TOOL_DATA_UNAVAILABLE。禁返 OK/EMPTY（G-2）",
+      "dataAvailability": "SESSION_DERIVED",
+      "possibleReasonCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_ROLE", "TOOL_DENIED_SCOPE", "TOOL_DATA_UNAVAILABLE", "TOOL_TIMEOUT", "TOOL_UPSTREAM_ERROR"],
+      "permissionRule": "AccessGuard.require + requireAdmin 先于数据门（非管理员→TOOL_DENIED_ROLE，D-05 断言端口调用计数=0）；通过后走会话派生（SessionDerivedTicketAdapter，零权限码）：历史层不可达→TOOL_DATA_UNAVAILABLE（禁写 EMPTY，KP4）、同型归属异常→AUTH_FORBIDDEN→TOOL_DENIED_SCOPE、无派生线索→TOOL_EMPTY；candidateOnly 恒 true 外显，禁业务工单号与伪造时间（KP2/D-02）",
       "auditAction": "invoke.query_ticket",
-      "evidenceAnchor": "F10 EquipmentTicketCandidate 无持久化；C7 ticket_candidate 仓储 0 命中；F14 Disabled* 范式"
+      "evidenceAnchor": "D48/D-01/D-02/D-05：SessionDerivedTicketAdapter.deriveCandidates 三段真实派生链（EquipmentInformationExtractor+EquipmentClarificationPolicy+EquipmentCandidateExtractor 复用，F06 候选 11 组件 candidateOnly 恒 true）；requireAdmin 硬编码 L146-148 未动（H3）；F05 工单零持久化面维持（H1 未建表）"
+    },
+    {
+      "toolName": "get_ticket_detail",
+      "title": "工单候选详情",
+      "description": "按派生标识回读工单候选详情，与 query_ticket 返回的 CAND- 引用闭环。候选 11 字段白名单视图：症状逐条截断、缺项仅条数与类别、candidateOnly 恒 true；本阶段无工单主数据，详情来自当前身份会话重算，跨身份引用与不存在响应同型。何时用：查看候选完整症状与缺项。何时不该用：查他人会话派生的引用（必被拒）或期待工单流转信息。",
+      "riskLevel": "R2_READONLY_SCOPED",
+      "sideEffect": "NONE",
+      "timeoutMillis": 3000,
+      "maxResultItems": 5,
+      "maxArgLength": 128,
+      "allowedFields": ["ticketRef"],
+      "requiredFields": ["ticketRef"],
+      "schemaRef": "classpath:tool-catalog/schema/get_ticket_detail.schema.json",
+      "port": "TicketDetailPort",
+      "dataAvailability": "SESSION_DERIVED",
+      "possibleReasonCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_SCOPE", "TOOL_DATA_UNAVAILABLE", "TOOL_TIMEOUT", "TOOL_UPSTREAM_ERROR"],
+      "permissionRule": "不加 requireAdmin（D-05：会话自有资源，加门则用户查不到自己的候选）；归属轴=G1 schema pattern（^CAND-[0-9a-f]{12}$）→adapter ownerTag（sha256(actorUserId) 前 4 位）比较→非本人派生 namespace 抛与 requireOwnedSession 同型异常（F10）→桥 AUTH_FORBIDDEN→mapAuthDeniedCode default 分支→TOOL_DENIED_SCOPE（H3：query_ticket 硬编码名单未扩，新工具天然 default）；ownerTag 属本人而无候选→TOOL_EMPTY；两态响应数据面同型（items=[]、totalCount=0，KP3 不泄露存在性）",
+      "auditAction": "invoke.get_ticket_detail",
+      "evidenceAnchor": "D48/D-02/D-04：ticketRef=CAND-+ownerTag4+contentTag8（sha256Hex( actor|device|fault )，非业务工单号）；TicketDetailView 14 组件=§7.3 候选 11 字段白名单落地（missingInformation 降级条数+受控类别、observedSymptoms≤5×200 经 CitationText.excerpt、updatedAt 消息真实时间禁 now）；deriveCandidates protected seam=合成多候选裁剪测试面（D-06）"
     },
     {
       "toolName": "query_spare_part",
@@ -91,10 +110,10 @@
       "schemaRef": "classpath:tool-catalog/schema/query_spare_part.schema.json",
       "port": "SparePartQueryPort",
       "dataAvailability": "UNAVAILABLE",
-      "possibleReasonCodes": ["TOOL_DATA_UNAVAILABLE", "TOOL_DATA_UNAVAILABLE", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT"],
+      "possibleReasonCodes": ["TOOL_DATA_UNAVAILABLE", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT"],
       "permissionRule": "AccessGuard.require + 同 search_fault_manual 归因过滤；通过→TOOL_DATA_UNAVAILABLE。禁返 OK/EMPTY（G-2）",
       "auditAction": "invoke.query_spare_part",
-      "evidenceAnchor": "F12 备件关键词仅 2 处文本；D4 裁决：section 子面待数据面建立"
+      "evidenceAnchor": "F12 备件关键词仅 2 处文本；D4 裁决：section 子面待数据面建立；D48/D-03 闭合：possibleReasonCodes 重复码去除（v4 n=5/uniq=4 → v5 n=4）"
     }
   ],
   "reasonCodes": {

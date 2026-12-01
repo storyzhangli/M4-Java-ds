@@ -55,6 +55,7 @@ public final class ToolCatalog {
                 throw new IllegalStateException("TOOL_CATALOG_REJECTED: 工具名重复: " + spec.toolName());
             }
             validateAgainstSchema(spec, loaded);
+            validateD48Invariants(spec, node, loaded);
         }
         if (parsed.isEmpty()) {
             throw new IllegalStateException("TOOL_CATALOG_REJECTED: 目录为空");
@@ -149,6 +150,81 @@ public final class ToolCatalog {
         List<String> out = new ArrayList<>();
         array.forEach(n -> out.add(n.asText()));
         return out;
+    }
+
+    /**
+     * D48 结构守卫（任务书 D-03/D-10：把"声明"升级为"构造期不变量"，杜绝同类事故
+     * 第 5 次复发）。三条均针对既有"写了但不生效"面：
+     *
+     * <ol>
+     * <li>{@code possibleReasonCodes} 去重后等长——O-D47-2 移交的重复码
+     * （ticket n=6/uniq=5、spare n=5/uniq=4）自此结构封死；</li>
+     * <li>matrix 同行 {@code forbiddenFields ∩ allowedFields == ∅}——身份字段
+     * 补全后（D-03）防"白名单与禁传集自相矛盾"；</li>
+     * <li>catalog {@code oneOfGroups} 与 {@code schema.oneOf} 等价——F08 证实
+     * oneOfGroups 为惰性键（Loader 0 引用），真生效面在 schema.oneOf；声明与运行
+     * 面一旦漂移必须拒载（H8 的结构化落实），无 oneOfGroups 的工具跳过。</li>
+     * </ol>
+     */
+    private void validateD48Invariants(ToolDefinitionSpec spec, JsonNode toolNode,
+                                       ToolCatalogLoader.LoadedCatalog loaded) {
+        String name = spec.toolName();
+        // ① 结果码枚举去重等长
+        long distinct = spec.possibleReasonCodes().stream().distinct().count();
+        if (distinct != spec.possibleReasonCodes().size()) {
+            throw new IllegalStateException("TOOL_CATALOG_REJECTED: possibleReasonCodes 含重复码: "
+                    + name + " n=" + spec.possibleReasonCodes().size() + " uniq=" + distinct);
+        }
+        // ② matrix forbiddenFields ∩ allowedFields == ∅（同名行存在才校验）
+        for (JsonNode row : matrix.path("rows")) {
+            if (!name.equals(row.path("toolName").asText())) {
+                continue;
+            }
+            Set<String> forbidden = new HashSet<>();
+            row.path("forbiddenFields").forEach(n -> forbidden.add(n.asText()));
+            for (String allowedField : spec.allowedFields()) {
+                if (forbidden.contains(allowedField)) {
+                    throw new IllegalStateException(
+                            "TOOL_CATALOG_REJECTED: allowedFields 与 matrix forbiddenFields 相交: "
+                                    + name + "." + allowedField);
+                }
+            }
+        }
+        // ③ oneOfGroups ↔ schema.oneOf 等价（惰性键漂移熔断）
+        JsonNode groups = toolNode.path("oneOfGroups");
+        JsonNode schemaOneOf = loaded.schemas().get(name) == null
+                ? null : loaded.schemas().get(name).path("oneOf");
+        if (groups.isMissingNode() || groups.isEmpty()) {
+            return; // 未声明 XOR：schema 是否有 oneOf 不强制（get_ticket_detail 面）
+        }
+        if (schemaOneOf == null || !schemaOneOf.isArray() || schemaOneOf.isEmpty()) {
+            throw new IllegalStateException(
+                    "TOOL_CATALOG_REJECTED: catalog 声明 oneOfGroups 但 schema 无 oneOf（惰性键漂移）: "
+                            + name);
+        }
+        Set<String> declared = new HashSet<>();
+        int declaredSymbols = 0;
+        for (JsonNode group : groups) {
+            group.forEach(n -> declared.add(n.asText()));
+            declaredSymbols += group.size();
+        }
+        Set<String> enforced = new HashSet<>();
+        int singletonCount = 0;
+        for (JsonNode branch : schemaOneOf) {
+            JsonNode req = branch.path("required");
+            if (req.isArray() && req.size() == 1) {
+                enforced.add(req.get(0).asText());
+                singletonCount++;
+            }
+        }
+        // 等价语义：每组 N 符号 → schema.oneOf N 个单例 required 分支；符号全集相等
+        if (!declared.equals(enforced) || singletonCount != schemaOneOf.size()
+                || declaredSymbols != schemaOneOf.size()) {
+            throw new IllegalStateException(
+                    "TOOL_CATALOG_REJECTED: oneOfGroups 与 schema.oneOf 不等价: " + name
+                            + " catalog=" + declared + "(" + declaredSymbols + "符号) schema="
+                            + enforced + "(" + schemaOneOf.size() + "分支)");
+        }
     }
 
     public ToolDefinitionSpec get(String toolName) {

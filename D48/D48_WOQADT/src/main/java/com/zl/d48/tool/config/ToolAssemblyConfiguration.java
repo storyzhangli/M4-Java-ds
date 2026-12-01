@@ -14,9 +14,9 @@ import com.zl.d48.tool.ToolCatalogLoader;
 import com.zl.d48.tool.ToolCatalogService;
 import com.zl.d48.tool.ToolInvokeService;
 import com.zl.d48.tool.adapter.DisabledSparePartQueryAdapter;
-import com.zl.d48.tool.adapter.DisabledTicketQueryAdapter;
 import com.zl.d48.tool.adapter.KnowledgeManualSearchAdapter;
 import com.zl.d48.tool.adapter.SessionDerivedEquipmentAdapter;
+import com.zl.d48.tool.adapter.SessionDerivedTicketAdapter;
 import com.zl.d48.tool.audit.ToolCallLedger;
 import com.zl.d48.tool.config.ToolProperties;
 import com.zl.d48.tool.port.DocumentAttributionPort;
@@ -29,6 +29,7 @@ import com.zl.d48.tool.port.TicketQueryPort;
 import com.zl.d48.tool.port.model.EquipmentQueryArgs;
 import com.zl.d48.tool.port.model.ManualSearchArgs;
 import com.zl.d48.tool.port.model.SparePartQueryArgs;
+import com.zl.d48.tool.port.model.TicketDetailArgs;
 import com.zl.d48.tool.port.model.TicketQueryArgs;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -100,9 +101,21 @@ public class ToolAssemblyConfiguration {
                 extractor);
     }
 
+    /**
+     * D48/D-01(A2)：query_ticket 从恒 UNAVAILABLE（DisabledTicketQueryAdapter）升为
+     * SESSION_DERIVED——复用 equipment 会话派生范式（reader+三段 extractor 真实链）。
+     * 返回具体类型：executors 需要 adapter 的 ctx 重载面（TicketQueryPort 接口保持
+     * 单参不动，零契约外改动）。DisabledTicketQueryAdapter 保留为类文件（历史证据
+     * + git 可回溯），不再被装配引用。
+     */
     @Bean
-    public TicketQueryPort ticketQueryPort() {
-        return new DisabledTicketQueryAdapter();
+    public SessionDerivedTicketAdapter ticketQueryPort(
+            ObjectProvider<ChatHistoryService> historyProvider,
+            EquipmentInformationExtractor informationExtractor,
+            com.zl.d48.equipment.EquipmentClarificationPolicy clarificationPolicy,
+            com.zl.d48.equipment.EquipmentCandidateExtractor candidateExtractor) {
+        return new SessionDerivedTicketAdapter(new HistorySessionEquipmentFactReader(historyProvider),
+                historyProvider, informationExtractor, clarificationPolicy, candidateExtractor);
     }
 
     @Bean
@@ -124,7 +137,7 @@ public class ToolAssemblyConfiguration {
                                                ToolCallLedger ledger,
                                                KnowledgeManualSearchAdapter manualPort,
                                                EquipmentQueryPort equipmentPort,
-                                               TicketQueryPort ticketPort,
+                                               SessionDerivedTicketAdapter ticketPort,
                                                SparePartQueryPort sparePort,
                                                ObjectProvider<AccessGuard> guardProvider,
                                                ObjectProvider<AccessPolicyService> policyProvider) {
@@ -133,12 +146,48 @@ public class ToolAssemblyConfiguration {
                         str(args, "query"), str(args, "documentId"), str(args, "section"),
                         intOrNull(args, "topK"))),
                 "get_device_status", equipmentExecutor(equipmentPort),
-                "query_ticket", args -> ticketPort.queryTicket(new TicketQueryArgs(
-                        str(args, "deviceIdentifier"), str(args, "faultCode"), str(args, "category"))),
+                // D48：工单双面走 ctx 重载（身份只来自服务端 ctx，KP1；单参面仅 @Tool 兼容）
+                "query_ticket", ticketQueryExecutor(ticketPort),
+                "get_ticket_detail", ticketDetailExecutor(ticketPort),
                 "query_spare_part", args -> sparePort.querySparePart(new SparePartQueryArgs(
                         str(args, "deviceModel"), str(args, "partKeyword"))));
         return new ToolInvokeService(catalog, validator, ledger, executors, guardProvider,
                 policyProvider.getIfAvailable());
+    }
+
+    /** query_ticket 双面执行器（同 equipmentExecutor 范式，static 使件可被测试直接构造）。 */
+    public static ToolInvokeService.ToolPortExecutor ticketQueryExecutor(
+            SessionDerivedTicketAdapter port) {
+        return new ToolInvokeService.ToolPortExecutor() {
+            @Override
+            public List<?> execute(Map<String, Object> args) {
+                return port.queryTicket(new TicketQueryArgs(
+                        str(args, "deviceIdentifier"), str(args, "faultCode"), str(args, "category")));
+            }
+
+            @Override
+            public List<?> execute(Map<String, Object> args, ToolCallContext ctx) {
+                return port.queryTicket(new TicketQueryArgs(
+                        str(args, "deviceIdentifier"), str(args, "faultCode"), str(args, "category")), ctx);
+            }
+        };
+    }
+
+    /** get_ticket_detail 执行器（净新增第 5 枚，D-04 归属面依赖 ctx）。 */
+    public static ToolInvokeService.ToolPortExecutor ticketDetailExecutor(
+            SessionDerivedTicketAdapter port) {
+        return new ToolInvokeService.ToolPortExecutor() {
+            @Override
+            public List<?> execute(Map<String, Object> args) {
+                return port.getTicketDetail(new TicketDetailArgs(str(args, "ticketRef")),
+                        SessionDerivedTicketAdapter.currentContext());
+            }
+
+            @Override
+            public List<?> execute(Map<String, Object> args, ToolCallContext ctx) {
+                return port.getTicketDetail(new TicketDetailArgs(str(args, "ticketRef")), ctx);
+            }
+        };
     }
 
     private static String str(Map<String, Object> args, String key) {
@@ -175,9 +224,9 @@ public class ToolAssemblyConfiguration {
         return v instanceof Number n ? n.intValue() : null;
     }
 
-    /** 未被 Bean 化但保留装配说明：4 端口清单（防误删构造依赖；R02 修正 equipment 项为现行实现）。 */
+    /** 未被 Bean 化但保留装配说明：4 端口清单（防误删构造依赖；D48 工单项升级为会话派生）。 */
     static List<Class<?>> registeredPorts() {
         return List.of(KnowledgeManualSearchAdapter.class, SessionDerivedEquipmentAdapter.class,
-                DisabledTicketQueryAdapter.class, DisabledSparePartQueryAdapter.class);
+                SessionDerivedTicketAdapter.class, DisabledSparePartQueryAdapter.class);
     }
 }

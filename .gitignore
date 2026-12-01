@@ -49,3 +49,6 @@ Thumbs.db
 
 # D47-R01(G-7)：D47 模块级 temp_docs 与工具台账防误提交（D46 ledger 入库教训延续）
 /D47/D47_ROFKRT/docs/temp_docs/
+
+# D48(G-5)：D48 模块级 temp_docs 与工具台账防误提交（D46/D47 同教训第 3 次制度化）
+/D48/D48_WOQADT/docs/temp_docs/
