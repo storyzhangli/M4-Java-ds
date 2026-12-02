@@ -1,8 +1,8 @@
 {
-  "catalogVersion": "v5",
+  "catalogVersion": "v6",
   "catalogId": "d49-tool-catalog",
-  "module": "D49/D49_WOQADT",
-  "updatedAt": "2026-12-01",
+  "module": "D49/D49_ROQOSPI",
+  "updatedAt": "2026-12-02",
   "policy": {
     "riskLevels": ["R1_READONLY_STATIC", "R2_READONLY_SCOPED", "R3_WRITE_FORBIDDEN"],
     "sideEffects": ["NONE", "AUDIT_ONLY", "REMOTE_READ", "DB_WRITE"],
@@ -15,7 +15,7 @@
     "retryPolicy": "NONE",
     "ledgerFile": "docs/temp_docs/D49/tool-ledger.jsonl",
     "writeToolsRegistered": 0,
-    "notes": "R3/DB_WRITE 在 ToolCatalog 构造期即拒绝装载；模型请求写语义名→TOOL_SIDE_EFFECT_FORBIDDEN，未注册名→TOOL_UNKNOWN。整改FIX-A：台账写失败→ERROR日志（traceId+tool+status），尽力写入+失败可见，只读主链不阻断；整改FIX-B：toolInvokeService bean destroyMethod=shutdown，容器关闭 shutdownNow 真接线（旧@PreDestroy空壳已删）。v5（D49）：query_ticket 升 SESSION_DERIVED（ticketRef=CAND-派生非业务工单号，candidateOnly 恒 true 外显）；get_ticket_detail 净新增第 5 枚（归属轴 ownerTag 同型拒绝，不加 admin 门）；ToolCatalog 构造新增三条结构守卫（possibleReasonCodes 去重等长 / matrix forbiddenFields∩allowedFields=∅ / oneOfGroups≡schema.oneOf 等价熔断），D-03/D-10 堵死『声明未生效』复发面；chainBudgetMillis 仍为声明未接线（F15/N3，禁当已实现）。"
+    "notes": "R3/DB_WRITE 在 ToolCatalog 构造期即拒绝装载；模型请求写语义名→TOOL_SIDE_EFFECT_FORBIDDEN，未注册名→TOOL_UNKNOWN。整改FIX-A：台账写失败→ERROR日志（traceId+tool+status），尽力写入+失败可见，只读主链不阻断；整改FIX-B：toolInvokeService bean destroyMethod=shutdown，容器关闭 shutdownNow 真接线（旧@PreDestroy空壳已删）。v5（D49）：query_ticket 升 SESSION_DERIVED（ticketRef=CAND-派生非业务工单号，candidateOnly 恒 true 外显）；get_ticket_detail 净新增第 5 枚（归属轴 ownerTag 同型拒绝，不加 admin 门）；ToolCatalog 构造新增三条结构守卫（possibleReasonCodes 去重等长 / matrix forbiddenFields∩allowedFields=∅ / oneOfGroups≡schema.oneOf 等价熔断），D-03/D-10 堵死『声明未生效』复发面；chainBudgetMillis 仍为声明未接线（F15/N3，禁当已实现）。v6（D49 备件轮）：query_spare_part 由恒 UNAVAILABLE 升三档探测（档①two_spare_part_stock 真值/档②文档证据/档③不可达，D-01，存在性闸 P0-2——表缺失禁伪装空集）；净新增第 6 枚 get_spare_part_stock（partRef=TBL-n#m 或 SPARE-UNKNOWN 显式未知，禁造备件号）；三要素（数量 NULL≠0/单位原值禁换算/data_as_of 观测时点禁 updated_at 冒充）走视图字段不外显为码（D-05/H3 禁新 reasonCode）；权限落点=文档归因三键复用 requireDocumentVisible，service 鉴权分支零改动（D-04/D-14；targetRef 键表+partRef 属审计面 D-19）；query_spare_part required 改 oneOf XOR 并增 documentId。"
   },
   "tools": [
     {
@@ -99,21 +99,41 @@
     {
       "toolName": "query_spare_part",
       "title": "备件查询",
-      "description": "查询设备备件信息。该数据面 UNAVAILABLE（语料层之外无备件字段与库存表），正常调用返回 TOOL_DATA_UNAVAILABLE。何时用：用户询问备件型号/库存（预期得到'数据面未建立'的诚实回答）。何时不该用：下单采购或修改备件台账（写面被结构性禁止）。",
+      "description": "查询设备备件信息（三档探测）：表格档存在时返回库存真值（数量/单位/观测时点）；表缺失时返回语料证据片段（三要素 UNKNOWN）；全不可达时 TOOL_DATA_UNAVAILABLE。不得据本结果判断有货/无货。何时用：用户询问备件型号、库存或观测时点。何时不该用：下单采购或修改备件台账（写面被结构性禁止）。",
       "riskLevel": "R1_READONLY_STATIC",
       "sideEffect": "NONE",
       "timeoutMillis": 3000,
       "maxResultItems": 5,
       "maxArgLength": 128,
-      "allowedFields": ["deviceModel", "partKeyword"],
-      "requiredFields": ["deviceModel"],
+      "allowedFields": ["deviceModel", "partKeyword", "documentId"],
+      "requiredFields": [],
+      "oneOfGroups": [["deviceModel", "partKeyword"]],
       "schemaRef": "classpath:tool-catalog/schema/query_spare_part.schema.json",
       "port": "SparePartQueryPort",
-      "dataAvailability": "UNAVAILABLE",
-      "possibleReasonCodes": ["TOOL_DATA_UNAVAILABLE", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT"],
-      "permissionRule": "AccessGuard.require + 同 search_fault_manual 归因过滤；通过→TOOL_DATA_UNAVAILABLE。禁返 OK/EMPTY（G-2）",
+      "dataAvailability": "TABLE_DERIVED（档①，two_spare_part_stock 在场即锁定本档——表在行缺=EMPTY 不落档②）/ DOCUMENT_EVIDENCE（档②，三要素恒 UNKNOWN/null，partCode 恒 UNKNOWN 字面禁造码）/ UNAVAILABLE（档③，Disabled 兜底抛 DataUnavailable→TOOL_DATA_UNAVAILABLE 禁 EMPTY）",
+      "possibleReasonCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_DATA_UNAVAILABLE", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_SCOPE", "TOOL_TIMEOUT", "TOOL_UPSTREAM_ERROR"],
+      "permissionRule": "AccessGuard.require（缺席→TOOL_DENIED_CONTEXT）+ 同 search_fault_manual 归因三态（PUBLIC=无主行、ATTRIBUTED→requireDocumentVisible 三键、UNKNOWN fail-closed 丢弃单列计数禁当公共）；档①行锚=source_ref# 前段 docId，无锚行按自身 tenant/dept/device 三键（全 NULL=公共放行）；仅 AUTH_FORBIDDEN 计越权丢弃（部分可见保留），其余异常上抛 TOOL_UPSTREAM_ERROR 禁伪装（PF-08 同型）；谓词前移于 service 截断（KP4）；档位判定日志单行外显（stage=1A/1B/2/3，D-01 禁让读者猜档）",
       "auditAction": "invoke.query_spare_part",
-      "evidenceAnchor": "F12 备件关键词仅 2 处文本；D4 裁决：section 子面待数据面建立；D49/D-03 闭合：possibleReasonCodes 重复码去除（v4 n=5/uniq=4 → v5 n=4）"
+      "evidenceAnchor": "D49/D-03 现算：语料 备件 1 处（DOC-WORKORDER-SPEC-003-C02 规范句，不含库存值）、库存 0 处（3388B/8 片段实测）——档②有界结论必为证据而非库存；P0-2 存在性闸（SpareTableProbeAbsentTest）；D-01 三档探测（TableOrDocSourcedSparePartAdapter）"
+    },
+    {
+      "toolName": "get_spare_part_stock",
+      "title": "备件库存详情",
+      "description": "按备件引用查询库存详情：TBL-表行号#序号（档①检索面回读）或 SPARE-UNKNOWN（显式未知占位，禁造备件号）。出参含库存状态（IN_STOCK/OUT_OF_STOCK/UNKNOWN）、数量（未知≠0）、单位原值、观测时点 data_as_of 与新鲜度 FRESH/STALE/UNKNOWN。三要素无源必 UNKNOWN，不得据此判断有货/无货。何时不该用：写操作（被结构性禁止）。",
+      "riskLevel": "R2_READONLY_SCOPED",
+      "sideEffect": "NONE",
+      "timeoutMillis": 3000,
+      "maxResultItems": 5,
+      "maxArgLength": 128,
+      "allowedFields": ["partRef"],
+      "requiredFields": ["partRef"],
+      "schemaRef": "classpath:tool-catalog/schema/get_spare_part_stock.schema.json",
+      "port": "SparePartStockPort",
+      "dataAvailability": "TABLE_DERIVED（档①真值——stockUpdatedAt=data_as_of 唯一载体，行 updated_at 仅审计禁投影 D-15）/ UNKNOWN（SPARE-UNKNOWN 显式形：TOOL_OK 单行三要素全 null/UNKNOWN，新鲜度视图字段不外显为码 D-05）/ UNAVAILABLE（表格轨缺失时 TBL 形禁语料回读冒充→档③）",
+      "possibleReasonCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_DATA_UNAVAILABLE", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_SCOPE", "TOOL_TIMEOUT", "TOOL_UPSTREAM_ERROR"],
+      "permissionRule": "不加 requireAdmin（普通只读资料面，D-04——加 admin 门则 USER 永远查不到，语义错）；行归因 source_ref→DocumentAttributionPort 三态→ATTRIBUTED requireDocumentVisible（同名列三键 D-14）→AUTH_FORBIDDEN 上抛→service default 分支 TOOL_DENIED_SCOPE（service 鉴权分支零改动）；无锚行三键全 NULL=公共放行、带值同走三键判定；越权与行缺失响应同型（items=[]、totalCount=0，KP4 不泄露存在性）；谓词前移（有权行排在截断名额之后仍可见）",
+      "auditAction": "invoke.get_spare_part_stock",
+      "evidenceAnchor": "D49/D-08 四态分离（0=OUT_OF_STOCK+OK、行缺=EMPTY、面不可达=UNKNOWN+UNSUPPORTED、NULL≠0）；D-19 targetRef 键表+partRef（审计面，鉴权零改动）；夹具/真库对账 docs/evidence/D49/cases/；two-fixture- 前缀清理归零（D-13④）"
     }
   ],
   "reasonCodes": {

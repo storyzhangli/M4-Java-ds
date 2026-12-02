@@ -132,9 +132,11 @@ public class TableRecordRepository {
                 + " FROM d49_table_row WHERE table_id = ? ORDER BY row_index", tableId);
     }
 
-    /** 精确检索：JSON_TABLE 按 (列名,值) 严格配对（KP4 cellSchema 口径）。 */
+    /** 精确检索：JSON_TABLE 按 (列名,值) 严格配对（KP4 cellSchema 口径）。
+     *  D49/P0-1（F09）：SELECT 必须投出 te.document_id——缺列则 TableQueryHit.documentId
+     *  恒空串，表格轨归因/requireDocumentVisible 拿空串鉴权（fail-open 或全拒皆事故）。 */
     List<Map<String, Object>> queryByColumnValue(String documentId, String header, String value) {
-        String base = "SELECT te.id AS table_id, te.page_number, te.table_index, te.version,"
+        String base = "SELECT te.id AS table_id, te.document_id, te.page_number, te.table_index, te.version,"
                 + " tr.row_index, tr.cells_json"
                 + " FROM d49_table_extract te JOIN d49_table_row tr ON tr.table_id = te.id"
                 + " WHERE te.document_id = ? AND te.status = 'ACTIVE'"
@@ -164,8 +166,11 @@ public class TableRecordRepository {
     }
 
     /** TABLE_ORPHAN 检出：记录无活动文档（文档缺失或数值版本与登记版本不一致）。
-     * 跨表 join 显式 COLLATE：d49_table_extract 为 one 线预建（utf8mb4_0900_ai_ci），
-     * knowledge_document 为 general_ci，MySQL8 混合校对直接 1267，须两侧归一。 */
+     * 跨表 join 显式 COLLATE（D49/P0-3 注释更正，原注释 collation 归属写反）：
+     * 历史代际表格表 d41–d44_table_extract 为 utf8mb4_general_ci；knowledge_document
+     * 实测为 utf8mb4_0900_ai_ci（执行轮 information_schema 列级复核，见
+     * docs/evidence/D49/scan/db-table-probe.md §4）——混合校对 join 报 1267，故本 join
+     * 两侧显式归一 general_ci；本轮及后续新建表一律 0900_ai_ci（F22/D-13）。 */
     List<Map<String, Object>> findOrphanRecords() {
         return jdbcTemplate.queryForList(
                 "SELECT te.id, te.document_id, te.version, te.page_number, te.table_index"

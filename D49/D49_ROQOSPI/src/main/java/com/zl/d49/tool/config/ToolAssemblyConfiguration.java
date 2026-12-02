@@ -17,6 +17,7 @@ import com.zl.d49.tool.adapter.DisabledSparePartQueryAdapter;
 import com.zl.d49.tool.adapter.KnowledgeManualSearchAdapter;
 import com.zl.d49.tool.adapter.SessionDerivedEquipmentAdapter;
 import com.zl.d49.tool.adapter.SessionDerivedTicketAdapter;
+import com.zl.d49.tool.adapter.TableOrDocSourcedSparePartAdapter;
 import com.zl.d49.tool.audit.ToolCallLedger;
 import com.zl.d49.tool.config.ToolProperties;
 import com.zl.d49.tool.port.DocumentAttributionPort;
@@ -26,16 +27,21 @@ import com.zl.d49.tool.port.KnowledgeDocumentAttributionReader;
 import com.zl.d49.tool.port.FaultManualSearchPort;
 import com.zl.d49.tool.port.SparePartQueryPort;
 import com.zl.d49.tool.port.TicketQueryPort;
+import com.zl.d49.tool.spare.TwoSparePartStockRepository;
+import com.zl.d49.knowledge.table.TableRecordService;
 import com.zl.d49.tool.port.model.EquipmentQueryArgs;
 import com.zl.d49.tool.port.model.ManualSearchArgs;
 import com.zl.d49.tool.port.model.SparePartQueryArgs;
+import com.zl.d49.tool.port.model.SpareStockArgs;
 import com.zl.d49.tool.port.model.TicketDetailArgs;
 import com.zl.d49.tool.port.model.TicketQueryArgs;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -118,9 +124,28 @@ public class ToolAssemblyConfiguration {
                 historyProvider, informationExtractor, clarificationPolicy, candidateExtractor);
     }
 
+    /**
+     * D49/P1（D-01/D-07）：query_spare_part 由恒 Disabled 换装为三档探测适配器——
+     * 返回具体类型（executors 需要 ctx 双参面；Disabled 类降为档③兜底组件保留）。
+     * stale-after-days 走 @Value 带默认 30（A3：主 yml 不加 app.tool.spare 段，
+     * 默认值即冻结口径；测试 yml 显式覆写）。
+     */
     @Bean
-    public SparePartQueryPort sparePartQueryPort() {
-        return new DisabledSparePartQueryAdapter();
+    public TwoSparePartStockRepository twoSparePartStockRepository(JdbcTemplate jdbcTemplate) {
+        return new TwoSparePartStockRepository(jdbcTemplate);
+    }
+
+    @Bean
+    public TableOrDocSourcedSparePartAdapter sparePartQueryPort(
+            TwoSparePartStockRepository stockRepository,
+            ObjectProvider<AccessGuard> guardProvider,
+            DocumentAttributionPort attributionPort,
+            ObjectProvider<KnowledgeRetrievalService> retrievalProvider,
+            ObjectProvider<TableRecordService> tableRecordProvider,
+            @Value("${app.tool.spare.stale-after-days:30}") int staleAfterDays) {
+        return new TableOrDocSourcedSparePartAdapter(stockRepository, guardProvider,
+                attributionPort, retrievalProvider, tableRecordProvider,
+                new DisabledSparePartQueryAdapter(), staleAfterDays);
     }
 
     @Bean
@@ -138,7 +163,7 @@ public class ToolAssemblyConfiguration {
                                                KnowledgeManualSearchAdapter manualPort,
                                                EquipmentQueryPort equipmentPort,
                                                SessionDerivedTicketAdapter ticketPort,
-                                               SparePartQueryPort sparePort,
+                                               TableOrDocSourcedSparePartAdapter sparePort,
                                                ObjectProvider<AccessGuard> guardProvider,
                                                ObjectProvider<AccessPolicyService> policyProvider) {
         Map<String, ToolInvokeService.ToolPortExecutor> executors = Map.of(
@@ -149,10 +174,49 @@ public class ToolAssemblyConfiguration {
                 // 工单双面走 ctx 重载（身份只来自服务端 ctx，KP1；单参面仅 @Tool 兼容）
                 "query_ticket", ticketQueryExecutor(ticketPort),
                 "get_ticket_detail", ticketDetailExecutor(ticketPort),
-                "query_spare_part", args -> sparePort.querySparePart(new SparePartQueryArgs(
-                        str(args, "deviceModel"), str(args, "partKeyword"))));
+                // D49/P1：备件双面（检索面 ctx 归因前移；详情面 ctx 权限落点，D-04）
+                "query_spare_part", spareQueryExecutor(sparePort),
+                "get_spare_part_stock", spareStockExecutor(sparePort));
         return new ToolInvokeService(catalog, validator, ledger, executors, guardProvider,
                 policyProvider.getIfAvailable());
+    }
+
+    /** query_spare_part 执行器（双面；单参面保留 @Tool 直调兼容）。 */
+    public static ToolInvokeService.ToolPortExecutor spareQueryExecutor(
+            TableOrDocSourcedSparePartAdapter port) {
+        return new ToolInvokeService.ToolPortExecutor() {
+            @Override
+            public List<?> execute(Map<String, Object> args) {
+                return port.querySparePart(new SparePartQueryArgs(
+                        str(args, "deviceModel"), str(args, "partKeyword"),
+                        str(args, "documentId")));
+            }
+
+            @Override
+            public List<?> execute(Map<String, Object> args, ToolCallContext ctx) {
+                return port.querySparePart(new SparePartQueryArgs(
+                        str(args, "deviceModel"), str(args, "partKeyword"),
+                        str(args, "documentId")), ctx);
+            }
+        };
+    }
+
+    /** get_spare_part_stock 执行器（净新增第 6 枚；详情面必需 ctx，D-04）。 */
+    public static ToolInvokeService.ToolPortExecutor spareStockExecutor(
+            TableOrDocSourcedSparePartAdapter port) {
+        return new ToolInvokeService.ToolPortExecutor() {
+            @Override
+            public List<?> execute(Map<String, Object> args) {
+                return port.getSparePartStock(
+                        new SpareStockArgs(str(args, "partRef"), null, null), null);
+            }
+
+            @Override
+            public List<?> execute(Map<String, Object> args, ToolCallContext ctx) {
+                return port.getSparePartStock(
+                        new SpareStockArgs(str(args, "partRef"), null, null), ctx);
+            }
+        };
     }
 
     /** query_ticket 双面执行器（同 equipmentExecutor 范式，static 使件可被测试直接构造）。 */
@@ -224,9 +288,9 @@ public class ToolAssemblyConfiguration {
         return v instanceof Number n ? n.intValue() : null;
     }
 
-    /** 未被 Bean 化但保留装配说明：4 端口清单（防误删构造依赖；工单项升级为会话派生）。 */
+    /** 未被 Bean 化但保留装配说明：5 端口清单（防误删构造依赖；D49 备件项换装三档探测）。 */
     static List<Class<?>> registeredPorts() {
         return List.of(KnowledgeManualSearchAdapter.class, SessionDerivedEquipmentAdapter.class,
-                SessionDerivedTicketAdapter.class, DisabledSparePartQueryAdapter.class);
+                SessionDerivedTicketAdapter.class, TableOrDocSourcedSparePartAdapter.class);
     }
 }

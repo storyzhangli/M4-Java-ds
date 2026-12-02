@@ -338,7 +338,8 @@ public class TableRecordService {
             List<String> tableHeader = table == null ? List.of()
                     : readStringArray((String) table.get("header_snapshot_json"));
             hits.add(new TableQueryHit(tableId,
-                    String.valueOf(row.getOrDefault("documentId", "")),
+                    // D49/P0-1（F09）：键名与 SQL 列名对齐 document_id（原 camelCase 键恒 miss → 恒空串）
+                    String.valueOf(row.getOrDefault("document_id", "")),
                     table == null ? "" : String.valueOf(((Number) table.get("version")).intValue()),
                     ((Number) row.get("page_number")).intValue(),
                     ((Number) row.get("table_index")).intValue(),

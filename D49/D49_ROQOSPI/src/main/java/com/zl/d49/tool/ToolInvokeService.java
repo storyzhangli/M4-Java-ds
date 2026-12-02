@@ -190,9 +190,12 @@ public final class ToolInvokeService {
                     List.of(), 0, started, "ALLOW", traceId, requestId, auth, request.args());
         } catch (ExecutionException e) {
             Throwable cause = e.getCause() == null ? e : e.getCause();
-            if (cause instanceof RetrievalException re) {
-                // D-15：端口线程抛出的 AUTH_* 复用 G3 同一码表映射（R02 提取
-                // mapAuthDeniedCode 与同步段共用，判定权威仍只在 service，H5）。
+            if (cause instanceof RetrievalException re
+                    && String.valueOf(errorCodeOf(re)).startsWith("AUTH_")) {
+                // D-15/R03：端口线程抛出的 **AUTH_*** 复用 G3 同一码表映射（判定权威
+                // 只在 service，H5）。非 AUTH_ 前缀的 RetrievalException（如语料服务
+                // 故障 RETRIEVAL_DOWN）**不是**越权——落 UPSTREAM_ERROR，禁伪装成
+                // DENIED（v6 permissionRule"其余异常上抛禁伪装"，PF-08 同型）。
                 return denied(toolName, mapAuthDeniedCode(toolName, re), "无权访问该资源",
                         started, spec.timeoutMillis(), traceId, requestId, request.args());
             }
@@ -321,7 +324,11 @@ public final class ToolInvokeService {
 
     /** targetRef：可寻址资源参数的 sha256 摘要（KP6 禁原文）。 */
     private static String targetRef(Map<String, Object> args) {
-        for (String key : List.of("deviceId", "deviceIdentifier", "documentId", "deviceModel")) {
+        // D49/D-19（审计面 1 键，非鉴权分支）：增 partRef——备件台账行以
+        // TBL-n#m / SPARE-UNKNOWN 派生引用为可寻址资源（档位前缀即入参值前缀，
+        // §7.4-③ targetRef 档位可辨）；鉴权逻辑零改动（D-04/H5 边界维持）
+        for (String key : List.of("deviceId", "deviceIdentifier", "documentId", "partRef",
+                "deviceModel")) {
             Object v = args.get(key);
             if (v instanceof String s && !s.isBlank()) {
                 return ToolCallLedger.sha256Hex(s);

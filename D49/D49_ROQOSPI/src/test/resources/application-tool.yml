@@ -40,3 +40,7 @@ app:
     max-items: 5
     ledger-path: docs/temp_docs/D49/tool-ledger.jsonl
     allow-write: false
+    # D49/P1（A3）：备件新鲜度阈值（天）——主 resources 不加 app.tool 段（ToolProperties
+    # javadoc 冻结口径：默认值即口径），此显式声明仅为测试可读性；@Value 默认 30 同值。
+    spare:
+      stale-after-days: 30

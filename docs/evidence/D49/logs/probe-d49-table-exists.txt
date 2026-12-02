@@ -1,0 +1,17 @@
+STOCK TABLE exists=true collation=utf8mb4_0900_ai_ci
+STOCK ROWS=0
+SCOL id | null | null=NO | bigint
+SCOL part_code | utf8mb4_0900_ai_ci | null=NO | varchar
+SCOL part_name | utf8mb4_0900_ai_ci | null=YES | varchar
+SCOL device_model | utf8mb4_0900_ai_ci | null=YES | varchar
+SCOL stock_quantity | null | null=YES | bigint
+SCOL stock_unit | utf8mb4_0900_ai_ci | null=YES | varchar
+SCOL availability | utf8mb4_0900_ai_ci | null=NO | varchar
+SCOL data_as_of | null | null=YES | datetime
+SCOL updated_at | null | null=NO | datetime
+SCOL source_ref | utf8mb4_0900_ai_ci | null=YES | varchar
+SCOL tenant_id | utf8mb4_0900_ai_ci | null=YES | varchar
+SCOL dept_id | utf8mb4_0900_ai_ci | null=YES | varchar
+SCOL device_id | utf8mb4_0900_ai_ci | null=YES | varchar
+SCOL record_hash | utf8mb4_0900_ai_ci | null=YES | char
+SCOL created_at | null | null=NO | datetime
