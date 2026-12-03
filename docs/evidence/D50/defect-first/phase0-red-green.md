@@ -38,3 +38,8 @@ mvn -o -f "$two\D50\D50_TSAID\pom.xml" test '-Dtest=ToolBaselineDefectTest' '-Ds
 |---|---|
 | G-0 缺陷前置 | **PASS**（5 红 → 7 绿，日志双份在案） |
 | G-4 契约闭合 | PASS（`T-B4` 封闭集 12/7/3/4；`①A-2/4/5/6` schema↔catalog 双向等集；`T-A2-6/b5` module 纠正后 JSON 可解析） |
+---
+## 追加｜R02-b 勘误
+
+本件表格「残留 `D50/D50_ROQOSPI`（A2 授权 1 行）」中字母应为 **A4**（catalog `module` 单行纠正）；
+A2＝新增 4 个 Java 件。先红/转绿事实与例数（7 例中 5 红）不变。

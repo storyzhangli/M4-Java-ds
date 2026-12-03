@@ -358,3 +358,15 @@ mvn -o -f "E:\AI\project\AI-Learning-two-lp\M4-Java-ds\D50\D50_TSAID\pom.xml" te
    驱逐不生效（全是活跃条目），此时须转分布式计数而非调大常量。
 9. **`ToolStatus` 是 7 不是 6**、`RiskLevel`/`SideEffect` 是 3/4 不是 2/3：
    前代留痕与长期记忆均有错值，本轮已在 `scan` 件登记（R-02/R-04），以原文为准。
+---
+---
+
+## 追加｜R02-b 勘误与配套件索引
+
+1. 本件 §3.4「A4 把可改既有主码硬上限设为 5 件」应为 **A1**；§6「本轮未改任何 yml（A4 名额只用于代码件）」应为
+   **A1 范围**——A4 专指 `tool-catalog.json` 的 `module` 单行（任务书 §11 L426-437 权威，全表见 D50-04 §3）。
+   裁决 D50-14 的动机不受影响：`ToolAssemblyConfiguration` 确实不在 A1 的 5 件清单内。
+2. 门号基准补一条硬证据：catalog `policy.gates` 原文即
+   `G1_ARGUMENT / G2_RISK / G3_PERMISSION / G4_SIDE_EFFECT_AND_BUDGET`，与代码注释及本件 §5 三方一致。
+3. 配套件（本轮补齐）：`D50-04_项目迭代全量信息与操作.md`（任务书 ④ 文档 1）、
+   `D50-05_技术说明与操作实践指南.md`（文档 2）。本件继续只承担"设计与原理"。

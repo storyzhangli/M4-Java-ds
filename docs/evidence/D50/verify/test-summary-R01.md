@@ -75,3 +75,8 @@ mvn -o -f "$two\D50\D50_TSAID\pom.xml" test '-Dsurefire.spring.profile=tool'
    改为上报回滚后的值（`rollbackCount` 返回布尔）。
 2. `ToolInvokeService` 单次等待未随链时剩余预算收紧 → 补 `effectiveWaitMillis`（T-B5-2）。
 3. 残留扫描作用域含测试树自身 → 收窄 `src/main`（见 defect-first 件 §2）。
+---
+## 追加｜R02 差值指针
+
+本件表格为 **R01 时点事实**（`ToolBudgetGateTest` 21 例、全量 70 例），按"L0 证据只追加"不回改。
+R02 新增 `b7_1/b7_2` 后为 **23 例 / 全量 72 例**，差值记录见 `r02-defect-scan.md` §3 与 `D50-03_…§6`。

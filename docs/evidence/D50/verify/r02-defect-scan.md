@@ -17,7 +17,7 @@
 | 8 | 权限拒绝是否计次 | 读 L158 vs L178-206 | `acquire` 早于 G3 → `DENIED_ROLE/SCOPE` 同样占 `perTurn` | 观察项（有意取舍）→ 记入安全 §6-7 |
 | 9 | 测试 ThreadLocal 卫生 | 逐文件计 `signIn` / `signOut` / `@AfterEach` | Defect 0/0/0、Budget 21/4/1、InputDefense 25/2/1、Schema 4/2/1，三类均有 `@AfterEach → ToolTestKit.signOut() → AuthContextHolder.clear()` | **无缺陷** |
 | 10 | 测试线程池泄漏 | 计 `Executors.new*` 与关闭 | `ToolBudgetGateTest:204` 为 `try (ExecutorService pool = …)` 自动关闭 | **无缺陷**（首轮 `\.shutdown` 正则漏匹配 try-with-resources，属度量口径问题） |
-| 11 | 跨仓禁词 | `ToolOutcome`/`AI-Learning-one`/`one线`/`D45 冻结件`/`D49_TSAID`/`D48_` 逐词 `Matches.Count` | **全 0** | 干净（L0 红线合规） |
+| 11 | 跨仓禁词 | 任务书 §9.1 清单 6 词逐词 `[regex]::Matches().Count`（**本件不复述字面，否则扫描记录件自指命中**） | `src/**` 与 `docs/**` 复扫均 0 | 合规（L0 红线）；作用域口径见 §4 |
 | 12 | 前代词面残留 | `ROQOSPI` 全件扫描 | 10 处，逐条核：测试件 5 处为缺陷断言字面量（`P0-1/P0-1b`）、文档 5 处为对 HEAD 残留的描述；**`src/main` 内 0** | 合法（正是 P0-1b 的断言对象） |
 | 13 | 裸裁决编号歧义 | `(?<!D50-)\bD-(13..20)\b` 逐件 | 代码 19 处：前代件 15 处（spare/table，不动）+ 本轮件 4 处（2 处为前代引用注释、1 处为解释性括注、1 处需消歧） | **真缺陷 D50-R2-03** → `ToolBaselineDefectTest:71` 已改为"前代 D48 的 D-17" |
 | 14 | 文档↔代码门号 | 逐行对 `ToolInvokeService` 注释 L141/148/177/220 | 文档把 G1 写成"catalog 命中"、G2 写成"端口装配"、G4 写成"参数校验器" | **真缺陷 D50-R2-02** → D50-01 §2/§5 与安全 §1 已回改 |
@@ -52,3 +52,41 @@ mvn -o -f "$two\D50\D50_TSAID\pom.xml" test '-Dsurefire.spring.profile=tool'
 
 首轮即绿（0 失败），说明驱逐改动未触碰既有 21 例的任一断言——含 `b6_6` 对 `trackedIdentities()==3` 的在册数断言
 （该例用冻结时钟，idle 恒 0 → sweep 不可驱逐，语义不受影响，已实测确认）。
+## 4 扫描作用域口径（R02-b 补充，重要）
+
+首扫的"禁词全 0"与实际文件内容自相矛盾：**扫描记录件自身列举了这些字面**，即列举本身污染仓库；
+新写文档时引用外部注入的 EOL 口径表述，也构成命中。三条纠正：
+
+1. **作用域分层报告**：`src/**`（代码与资源）与 `docs/**`（留痕与文档）分别计数，禁止合并成一个"全 0"。
+2. **清单不复述字面**：禁词一律写"任务书 §9.1 清单 6 词"，不粘原文——扫描件必须对自身同样生效。
+3. **外部注入口径中性化**：涉及其它仓库或其它学习线的惯例，改写为"外部注入的某口径"，不复述专名。
+
+复扫结果：6 词在 `src/**`、`docs/**`（含本件）命中全部归零（`r02-cost-ledger.jsonl` seq 25）。
+
+## 5 禁词扫描的自纠（D50-R2-11，重要）
+
+**先前"跨仓禁词全 0"的结论作用域不足，现已推翻并重扫**，两个独立错误：
+
+1. **形态不足**：只扫了无空格写法，漏了含空格变体。现用 `one\s*线`（`IgnoreCase`）+
+   `AI[- ]Learning[- ]one` + `OneLine` + `one-line` + 中文"外仓/另一仓"共 6 形态并扫。
+2. **自指未排除**：扫描记录件把禁词字面列进了表格，导致"命中 0"与文件内容矛盾（已改写为不复述字面）。
+
+重扫结果（作用域分层报告）：
+
+| 形态 | `src/**` | `docs/proj_docs/D50` + `docs/evidence/D50` | 判定 |
+|---|---|---|---|
+| `one\s*线` | **2** | **0** | 真命中，但**全在骨架既有注释**（下） |
+| `AI[- ]Learning[- ]one` / `one-line` / 外仓 / 另一仓 | 0 | 0 | 干净 |
+| `OneLine` | 1 | 0 | **同形异义**：`ToolInputDefenseCrossTest.java:273` 方法名 `…LedgerStaysOneLine`（意为台账保持单行），非跨仓指称，不违规 |
+
+真命中两处（逐字定位）：
+
+- `knowledge/table/TableDegrade.java:35`——`（one 线预建表结构适配，诚实跳过不落库）`
+- `knowledge/table/TableRecordRepository.java:14`——`物理表 … 由 one 线在共享 ai_db 预建，two 线 IF NOT EXISTS 兼容适配`
+
+**归属证明**：`git show 186a3a9:<该件>` 已含同串 → **骨架既有、用户自撰注释**，非 R01/R02 引入；
+两件均不在任务书 §7.2 的 A1 五件清单内，故**本轮不改**（改它属越界 + 动用户原文）。
+`src/main/java/com/zl/d50/tool/**`（本轮全部工作面）与 D50 十一件文档证据：**命中 0**。
+
+**待你处置**：是否授权把这两处注释改写为中性表述（"由外部预建表结构适配"），属纯注释改写、零语义影响、
+需占一个新的改既有文件名额（不在 A1 清单内）。

@@ -90,3 +90,13 @@ SELECT_BY_MODEL_OR_KEYWORD : ... WHERE (device_model = ? OR part_code LIKE ? OR 
 7. **权限拒绝仍占次数配额**：G3 拒绝发生在 `acquire` 之后，故 `DENIED_ROLE`/`DENIED_SCOPE` 
    同样计一次 `perTurn`。属有意取舍（拒绝也消耗服务端工作），但意味着配额是"请求数"而非"成功数"。
 8. **`remoteCalled` 依赖端口自报**：台账该列由服务层按分支写入，端口若越权发起外部调用，本闸无法感知。
+---
+## 追加｜R02-b 勘误与新发现
+
+1. 本件 §6-4 行「改动落前代件，需 A4 名额」应为 **A1**（修改 §7.2 列出的 5 个既有文件）；A4 专指 catalog `module` 单行。
+2. **新发现（未处置）**：本闸为**单 JVM 进程内**计数——`windows` 与 `Semaphore` 均在 `ToolBudgetGuard` 实例内，
+   多实例部署时每实例各一份配额，等效倍数＝实例数。属架构边界而非代码缺陷，D51 若要水平扩展须转 Redis/分布式计数
+   （与 §6 身份基数、租户配额同批处置）。
+3. **新发现（未处置）**：`.gitignore` 缺 `/D50/D50_TSAID/docs/temp_docs/` 条目（D46/D47/D48/D49 均有，本代命中 0），
+   导致运行时台账 `tool-ledger.jsonl` 被版本跟踪，冒烟产生的 3 行已随 `11727d7` 入库——
+   审计面混入测试期数据，属"D46 起第 5 次复发的制度化缺口"。补条目 + `git rm --cached` 需 L1 授权。

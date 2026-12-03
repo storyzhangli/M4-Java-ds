@@ -62,3 +62,16 @@
 5. **工作区**：`tool-ledger.jsonl` 被冒烟追加 3 行（该件在 git 索引内），是否 `git checkout --` 还原待裁定。
 6. 任务书四处口径纠偏（R-01..R-04）是否回填进任务书正文，待用户表态；本轮未改用户附件。
 7. **R-05 追加纠偏**：A5 原文称「主 yml app.tool.enabled 恒 false」，实测主 application.yml 内 tool 一词零命中——主 yml 根本没有 app.tool 段；enabled: true 实际位于 src/test/resources/application-tool.yml:36。键缺席使 @ConditionalOnProperty 不成立，等效 fail-closed，故结论不变但表述须改为「主 yml 无该段」。
+
+---
+## 追加｜R02-b 勘误（不改上文，任务书 §11 L426-437 为唯一权威）
+
+**授权字母轮转误用**：本件 §2 表中「A1 mvn」「A2 catalog module 1 行」「A4 改既有主码 ≤5、新增测试 ≤5」三行字母有误。
+任务书原文为：**A1**＝修改 §7.2 列出的 5 个既有文件；**A2**＝新增 §7.1 列出的 4 个 Java 件；
+**A4**＝`tool-catalog.json` 的 `module` 单行纠正。**mvn 次数上限属 §11 熔断预算条目，不占 A 字母**；
+测试件额度亦非 A4。本件记录的**用量事实全部成立**（既有 5 件用满、新增 Java 4 件、module 1 行、mvn 10 次），
+仅字母标注错位，不构成越权。权威映射见 `D50-04_项目迭代全量信息与操作.md` §3。
+
+**git 状态更新**：本件 §1/§2 记「未 commit（A7 未授权）」为 R01 时点事实。
+现 HEAD 已推进至 **`11727d7 "D50 项目迭代"`**（2026-12-03 17:11:21 +0800，32 文件，工作区 clean，共 16 提交），
+由用户本人提交，非本 Agent 执行——本 Agent 全程零 git 写，该结论不变。
