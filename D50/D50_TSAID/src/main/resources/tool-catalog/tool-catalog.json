@@ -1,7 +1,7 @@
 {
   "catalogVersion": "v6",
   "catalogId": "d50-tool-catalog",
-  "module": "D50/D50_ROQOSPI",
+  "module": "D50/D50_TSAID",
   "updatedAt": "2026-12-02",
   "policy": {
     "riskLevels": ["R1_READONLY_STATIC", "R2_READONLY_SCOPED", "R3_WRITE_FORBIDDEN"],

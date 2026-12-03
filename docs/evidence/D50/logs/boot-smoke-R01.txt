@@ -1,0 +1,88 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< org.ai.m4ds.qw:D50_TSAID >----------------------
+[INFO] Building D50_TSAID 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.5.16:run (default-cli) > test-compile @ D50_TSAID >>>
+[WARNING] The artifact mysql:mysql-connector-java:jar:8.0.33 has been relocated to com.mysql:mysql-connector-j:jar:8.0.33: MySQL Connector/J artifacts moved to reverse-DNS compliant Maven 2+ coordinates.
+[INFO] 
+[INFO] --- dependency:3.8.1:properties (resolve-dependency-paths) @ D50_TSAID ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ D50_TSAID ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 26 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ D50_TSAID ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ D50_TSAID ---
+[INFO] Copying 4 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ D50_TSAID ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:3.5.16:run (default-cli) < test-compile @ D50_TSAID <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.5.16:run (default-cli) @ D50_TSAID ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-03 12:10:48.377 [34mINFO [0;39m [background-preinit] [traceId=] [36mo.h.validator.internal.util.Version[0;39m - HV000001: Hibernate Validator 8.0.3.Final
+2026-12-03 12:10:48.432 [34mINFO [0;39m [main] [traceId=] [36mcom.zl.d50.D50SpringAiApplication[0;39m - Starting D50SpringAiApplication using Java 21.0.7 with PID 26468 (E:\AI\project\AI-Learning-two-lp\M4-Java-ds\D50\D50_TSAID\target\classes started by zl in E:\AI\project\AI-Learning-two-lp\M4-Java-ds\D50\D50_TSAID)
+2026-12-03 12:10:48.432 [34mINFO [0;39m [main] [traceId=] [36mcom.zl.d50.D50SpringAiApplication[0;39m - The following 1 profile is active: "tool"
+2026-12-03 12:10:50.419 [34mINFO [0;39m [main] [traceId=] [36mo.s.d.r.c.RepositoryConfigurationDelegate[0;39m - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-03 12:10:50.423 [34mINFO [0;39m [main] [traceId=] [36mo.s.d.r.c.RepositoryConfigurationDelegate[0;39m - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-03 12:10:50.631 [34mINFO [0;39m [main] [traceId=] [36mo.s.d.r.c.RepositoryConfigurationDelegate[0;39m - Finished Spring Data repository scanning in 183 ms. Found 0 Redis repository interfaces.
+2026-12-03 12:10:51.887 [34mINFO [0;39m [main] [traceId=] [36mo.s.b.w.e.tomcat.TomcatWebServer[0;39m - Tomcat initialized with port 9090 (http)
+2026-12-03 12:10:51.907 [34mINFO [0;39m [main] [traceId=] [36mo.a.coyote.http11.Http11NioProtocol[0;39m - Initializing ProtocolHandler ["http-nio-9090"]
+2026-12-03 12:10:51.910 [34mINFO [0;39m [main] [traceId=] [36mo.a.catalina.core.StandardService[0;39m - Starting service [Tomcat]
+2026-12-03 12:10:51.911 [34mINFO [0;39m [main] [traceId=] [36mo.a.catalina.core.StandardEngine[0;39m - Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-03 12:10:52.028 [34mINFO [0;39m [main] [traceId=] [36mo.a.c.c.C.[Tomcat].[localhost].[/][0;39m - Initializing Spring embedded WebApplicationContext
+2026-12-03 12:10:52.028 [34mINFO [0;39m [main] [traceId=] [36mo.s.b.w.s.c.ServletWebServerApplicationContext[0;39m - Root WebApplicationContext: initialization completed in 3535 ms
+2026-12-03 12:10:52.635 [34mINFO [0;39m [main] [traceId=] [36mc.zl.d50.knowledge.KnowledgeCorpus[0;39m - 设备故障知识语料加载完成，文档数=3，片段数=8
+2026-12-03 12:10:54.422 [34mINFO [0;39m [main] [traceId=] [36mcom.zaxxer.hikari.HikariDataSource[0;39m - pgvector-pool - Starting...
+2026-12-03 12:10:54.802 [34mINFO [0;39m [main] [traceId=] [36mcom.zaxxer.hikari.HikariDataSource[0;39m - pgvector-pool - Start completed.
+2026-12-03 12:10:55.064 [34mINFO [0;39m [main] [traceId=] [36mo.s.a.v.pgvector.PgVectorStore[0;39m - Using the vector table name: vector_store. Is empty: false
+2026-12-03 12:10:55.065 [34mINFO [0;39m [main] [traceId=] [36mc.z.d.k.v.PgVectorStoreConfiguration[0;39m - PgVectorStore 装配完成: table=public.vector_store, dimensions=384, distance=COSINE, index=HNSW, initializeSchema=false
+2026-12-03 12:10:55.069 [34mINFO [0;39m [main] [traceId=] [36mo.s.a.v.pgvector.PgVectorStore[0;39m - Initializing PGVectorStore schema for table: vector_store in schema: public
+2026-12-03 12:10:55.069 [34mINFO [0;39m [main] [traceId=] [36mo.s.a.v.pgvector.PgVectorStore[0;39m - vectorTableValidationsEnabled false
+2026-12-03 12:10:55.719 [34mINFO [0;39m [main] [traceId=] [36mcom.zaxxer.hikari.HikariDataSource[0;39m - two-pgvector-pool - Starting...
+2026-12-03 12:10:55.742 [34mINFO [0;39m [main] [traceId=] [36mcom.zaxxer.hikari.HikariDataSource[0;39m - two-pgvector-pool - Start completed.
+2026-12-03 12:10:55.874 [34mINFO [0;39m [main] [traceId=] [36mo.s.a.v.pgvector.PgVectorStore[0;39m - Using the vector table name: two_vector_store. Is empty: false
+2026-12-03 12:10:55.876 [34mINFO [0;39m [main] [traceId=] [36mc.z.d50.two.TwoPgVectorConfiguration[0;39m - two_ 向量空间装配完成: provider=BAILIAN, model=qwen3.7-text-embedding, dimensions=1024, vectorSpaceId=vs_3a789450fd0d86601065c98057ac1adb, table=public.two_vector_store, indexVersion=two-bailian-1024-v1, apiBatchSize=10
+2026-12-03 12:10:56.100 [34mINFO [0;39m [main] [traceId=] [36mo.s.b.a.w.s.WelcomePageHandlerMapping[0;39m - Adding welcome page: class path resource [static/index.html]
+2026-12-03 12:10:56.432 [34mINFO [0;39m [main] [traceId=] [36mc.b.m.s.MybatisPlusApplicationContextAware[0;39m - Register ApplicationContext instances org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext@620aa4ea
+2026-12-03 12:10:56.952 [34mINFO [0;39m [main] [traceId=] [36mc.z.d.t.config.ToolRegistrationGuard[0;39m - tool_registration_guard_ok catalog=v6 executors=6 annotatedDeclared=6 duplicates=0 maxConcurrent=8 maxInvocations=16 windowMillis=60000 acquireWaitMillis=250 chainBudgetMillis=10000
+2026-12-03 12:10:56.960 [34mINFO [0;39m [main] [traceId=] [36mo.a.coyote.http11.Http11NioProtocol[0;39m - Starting ProtocolHandler ["http-nio-9090"]
+2026-12-03 12:10:56.976 [34mINFO [0;39m [main] [traceId=] [36mo.s.b.w.e.tomcat.TomcatWebServer[0;39m - Tomcat started on port 9090 (http) with context path '/'
+2026-12-03 12:10:56.987 [34mINFO [0;39m [main] [traceId=] [36mcom.zl.d50.D50SpringAiApplication[0;39m - Started D50SpringAiApplication in 9.298 seconds (process running for 10.389)
+2026-12-03 12:10:57.087 [34mINFO [0;39m [main] [traceId=] [36mcom.zaxxer.hikari.HikariDataSource[0;39m - HikariPool-1 - Starting...
+2026-12-03 12:10:57.173 [34mINFO [0;39m [http-nio-9090-exec-1] [traceId=] [36mo.a.c.c.C.[Tomcat].[localhost].[/][0;39m - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-03 12:10:57.174 [34mINFO [0;39m [http-nio-9090-exec-1] [traceId=] [36mo.s.web.servlet.DispatcherServlet[0;39m - Initializing Servlet 'dispatcherServlet'
+2026-12-03 12:10:57.175 [34mINFO [0;39m [http-nio-9090-exec-1] [traceId=] [36mo.s.web.servlet.DispatcherServlet[0;39m - Completed initialization in 1 ms
+2026-12-03 12:10:57.262 [34mINFO [0;39m [main] [traceId=] [36mcom.zaxxer.hikari.pool.HikariPool[0;39m - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@14b1661d
+2026-12-03 12:10:57.263 [34mINFO [0;39m [main] [traceId=] [36mcom.zaxxer.hikari.HikariDataSource[0;39m - HikariPool-1 - Start completed.
+2026-12-03 12:10:57.419 [34mINFO [0;39m [main] [traceId=] [36mc.z.d.p.PromptTemplateVersionInitializer[0;39m - Prompt 模板历史快照回填检查完成，处理模板数=26
+2026-12-03 12:10:57.458 [34mINFO [0;39m [main] [traceId=] [36mc.z.d50.prompt.PromptSeedInitializer[0;39m - Prompt 种子初始化完成，新增 0 条，跳过（数据库已存在）8 条，失败 0 条，资源=prompt-templates/seed-templates.json
+2026-12-03 12:10:57.522 [34mINFO [0;39m [main] [traceId=] [36mc.z.d.k.v.PgVectorEnvironmentVerifier[0;39m - pgvector 环境检查通过: table=public.vector_store, embedding=vector(384), extension=0.8.7, pg=PostgreSQL 18.7 (Debian 18.7-1.pgdg12+2) on x86_64-pc-linux-gnu
+2026-12-03 12:10:57.522 [34mINFO [0;39m [main] [traceId=] [36mc.z.d.k.v.PgVectorStoreConfiguration[0;39m - pgvector 环境报告: healthy=true, table=public.vector_store, embedding=vector(384), extension=0.8.7, pg=PostgreSQL 18.7 (Debian 18.7-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+====== D50 hello Spring AI (�ճ���) ======
+2026-12-03 12:10:57.574 [34mINFO [0;39m [http-nio-9090-exec-1] [traceId=755450883d994ac6808e644d79721e1a] [36mACCESS_LOG[0;39m - {"event":"HTTP_REQUEST","traceId":"755450883d994ac6808e644d79721e1a","requestId":"755450883d994ac6808e644d79721e1a","method":"GET","uri":"/api/v1/tools/catalog","query":null,"clientIp":"127.0.0.1","headers":{"host":"127.0.0.1:9090","user-agent":"Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.26200; zh-CN) PowerShell/7.6.4","accept-encoding":"gzip, deflate, br"},"requestBody":{"contentType":null,"size":0,"body":null,"skipReason":"empty body or input stream never read by framework"}}
+2026-12-03 12:10:57.579 [34mINFO [0;39m [http-nio-9090-exec-1] [traceId=755450883d994ac6808e644d79721e1a] [36mACCESS_LOG[0;39m - {"event":"HTTP_RESPONSE","traceId":"755450883d994ac6808e644d79721e1a","requestId":"755450883d994ac6808e644d79721e1a","method":"GET","uri":"/api/v1/tools/catalog","httpStatus":200,"elapsedMs":386,"responseBody":{"contentType":"application/json","size":4874,"body":"{\"code\":200,\"msg\":\"success\",\"data\":{\"catalogVersion\":\"v6\",\"catalogSha256\":\"efc076951318ed2a9fc5d09f1cfc735e484f6d612d08c3c0878ce35e88e1d5ed\",\"tools\":[{\"toolName\":\"get_device_status\",\"title\":\"设备状态检索\",\"riskLevel\":\"R2_READONLY_SCOPED\",\"sideEffect\":\"NONE\",\"dataAvailability\":\"SESSION_DERIVED\",\"timeoutMillis\":3000,\"maxResultItems\":5,\"allowedFields\":[\"deviceId\",\"deviceModel\",\"faultCode\"],\"requiredFields\":[],\"schemaSha256\":\"d3f8a67b28da9c1a7fcb5d22a5c60f7faa26e4989b6d4401b411469066ba4adc\"},{\"toolName\":\"get_spare_part_stock\",\"title\":\"备件库存详情\",\"riskLevel\":\"R2_READONLY_SCOPED\",\"sideEffect\":\"NONE\",\"dataAvailability\":\"TABLE_DERIVED（档①真值——stockUpdatedAt=data_as_of 唯一载体，行 updated_at 仅审计禁投影 D-15）/ UNKNOWN（SPARE-UNKNOWN 显式形：TOOL_OK 单行三要素全 null/UNKNOWN，新鲜度视图字段不外显为码 D-05）/ UNAVAILABLE（表格轨缺失时 TBL 形禁语料回读冒充→档③）\",\"timeoutMillis\":3000,\"maxResultItems\":5,\"allowedFields\":[\"partRef\"],\"requiredFields\":[\"partRef\"],\"schemaSha256\":\"5bf1b8adc789b71c48d0371cfe9445319efbfa63e0d722bfbf75b18958a93de8\"},{\"toolName\":\"get_ticket_detail\",\"title\":\"工单候选详情\",\"riskLevel\":\"R2_READONLY_SCOPED\",\"sideEffect\":\"NONE\",\"dataAvailability\":\"SESSION_DERIVED\",\"timeoutMillis\":3000,\"maxResultItems\":5,\"allowedFields\":[\"ticketRef\"],\"requiredFields\":[\"ticketRef\"],\"schemaSha256\":\"a02f8d8dfee5ef1198c11ec984eabc76ca843a8a001980edfdabe3941e1c5e5e\"},{\"toolName\":\"query_spare_part\",\"title\":\"备件查询\",\"riskLevel\":\"R1_READONLY_STATIC\",\"sideEffect\":\"NONE\",\"dataAvailability\":\"TABLE_DERIVED（档①，two_spare_part_stock 在场即锁定本档——表在行缺=EMPTY 不落档②）/ DOCUMENT_EVIDENCE（档②，三要素恒 UNKNOWN/null，partCode 恒 UNKNOWN 字面禁造码）/ UNAVAILABLE（档③，Disabled 兜底抛 DataUnavailable→TOOL_DATA_UNAVAILABLE 禁 EMPTY）\",\"timeoutMillis\":3000,\"maxResultItems\":5,\"allowedFields\":[\"deviceModel\",\"partKeyword\",\"documentId\"],\"requiredFields\":[],\"schemaSha256\":\"81e80c7f1f6208c14584f1c242bdd62b1d2270bf0220d1c469a2bc16e5dc2d0e\"},{\"toolName\":\"query_ticket\",\"title\":\"工单查询\",\"riskLevel\":\"R2_READONLY_SCOPED\",\"sideEffect\":\"NONE\",\"dataAvailability\":\"SESSION_DERIVED\",\"timeoutMillis\":3000,\"maxResultItems\":5,\"allowedFields\":[\"deviceIdentifier\",\"faultCo...<truncated,originLength=3982>","truncated":true}}
+2026-12-03 12:11:07.354 [34mINFO [0;39m [http-nio-9090-exec-3] [traceId=74bb7c4f790445c6a03252d214d094ea] [36mACCESS_LOG[0;39m - {"event":"HTTP_REQUEST","traceId":"74bb7c4f790445c6a03252d214d094ea","requestId":"74bb7c4f790445c6a03252d214d094ea","method":"POST","uri":"/api/v1/tools/invoke","query":null,"clientIp":"127.0.0.1","headers":{"host":"127.0.0.1:9090","user-agent":"Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.26200; zh-CN) PowerShell/7.6.4","accept-encoding":"gzip, deflate, br","content-type":"application/json; charset=utf-8","content-length":"130"},"requestBody":{"contentType":"application/json; charset=utf-8","size":130,"body":"{\"toolName\":\"search_fault_manual\",\"catalogVersion\":\"v6\",\"args\":{\"query\":\"主轴过热报警怎么处理\",\"topK\":3},\"dryRun\":false}","truncated":false}}
+2026-12-03 12:11:07.355 [34mINFO [0;39m [http-nio-9090-exec-3] [traceId=74bb7c4f790445c6a03252d214d094ea] [36mACCESS_LOG[0;39m - {"event":"HTTP_RESPONSE","traceId":"74bb7c4f790445c6a03252d214d094ea","requestId":"74bb7c4f790445c6a03252d214d094ea","method":"POST","uri":"/api/v1/tools/invoke","httpStatus":200,"elapsedMs":28,"responseBody":{"contentType":"application/json","size":115,"body":"{\"code\":4001,\"msg\":\"TOOL_DENIED_CONTEXT: 服务端可信身份缺失（AUTH_CONTEXT_MISSING 映射）\",\"data\":null}","truncated":false}}
+2026-12-03 12:11:07.442 [34mINFO [0;39m [http-nio-9090-exec-5] [traceId=fffc0d78b5b74a988364094edd803913] [36mACCESS_LOG[0;39m - {"event":"HTTP_REQUEST","traceId":"fffc0d78b5b74a988364094edd803913","requestId":"fffc0d78b5b74a988364094edd803913","method":"POST","uri":"/api/v1/tools/invoke","query":null,"clientIp":"127.0.0.1","headers":{"host":"127.0.0.1:9090","user-agent":"Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.26200; zh-CN) PowerShell/7.6.4","accept-encoding":"gzip, deflate, br","content-type":"application/json; charset=utf-8","content-length":"79"},"requestBody":{"contentType":"application/json; charset=utf-8","size":79,"body":"{\"toolName\":\"get_ticket_detail\",\"catalogVersion\":\"v6\",\"args\":{},\"dryRun\":false}","truncated":false}}
+2026-12-03 12:11:07.442 [34mINFO [0;39m [http-nio-9090-exec-5] [traceId=fffc0d78b5b74a988364094edd803913] [36mACCESS_LOG[0;39m - {"event":"HTTP_RESPONSE","traceId":"fffc0d78b5b74a988364094edd803913","requestId":"fffc0d78b5b74a988364094edd803913","method":"POST","uri":"/api/v1/tools/invoke","httpStatus":200,"elapsedMs":3,"responseBody":{"contentType":"application/json","size":99,"body":"{\"code\":4001,\"msg\":\"TOOL_ARGS_INVALID: 参数越界、格式非法或 oneOf 不满足\",\"data\":null}","truncated":false}}
+2026-12-03 12:11:07.450 [34mINFO [0;39m [http-nio-9090-exec-7] [traceId=e4c43f0f8ac24d6996366cceb71f8e26] [36mACCESS_LOG[0;39m - {"event":"HTTP_REQUEST","traceId":"e4c43f0f8ac24d6996366cceb71f8e26","requestId":"e4c43f0f8ac24d6996366cceb71f8e26","method":"POST","uri":"/api/v1/tools/invoke","query":null,"clientIp":"127.0.0.1","headers":{"host":"127.0.0.1:9090","user-agent":"Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.26200; zh-CN) PowerShell/7.6.4","accept-encoding":"gzip, deflate, br","content-type":"application/json; charset=utf-8","content-length":"75"},"requestBody":{"contentType":"application/json; charset=utf-8","size":75,"body":"{\"toolName\":\"delete_ticket\",\"catalogVersion\":\"v6\",\"args\":{},\"dryRun\":false}","truncated":false}}
+2026-12-03 12:11:07.451 [34mINFO [0;39m [http-nio-9090-exec-7] [traceId=e4c43f0f8ac24d6996366cceb71f8e26] [36mACCESS_LOG[0;39m - {"event":"HTTP_RESPONSE","traceId":"e4c43f0f8ac24d6996366cceb71f8e26","requestId":"e4c43f0f8ac24d6996366cceb71f8e26","method":"POST","uri":"/api/v1/tools/invoke","httpStatus":200,"elapsedMs":3,"responseBody":{"contentType":"application/json","size":113,"body":"{\"code\":4001,\"msg\":\"TOOL_SIDE_EFFECT_FORBIDDEN: 写语义请求（R3/DB_WRITE/写动词名，KP7）\",\"data\":null}","truncated":false}}

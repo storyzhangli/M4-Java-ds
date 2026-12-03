@@ -32,6 +32,20 @@ public class ToolProperties {
     /** 写面常量锁（KP7/H3：本迭代恒 false，置 true 也不解锁任何写路径——无写装配存在）。 */
     private boolean allowWrite = false;
 
+    // ==== D50 新增四键（任务书 §7.2-⑤；默认值与合法区间唯一源＝ToolBudgetPolicy）====
+
+    /** 轴一：同时在途调用数上限（app.tool.max-concurrent-invocations）。 */
+    private int maxConcurrentInvocations = ToolBudgetPolicy.MAX_CONCURRENT_DEFAULT;
+
+    /** 轴二：同一身份窗口内累计调用次数上限（app.tool.max-invocations-per-window）。 */
+    private int maxInvocationsPerWindow = ToolBudgetPolicy.MAX_INVOCATIONS_DEFAULT;
+
+    /** 轴二的时间载体：滚动窗口毫秒，"一轮"的服务端近似（app.tool.invocation-window-millis）。 */
+    private long invocationWindowMillis = ToolBudgetPolicy.WINDOW_MILLIS_DEFAULT;
+
+    /** 并发许可等待上限毫秒，必须 < timeoutMillis（app.tool.invocation-acquire-wait-millis）。 */
+    private long invocationAcquireWaitMillis = ToolBudgetPolicy.ACQUIRE_WAIT_MILLIS_DEFAULT;
+
     /** 启动校验（对齐 RerankProperties.requireValid 范式）。 */
     public void requireValid() {
         if (timeoutMillis <= 0 || timeoutMillis > timeoutMaxMillis || timeoutMaxMillis > 10000) {
@@ -46,6 +60,9 @@ public class ToolProperties {
         if (allowWrite) {
             throw new IllegalStateException("TOOL_CONFIG_INVALID: 本迭代写面结构性禁止（KP7），allow-write 不可为 true");
         }
+        // D50（§5.3-②/②A）：预算三轴区间校验，界外即启动失败，禁静默回落默认值
+        ToolBudgetPolicy.validate(maxConcurrentInvocations, maxInvocationsPerWindow,
+                invocationWindowMillis, invocationAcquireWaitMillis, timeoutMillis);
     }
 
     public boolean isEnabled() { return enabled; }
@@ -62,4 +79,24 @@ public class ToolProperties {
     public void setLedgerPath(String ledgerPath) { this.ledgerPath = ledgerPath; }
     public boolean isAllowWrite() { return allowWrite; }
     public void setAllowWrite(boolean allowWrite) { this.allowWrite = allowWrite; }
+
+    public int getMaxConcurrentInvocations() { return maxConcurrentInvocations; }
+    public void setMaxConcurrentInvocations(int maxConcurrentInvocations) {
+        this.maxConcurrentInvocations = maxConcurrentInvocations;
+    }
+
+    public int getMaxInvocationsPerWindow() { return maxInvocationsPerWindow; }
+    public void setMaxInvocationsPerWindow(int maxInvocationsPerWindow) {
+        this.maxInvocationsPerWindow = maxInvocationsPerWindow;
+    }
+
+    public long getInvocationWindowMillis() { return invocationWindowMillis; }
+    public void setInvocationWindowMillis(long invocationWindowMillis) {
+        this.invocationWindowMillis = invocationWindowMillis;
+    }
+
+    public long getInvocationAcquireWaitMillis() { return invocationAcquireWaitMillis; }
+    public void setInvocationAcquireWaitMillis(long invocationAcquireWaitMillis) {
+        this.invocationAcquireWaitMillis = invocationAcquireWaitMillis;
+    }
 }

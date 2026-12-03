@@ -7,6 +7,9 @@ import com.zl.d50.access.AuthContextHolder;
 import com.zl.d50.knowledge.retrieval.RetrievalException;
 import com.zl.d50.tool.audit.ToolCallLedger;
 import com.zl.d50.tool.audit.ToolCallLedgerEntry;
+import com.zl.d50.tool.config.ToolBudgetDecision;
+import com.zl.d50.tool.config.ToolBudgetGuard;
+import com.zl.d50.tool.config.ToolProperties;
 import com.zl.d50.tool.port.DataUnavailableException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,16 +19,16 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * 工具唯一执行入口（任务书 §6.1/§6.4）：G1 参数 → G2 风险 → G3 权限 → G4 副作用+超时。
+ * 工具唯一执行入口（任务书 §6.1/§6.4）：G1 参数 → G2 风险 → G3 权限 → G4 副作用+预算。
  *
  * <p>不变式收口：KP1 身份只读服务端上下文；KP2 Schema 合法≠允许执行；KP3 fail-closed；
  * KP4 跨租户与不存在同型；KP5 三分码；KP6 参数只存摘要；KP7 R3 不可达（目录构造期已拒，
@@ -34,6 +37,13 @@ import java.util.concurrent.TimeoutException;
  * <p>权限判定全部委托 {@link AccessGuard}/{@link AccessPolicyService}（H5）：
  * 设备轴=非管理员时 {@code scopeFor(auth).deviceIds()} 精确命中（F06 既有集合成员语义，
  * "ALL" 字面量为行侧公共哨兵非设备号，入参命中即拒——评审 Q3 补注）。</p>
+ *
+ * <p><b>D50 预算闸接线</b>（§7.2-②/③，KP02/KP03）：许可取得点在 G2 之后、G3 之前，
+ * 但<b>拒绝判定延后到四门全部通过之后</b>——§5.3-② 硬约束"闸拒绝必须在既有四门之后判定、
+ * 禁改权限判定本身"优先于 §7.2-② 的字面次序（二者张力记本代裁决 D50-13（前代同名 D-13 另有其义，故加代际前缀）），
+ * 这样未登录与越权路径仍返回权限语义、且不在身份轴留下计次记录（②B-4）。
+ * 许可释放由 {@link #invoke} 的 {@code finally} 单点兜底，覆盖 G3/G4 拒绝、dry-run、
+ * 超时、异步异常、成功全部返回分支，禁在每个 return 前手工归还。</p>
  */
 public final class ToolInvokeService {
 
@@ -66,7 +76,15 @@ public final class ToolInvokeService {
     private final AccessPolicyService policyService;
     private final ExecutorService virtualThreads = java.util.concurrent.Executors
             .newVirtualThreadPerTaskExecutor();
-    private final Map<String, String> activeTrace = new ConcurrentHashMap<>();
+
+    /**
+     * 预算闸。默认实例即按 {@link ToolProperties} 冻结口径生效（未挂载也非"无闸"，
+     * fail-safe 方向是"有闸"而非"放行"）；容器路径由
+     * {@code ToolRegistrationGuard} 在启动完成期挂载真 Bean 覆盖。
+     * <p>D50：原 {@code activeTrace} 字段（声明后全类 0 引用，F23/D-07 死字段）已随
+     * 本代清理删除，不留占位、不改语义。</p>
+     */
+    private volatile ToolBudgetGuard budget = new ToolBudgetGuard(new ToolProperties());
 
     public ToolInvokeService(ToolCatalog catalog,
                              ToolArgumentValidator validator,
@@ -82,6 +100,18 @@ public final class ToolInvokeService {
         this.policyService = policyService;
     }
 
+    /** 挂载预算闸（自注册守卫在 afterSingletonsInstantiated 期调用；A4 上限内不改装配文件）。 */
+    public void attachBudgetGuard(ToolBudgetGuard guard) {
+        if (guard != null) {
+            this.budget = guard;
+        }
+    }
+
+    /** 执行器键集（①B-1 三方对账的接线轴真值，供注册守卫读取）。 */
+    public Set<String> executorNames() {
+        return executors.keySet();
+    }
+
     public ToolExecutionResult invoke(ToolInvocationRequest request) {
         long started = System.currentTimeMillis();
         String toolName = request.toolName() == null ? "" : request.toolName();
@@ -95,7 +125,7 @@ public final class ToolInvokeService {
                     ? ToolReasonCode.TOOL_SIDE_EFFECT_FORBIDDEN
                     : ToolReasonCode.TOOL_UNKNOWN;
             return denied(toolName, code, "目标工具不存在或写语义禁止", started, 0, traceId, requestId,
-                    Map.of());
+                    Map.of(), ToolBudgetDecision.NOT_EVALUATED);
         }
 
         // 契约版本一致性（KP10：声明版本与目录不符=旧口径调用，拒）
@@ -104,14 +134,15 @@ public final class ToolInvokeService {
                 && !catalog.catalogVersion().equals(request.catalogVersion())) {
             return denied(toolName, ToolReasonCode.TOOL_ARGS_INVALID,
                     "catalogVersion 不符当前契约 " + catalog.catalogVersion(), started,
-                    spec.timeoutMillis(), traceId, requestId, request.args());
+                    spec.timeoutMillis(), traceId, requestId, request.args(),
+                    ToolBudgetDecision.NOT_EVALUATED);
         }
 
         // G1 参数门
         ToolArgumentValidator.ValidationResult vr = validator.validate(toolName, request.args());
         if (!vr.ok()) {
             return denied(toolName, vr.code(), vr.message(), started, spec.timeoutMillis(),
-                    traceId, requestId, request.args());
+                    traceId, requestId, request.args(), ToolBudgetDecision.NOT_EVALUATED);
         }
 
         // G2 风险门（结构上 R3 已在目录构造期拒载，此处为运行期双保险）
@@ -119,22 +150,43 @@ public final class ToolInvokeService {
                 || spec.sideEffect() == ToolSideEffect.DB_WRITE) {
             return denied(toolName, ToolReasonCode.TOOL_SIDE_EFFECT_FORBIDDEN,
                     "写语义工具禁止执行", started, spec.timeoutMillis(), traceId, requestId,
-                    request.args());
+                    request.args(), ToolBudgetDecision.NOT_EVALUATED);
         }
+
+        // ==== D50 预算闸：许可取得点在 G2 之后、G3 之前（§7.2-②） ====
+        // 拒绝判定延后到四门之后（§5.3-②：权限判定本身不动，②B-4 权限优先于预算）
+        final ToolBudgetGuard.Lease lease = budget.acquire();
+        try {
+            return invokeAfterPermit(request, spec, toolName, traceId, requestId, started, lease);
+        } finally {
+            // 单点释放覆盖全部返回分支；同时把本次耗时累进链时轴（②B-2/②B-5）
+            budget.release(lease);
+        }
+    }
+
+    /**
+     * 许可取得后的执行段（G3 → G4 → 结果裁剪）。从 {@link #invoke} 原样切出，
+     * 许可归还与链时累计由调用侧 {@code finally} 兜底，本段内任何 return 无需重复归还。
+     */
+    private ToolExecutionResult invokeAfterPermit(ToolInvocationRequest request,
+                                                  ToolDefinitionSpec spec, String toolName,
+                                                  String traceId, String requestId, long started,
+                                                  ToolBudgetGuard.Lease lease) {
+        ToolBudgetDecision decision = lease.decision();
 
         // G3 权限门（身份只来自服务端 ThreadLocal，KP1）
         AuthContext auth = AuthContextHolder.get();
         if (auth == null) {
             return denied(toolName, ToolReasonCode.TOOL_DENIED_CONTEXT,
                     "缺少服务端可信身份，拒绝访问", started, spec.timeoutMillis(), traceId,
-                    requestId, request.args());
+                    requestId, request.args(), decision);
         }
         AccessGuard guard = guardProvider.getIfAvailable();
         if (guard == null) {
             // access 体系未装配时身份面不可能有效（filter 缺席=ThreadLocal 恒空）；防御分支
             return denied(toolName, ToolReasonCode.TOOL_DENIED_CONTEXT,
                     "权限体系未装配", started, spec.timeoutMillis(), traceId, requestId,
-                    request.args());
+                    request.args(), decision);
         }
         try {
             guard.require();
@@ -147,10 +199,22 @@ public final class ToolInvokeService {
         } catch (ScopeDeniedException e) {
             return denied(toolName, ToolReasonCode.TOOL_DENIED_SCOPE,
                     "无权访问该资源", started, spec.timeoutMillis(), traceId, requestId,
-                    request.args());
+                    request.args(), decision);
         } catch (RetrievalException e) {
             return denied(toolName, mapAuthDeniedCode(toolName, e), "无权访问该资源",
-                    started, spec.timeoutMillis(), traceId, requestId, request.args());
+                    started, spec.timeoutMillis(), traceId, requestId, request.args(), decision);
+        }
+
+        // 四门通过后才是预算判定（②B-4：权限拒绝优先；越权响应面零变化 ④B-2）。
+        // 拒绝态取 ToolStatus.DENIED + 既有 TOOL_TIMEOUT（§5.3-②/②B：禁新码），
+        // 不走 denied() 的码→态映射表（该表本轮逐字不动，KP01/④B-4 配对零改动）。
+        if (!lease.admitted()) {
+            // D50-18（H0-1 真实性）：本分支 G3 已放行，故 permissionDecision 记 **ALLOW**；
+            // 预算拒靠 status=DENIED + reasonCode=TOOL_TIMEOUT 表达。写 DENY 会让台账谎报
+            // "权限拒绝"，把预算闸事件误归因为越权事件（审计列语义禁混用）。
+            return finishSpecless(toolName, spec, ToolStatus.DENIED, ToolReasonCode.TOOL_TIMEOUT,
+                    List.of(), 0, started, "ALLOW", traceId, requestId, auth, request.args(),
+                    decision);
         }
 
         // G4 副作用+执行预算
@@ -158,11 +222,13 @@ public final class ToolInvokeService {
         if (executor == null) {
             return denied(toolName, ToolReasonCode.TOOL_DATA_UNAVAILABLE,
                     "端口未装配（能力关闭）", started, spec.timeoutMillis(), traceId, requestId,
-                    request.args());
+                    request.args(), decision);
         }
         if (request.dryRun()) {
+            // dry-run 不执行端口，但既已取得许可即照常计数计时（②B-5：dry-run 计入次数轴）
             return finish(toolName, spec, ToolStatus.OK, ToolReasonCode.TOOL_OK,
-                    List.of(), 0, started, "ALLOW", traceId, requestId, auth, request.args());
+                    List.of(), 0, started, "ALLOW", traceId, requestId, auth, request.args(),
+                    decision);
         }
 
         final AuthContext snapshot = AuthContextHolder.snapshot();
@@ -182,12 +248,17 @@ public final class ToolInvokeService {
         }, virtualThreads);
 
         List<?> items;
+        // ②B-3（任务书 T-B5-2）：链时剩余预算 < 单次声明 timeout 时按剩余量收紧等待，
+        // 禁"链已快耗尽仍按 3 s 放行"的超发。响应面 timeoutMillis 仍报声明值
+        // （data 键数禁增，D50-16），收紧是否生效以 elapsedMillis 取证。
+        int waitMillis = effectiveWaitMillis(spec.timeoutMillis(), decision);
         try {
-            items = future.get(spec.timeoutMillis(), TimeUnit.MILLISECONDS);
+            items = future.get(waitMillis, TimeUnit.MILLISECONDS);
         } catch (TimeoutException e) {
             future.cancel(true); // 不重试（KP8，调用计数=1 由 ToolTimeoutTest 断言）
             return finish(toolName, spec, ToolStatus.TIMEOUT, ToolReasonCode.TOOL_TIMEOUT,
-                    List.of(), 0, started, "ALLOW", traceId, requestId, auth, request.args());
+                    List.of(), 0, started, "ALLOW", traceId, requestId, auth, request.args(),
+                    decision);
         } catch (ExecutionException e) {
             Throwable cause = e.getCause() == null ? e : e.getCause();
             if (cause instanceof RetrievalException re
@@ -197,22 +268,25 @@ public final class ToolInvokeService {
                 // 故障 RETRIEVAL_DOWN）**不是**越权——落 UPSTREAM_ERROR，禁伪装成
                 // DENIED（v6 permissionRule"其余异常上抛禁伪装"，PF-08 同型）。
                 return denied(toolName, mapAuthDeniedCode(toolName, re), "无权访问该资源",
-                        started, spec.timeoutMillis(), traceId, requestId, request.args());
+                        started, spec.timeoutMillis(), traceId, requestId, request.args(), decision);
             }
             if (cause instanceof DataUnavailableException) {
                 return finish(toolName, spec, ToolStatus.UNSUPPORTED,
                         ToolReasonCode.TOOL_DATA_UNAVAILABLE,
-                        List.of(), 0, started, "ALLOW", traceId, requestId, auth, request.args());
+                        List.of(), 0, started, "ALLOW", traceId, requestId, auth, request.args(),
+                        decision);
             }
             return finish(toolName, spec, ToolStatus.ERROR, ToolReasonCode.TOOL_UPSTREAM_ERROR,
-                    List.of(), 0, started, "ALLOW", traceId, requestId, auth, request.args());
+                    List.of(), 0, started, "ALLOW", traceId, requestId, auth, request.args(),
+                    decision);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return finish(toolName, spec, ToolStatus.ERROR, ToolReasonCode.TOOL_UPSTREAM_ERROR,
-                    List.of(), 0, started, "ALLOW", traceId, requestId, auth, request.args());
+                    List.of(), 0, started, "ALLOW", traceId, requestId, auth, request.args(),
+                    decision);
         }
 
-        // 结果裁剪（totalCount 保留裁剪前命中数）
+        // 结果裁剪（totalCount 保留裁剪前命中数，③B-1/③B-4：裁剪非静默）
         int total = items == null ? 0 : items.size();
         List<?> trimmed = items == null ? List.of()
                 : (total > spec.maxResultItems() ? List.copyOf(items.subList(0, spec.maxResultItems()))
@@ -220,7 +294,7 @@ public final class ToolInvokeService {
         ToolStatus status = trimmed.isEmpty() ? ToolStatus.EMPTY : ToolStatus.OK;
         ToolReasonCode code = trimmed.isEmpty() ? ToolReasonCode.TOOL_EMPTY : ToolReasonCode.TOOL_OK;
         return finish(toolName, spec, status, code, trimmed, total, started, "ALLOW",
-                traceId, requestId, auth, request.args());
+                traceId, requestId, auth, request.args(), decision);
     }
 
     /** 设备轴（G3 细分）：管理员经租户硬边界后 bypass；非管理员 scope 精确命中（F06）。 */
@@ -236,6 +310,28 @@ public final class ToolInvokeService {
             return true;
         }
         return policyService.scopeFor(auth).deviceIds().contains(id);
+    }
+
+    /**
+     * 链时剩余预算对单次等待的收紧（任务书 T-B5-2）。不参与收紧的三种情形：
+     * 链预算未启用（≤0）、无可信身份（链时轴本就没计它，{@code identityScoped=false}）、
+     * 剩余量仍不小于声明 timeout（此时与既有行为逐字一致，④A 零变化）。
+     * 下限取 1 ms：剩余哪怕 1 ms 也保留"一次真等待"，传 0 会被 {@code Future.get}
+     * 解释成"不等待立即超时"，语义过强。
+     */
+    private static int effectiveWaitMillis(int declaredTimeoutMillis, ToolBudgetDecision decision) {
+        if (decision == null || !decision.identityScoped()) {
+            return declaredTimeoutMillis;
+        }
+        long budget = decision.chainBudgetMillis();
+        if (budget <= 0) {
+            return declaredTimeoutMillis;
+        }
+        long remaining = budget - decision.chainUsedMillis();
+        if (remaining >= declaredTimeoutMillis) {
+            return declaredTimeoutMillis;
+        }
+        return (int) Math.max(1L, remaining);
     }
 
     private static boolean isWriteSemantic(String toolName) {
@@ -261,7 +357,7 @@ public final class ToolInvokeService {
 
     private ToolExecutionResult denied(String toolName, ToolReasonCode code, String message,
                                        long started, int timeout, String traceId, String requestId,
-                                       Map<String, Object> args) {
+                                       Map<String, Object> args, ToolBudgetDecision decision) {
         AuthContext auth = AuthContextHolder.get();
         ToolStatus status = switch (code) {
             case TOOL_ARGS_INVALID, TOOL_ARGS_UNKNOWN_FIELD -> ToolStatus.ARGS_INVALID;
@@ -272,22 +368,28 @@ public final class ToolInvokeService {
         };
         ToolDefinitionSpec spec = catalog.get(toolName);
         return finishSpecless(toolName, spec, status, code, List.of(), 0, started, "DENY",
-                traceId, requestId, auth, args);
+                traceId, requestId, auth, args, decision);
     }
 
     private ToolExecutionResult finish(String toolName, ToolDefinitionSpec spec, ToolStatus status,
                                        ToolReasonCode code, List<?> items, int total, long started,
                                        String decision, String traceId, String requestId,
-                                       AuthContext auth, Map<String, Object> args) {
+                                       AuthContext auth, Map<String, Object> args,
+                                       ToolBudgetDecision budget) {
         return finishSpecless(toolName, spec, status, code, items, total, started, decision,
-                traceId, requestId, auth, args);
+                traceId, requestId, auth, args, budget);
     }
 
+    /**
+     * 唯一出口：写台账 + 组装结果。<b>台账仍是 21 列</b>（§5.2-7/KP03），
+     * 预算三轴只进返回视图的 {@code budget} 组件，禁改 entry 构造与列序。
+     */
     private ToolExecutionResult finishSpecless(String toolName, ToolDefinitionSpec spec,
                                                ToolStatus status, ToolReasonCode code,
                                                List<?> items, int total, long started,
                                                String decision, String traceId, String requestId,
-                                               AuthContext auth, Map<String, Object> args) {
+                                               AuthContext auth, Map<String, Object> args,
+                                               ToolBudgetDecision budgetDecision) {
         long elapsed = System.currentTimeMillis() - started;
         int timeout = spec == null ? 0 : spec.timeoutMillis();
         ToolCallLedgerEntry entry = new ToolCallLedgerEntry(
@@ -319,7 +421,7 @@ public final class ToolInvokeService {
                     traceId, toolName, status.name());
         }
         return new ToolExecutionResult(toolName, status, code, List.copyOf(items), total,
-                elapsed, timeout, entry);
+                elapsed, timeout, entry, budgetDecision);
     }
 
     /** targetRef：可寻址资源参数的 sha256 摘要（KP6 禁原文）。 */
@@ -375,9 +477,22 @@ public final class ToolInvokeService {
         return ToolReasonCode.TOOL_DENIED_SCOPE;      // 含 equipment 跨 owner 同型异常
     }
 
-    /** 链预算声明（多工具编排消费；本轮单调用=单工具，预算=超时同值）。 */
+    /**
+     * 链预算（§7.2-③ 接线）：取值源改为配置驱动的预算闸，禁再返回 {@code TIMEOUT_MAX_MILLIS}
+     * 常量（D-06 死配置修复）。消费点在 {@link ToolBudgetGuard} 链时轴（用尽即拒）。
+     */
     public Duration chainBudget() {
-        return Duration.ofMillis(ToolCatalog.TIMEOUT_MAX_MILLIS);
+        return Duration.ofMillis(budget.chainBudgetMillis());
+    }
+
+    /** 诊断面：当前在途调用数（并发轴真值，②A/②B 断言源）。 */
+    public int activeInvocations() {
+        return budget.activeInvocations();
+    }
+
+    /** 诊断面：预算闸拒绝累计数（与既有超时数分列，②B 断言源）。 */
+    public long budgetRejectedTotal() {
+        return budget.rejectedTotal();
     }
 
     public void shutdown() {
