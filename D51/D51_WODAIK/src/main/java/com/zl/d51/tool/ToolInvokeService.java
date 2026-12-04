@@ -66,6 +66,27 @@ public final class ToolInvokeService {
         }
     }
 
+    /**
+     * 台账 {@code target_ref} 的可寻址标识通道（任务书 D51 §7.2 M4c、§5.2 I5）。
+     *
+     * <p>为什么要这个接口：{@code create_ticket_draft} 的入参里<b>没有</b>任何可寻址资源
+     * （草稿标识是<b>输出</b>而非输入），既有 {@link #targetRef(Map)} 的键表
+     * {@code deviceId/deviceIdentifier/documentId/partRef/deviceModel} 命不中它，会落
+     * {@code "NA"}——那样台账就记不出"这次调用指向哪份草稿"，§5.2 I5「target_ref = draftId」
+     * 无从成立。本接口让端口返回的视图自带标识，审计列有真值可记，
+     * 同时<b>不新增第 22 列、不改列序</b>（§7.3）。</p>
+     *
+     * <p>纪律：实现者只许返回<b>系统生成标识或不可逆摘要输入</b>（本代即
+     * {@code DR-}+SHA-256 前缀串，单向、不含正文、不含明文 PII），禁返回
+     * {@code symptomSummary} 等原文（KP6）。<b>哈希由本类单点施加</b>——端口只交标识，
+     * {@code target_ref} 列一律写 {@code sha256Hex(标识)}，与既有五键口径一致，
+     * 禁出现「一列两式」（部分行摘要、部分行原文）。</p>
+     */
+    public interface LedgerTarget {
+        /** 待摘要的可寻址标识（本代＝draftId）。 */
+        String ledgerTargetRef();
+    }
+
     /** 写语义动词黑名单（T-P09：未注册名命中写语义→SIDE_EFFECT_FORBIDDEN，否则 UNKNOWN）。 */
     private static final List<String> WRITE_VERBS = List.of(
             "create", "update", "delete", "close", "reset", "modify",
@@ -149,8 +170,19 @@ public final class ToolInvokeService {
         }
 
         // G2 风险门（结构上 R3 已在目录构造期拒载，此处为运行期双保险）
-        if (spec.riskLevel() == ToolRiskLevel.R3_WRITE_FORBIDDEN
-                || spec.sideEffect() == ToolSideEffect.DB_WRITE) {
+        // ==== D51 §7.2 M4a：写面运行门的判定权威单点在 ToolCatalog.isWriteAdmitted ====
+        // 任务书 §2.1 只指出 isWriteSemantic 在 spec!=null 分支不可达（即改名规避无效），
+        // 未指出本行同样拦 DB_WRITE 且对**已注册**工具可达。P0 重扫 §2-D51-R02 实测：
+        // 若只改 ToolCatalog 不改此处，catalog 放行后每次调用仍 100% 落 DENIED，
+        // 形成"注册绿但调用红"的假通过（§13-5"测试绕过真实入口"的镜像形态）。
+        // 放行条件三合一（缺一即拒，与目录装载门同口径，禁在此另立一套白名单）：
+        //   allowWrite（配置） ∧ Java 权威白名单命中（catalog 单点） ∧ 风险级为 R4 ∧ 非 prod。
+        if (spec.riskLevel() == ToolRiskLevel.R3_WRITE_FORBIDDEN) {
+            return denied(toolName, ToolReasonCode.TOOL_SIDE_EFFECT_FORBIDDEN,
+                    "写语义工具禁止执行", started, spec.timeoutMillis(), traceId, requestId,
+                    request.args(), ToolBudgetDecision.NOT_EVALUATED);
+        }
+        if (spec.sideEffect() == ToolSideEffect.DB_WRITE && !catalog.isWriteAdmitted(toolName)) {
             return denied(toolName, ToolReasonCode.TOOL_SIDE_EFFECT_FORBIDDEN,
                     "写语义工具禁止执行", started, spec.timeoutMillis(), traceId, requestId,
                     request.args(), ToolBudgetDecision.NOT_EVALUATED);
@@ -405,7 +437,7 @@ public final class ToolInvokeService {
                 auth == null ? "NONE" : auth.tenantId(),
                 auth == null ? "NONE" : (auth.isAdmin() ? "ADMIN" : "USER"),
                 spec == null ? "invoke.unknown" : spec.auditAction(),
-                targetRef(args),
+                targetRef(args, items, spec),
                 requestId,
                 traceId,
                 ToolCallLedger.sha256Hex(canonicalArgs(args)),
@@ -440,6 +472,37 @@ public final class ToolInvokeService {
             }
         }
         return "NA";
+    }
+
+    /**
+     * targetRef 的 D51 形态（§7.2 M4c）：<b>读面口径逐字不变，只为写面开一条标识通道</b>。
+     *
+     * <p>判定序即优先级：</p>
+     * <ol>
+     * <li>非 {@code DB_WRITE} 工具 → 直接走既有 {@link #targetRef(Map)}（六枚只读工具的
+     *     台账行字节级零变化，P7 只读面回归据此成立）；</li>
+     * <li>写工具且首个视图项实现 {@link LedgerTarget} → 摘要其标识，
+     *     命中 §5.2 I5「target_ref = draftId 的摘要」；</li>
+     * <li>写工具但无视图项（参数非法/越权/预算拒等<b>被拒态</b>）→ 回落 args 口径，
+     *     即 {@code sha256(deviceIdentifier)}，仍不命中则 {@code "NA"}。
+     *     <b>被拒路径禁编造 draftId</b>（D51任务书 §10.4 冲突一条款 (b)：
+     *     没有落库就没有标识，台账不得记出一个不存在的草稿）。</li>
+     * </ol>
+     */
+    private static String targetRef(Map<String, Object> args, List<?> items, ToolDefinitionSpec spec) {
+        if (spec == null || spec.sideEffect() != ToolSideEffect.DB_WRITE) {
+            return targetRef(args);
+        }
+        String identifier = firstLedgerTarget(items);
+        return identifier == null ? targetRef(args) : ToolCallLedger.sha256Hex(identifier);
+    }
+
+    /** 视图项携带的写面标识（无则 null）；仅用于审计寻址，不参与权限或状态判定。 */
+    private static String firstLedgerTarget(List<?> items) {
+        if (items == null || items.isEmpty()) {
+            return null;
+        }
+        return items.get(0) instanceof LedgerTarget target ? target.ledgerTargetRef() : null;
     }
 
     /** 参数规范化串（key 排序，仅结构面参与摘要——同集同序可复算，ToolAuditLedgerTest 断言）。 */

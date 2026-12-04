@@ -129,6 +129,26 @@ public final class ToolArgumentValidator {
                 if (prop.has("pattern") && !pattern(prop.get("pattern").asText()).matcher(s).matches()) {
                     violations.add(field + ": 字符集/格式不符 pattern");
                 }
+                // D51 新增（作用域扩张，P0 §11 申报）：pattern 只能度量字符形态，无法度量
+                // 日历合法性（"2026-02-30T10:00:00" 完全匹配 ISO 形态 pattern）。幂等键的桶轴
+                // 直接依赖该值可转 Instant，故把合法性判定收在 G1（参数门）而不是端口线程——
+                // 端口内抛异常只能落 TOOL_ERROR/UPSTREAM，会把「参数非法」错报成「上游故障」。
+                // 零只读面回归依据：现有 6 份 schema 的 "format" 命中数为 0（P0 §11-2 实测），
+                // 本分支在本代只对 create_ticket_draft 生效。
+                if (prop.has("format")) {
+                    String format = prop.get("format").asText();
+                    if ("date-time".equals(format)) {
+                        if (!parseableInstant(s)) {
+                            violations.add(field + ": 形态匹配但未通过日历校验"
+                                    + "（format=date-time，如 2 月 30 日/闰年外的 2 月 29 日）");
+                        }
+                    } else {
+                        // fail-closed：声明了本校验器不支持的 format 时禁静默放行
+                        // （与 KP3「Schema 合法≠允许执行」同向：不确定即拒）。
+                        violations.add(field + ": schema 声明了校验器不支持的 format=" + format
+                                + "（fail-closed 拒绝，禁按无 format 处理）");
+                    }
+                }
             }
             case "integer" -> {
                 if (!(value instanceof Integer || value instanceof Long)) {
@@ -162,5 +182,16 @@ public final class ToolArgumentValidator {
 
     private Pattern pattern(String regex) {
         return patternCache.computeIfAbsent(regex, Pattern::compile);
+    }
+
+    /**
+     * 日历合法性判定（D51 新增，仅服务于 {@code format: "date-time"}）。
+     *
+     * <p>判定<b>委托</b> {@code TicketDraftIdempotencyPolicy#parseableInstant}，本类不另写一份
+     * 解析逻辑：G1 放行标准与端口建键时的解析必须同源，否则会出现「G1 说合法、端口算不出桶」
+     * 的状态码错位（D50 的 {@code chainBudgetMillis} 声明/生效面脱节即同族缺陷）。</p>
+     */
+    private static boolean parseableInstant(String value) {
+        return com.zl.d51.tool.draft.TicketDraftIdempotencyPolicy.parseableInstant(value);
     }
 }

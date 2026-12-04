@@ -13,6 +13,9 @@ import com.zl.d51.tool.ToolCatalog;
 import com.zl.d51.tool.ToolCatalogLoader;
 import com.zl.d51.tool.ToolCatalogService;
 import com.zl.d51.tool.ToolInvokeService;
+import com.zl.d51.tool.draft.MybatisTicketDraftRepository;
+import com.zl.d51.tool.draft.TicketDraftRepository;
+import com.zl.d51.tool.adapter.CreateTicketDraftToolAdapter;
 import com.zl.d51.tool.adapter.DisabledSparePartQueryAdapter;
 import com.zl.d51.tool.adapter.KnowledgeManualSearchAdapter;
 import com.zl.d51.tool.adapter.SessionDerivedEquipmentAdapter;
@@ -41,6 +44,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.nio.file.Path;
@@ -63,9 +67,28 @@ public class ToolAssemblyConfiguration {
         return new ToolCatalogLoader();
     }
 
+    /**
+     * 目录 Bean（D51 §7.2 M4b）：写入装配点后必须把「写面配置 + 是否 prod」交给目录，
+     * 否则 {@code ToolCatalog.isWriteAdmitted} 恒 false，写工具注册成功但每次调用被 G2 拒。
+     *
+     * <p>profile 判定留在<b>本类</b>而不是 {@code ToolProperties}：properties 是纯数据件，
+     * 看不到 {@code Environment}；把 prod 判定放进 requireValid 会造出第二个判定权威
+     * （F24 同型缺陷根源）。此处单点判定后以布尔值下传，目录只消费结论。</p>
+     */
     @Bean
-    public ToolCatalog toolCatalog(ToolCatalogLoader loader) {
-        return new ToolCatalog(loader.load());
+    public ToolCatalog toolCatalog(ToolCatalogLoader loader, ToolProperties properties,
+                                   Environment environment) {
+        return new ToolCatalog(loader.load(), properties, isProdProfile(environment));
+    }
+
+    /** prod profile 判定（大小写不敏感、支持多 profile 逗号串）。 */
+    private static boolean isProdProfile(Environment environment) {
+        for (String active : environment.getActiveProfiles()) {
+            if ("prod".equalsIgnoreCase(active) || "production".equalsIgnoreCase(active)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Bean
@@ -153,6 +176,28 @@ public class ToolAssemblyConfiguration {
         return new ToolCatalogService(catalog);
     }
 
+    /**
+     * 第 7 枚工具端口（D51 §7.1 N8）：返回具体类型——executors 需要它的 ctx 双参面，
+     * 与 {@code ticketQueryPort}/{@code sparePartQueryPort} 同范式（D-01(A2) 先例）。
+     *
+     * <p><b>仓储 Bean 的唯一来源是组件扫描</b>（{@code MybatisTicketDraftRepository} 标
+     * {@code @Repository}），与本仓既有五枚 MyBatis 仓储同范式，故此处<b>不再</b>声明
+     * {@code @Bean ticketDraftRepository}。原双重声明在 P5 真进程启动冒烟中实测炸为
+     * {@code No qualifying bean of type 'TicketDraftRepository' ... found 2}（D51-A06，
+     * 见 {@code docs/evidence/D51/startup/registration-guard.log}）：单测与编译均不可见，
+     * 只有容器启动才暴露——这正是「动了装配必须有启动证据」的判据。</p>
+     *
+     * <p>仓储面存在≠写路径放行：{@code @Repository} 无条件注册，放行判定只在
+     * {@code ToolCatalog.isWriteAdmitted}，因此 {@code allow-write=false} 时本端口仍在位、
+     * 调用必被拒（负向臂不改配置即可验证）。本端口 {@code @Bean} 随本类的
+     * {@code app.tool.enabled} 条件生效，关闭工具链时整条写面缺席。</p>
+     */
+    @Bean
+    public CreateTicketDraftToolAdapter ticketDraftPort(TicketDraftRepository draftRepository,
+                                                        ToolProperties properties) {
+        return new CreateTicketDraftToolAdapter(draftRepository, properties);
+    }
+
     // FIX-B（整改 §11.2）：旧 @PreDestroy shutdownToolExecutor 为空壳（方法体仅注释，
     // service.shutdown()/shutdownNow 从不执行）。改为 destroyMethod 由容器关闭时
     // 真调用 ToolInvokeService.shutdown()（L370 shutdownNow 实现在位）。
@@ -164,8 +209,13 @@ public class ToolAssemblyConfiguration {
                                                EquipmentQueryPort equipmentPort,
                                                SessionDerivedTicketAdapter ticketPort,
                                                TableOrDocSourcedSparePartAdapter sparePort,
+                                               CreateTicketDraftToolAdapter draftPort,
                                                ObjectProvider<AccessGuard> guardProvider,
                                                ObjectProvider<AccessPolicyService> policyProvider) {
+        // D51 §7.2 M4b：本 Map.of 是 executors 的<b>唯一</b>字面量源（键非 Spring bean 名，
+        // 任务书 M4 原述「键取自 bean 名」经 P0 §4 证伪）——新增第 7 枚必须在此追加键，
+        // 否则 ToolRegistrationGuard 三方对账（catalog 名集 / executor 键集 / @Tool 注解集）
+        // 必炸，且是启动期炸（不是运行期静默）。
         Map<String, ToolInvokeService.ToolPortExecutor> executors = Map.of(
                 "search_fault_manual", args -> manualPort.searchManual(new ManualSearchArgs(
                         str(args, "query"), str(args, "documentId"), str(args, "section"),
@@ -176,7 +226,9 @@ public class ToolAssemblyConfiguration {
                 "get_ticket_detail", ticketDetailExecutor(ticketPort),
                 // P1：备件双面（检索面 ctx 归因前移；详情面 ctx 权限落点，D-04）
                 "query_spare_part", spareQueryExecutor(sparePort),
-                "get_spare_part_stock", spareStockExecutor(sparePort));
+                "get_spare_part_stock", spareStockExecutor(sparePort),
+                // D51 第 7 枚（唯一写面）：走 ctx 双参面，身份轴只取服务端（KP1/I2）
+                "create_ticket_draft", ticketDraftExecutor(draftPort));
         return new ToolInvokeService(catalog, validator, ledger, executors, guardProvider,
                 policyProvider.getIfAvailable());
     }
@@ -219,7 +271,32 @@ public class ToolAssemblyConfiguration {
         };
     }
 
+    /**
+     * {@code create_ticket_draft} 双面执行器（D51 §7.1 N8 的挂载形态）。
+     *
+     * <p>双参面是<b>主面</b>：幂等键的两个身份轴只能来自 {@code ToolCallContext}
+     * （服务端构造，KP1）。单参面存在只为 {@code @Tool} 直调兼容（模型面不经 service
+     * 时的退化路径），适配器内部自行回落 {@code AuthContextHolder} 快照；
+     * 两轴最终都取不到即抛 {@code RetrievalException(AUTH_*)}，由 service 既有映射
+     * 落 {@code TOOL_DENIED_CONTEXT}——禁在适配器内自造拒绝码（H5 判定权威单点）。</p>
+     */
+    public static ToolInvokeService.ToolPortExecutor ticketDraftExecutor(
+            CreateTicketDraftToolAdapter port) {
+        return new ToolInvokeService.ToolPortExecutor() {
+            @Override
+            public List<?> execute(Map<String, Object> args) throws Exception {
+                return port.createDraft(args, null);
+            }
+
+            @Override
+            public List<?> execute(Map<String, Object> args, ToolCallContext ctx) throws Exception {
+                return port.createDraft(args, ctx);
+            }
+        };
+    }
+
     /** query_ticket 双面执行器（同 equipmentExecutor 范式，static 使件可被测试直接构造）。 */
+
     public static ToolInvokeService.ToolPortExecutor ticketQueryExecutor(
             SessionDerivedTicketAdapter port) {
         return new ToolInvokeService.ToolPortExecutor() {

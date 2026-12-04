@@ -1,0 +1,10 @@
+ .../com/zl/d51/tool/ToolArgumentValidator.java     |  31 ++++++
+ .../src/main/java/com/zl/d51/tool/ToolCatalog.java | 112 ++++++++++++++++++++-
+ .../java/com/zl/d51/tool/ToolInvokeService.java    |  69 ++++++++++++-
+ .../main/java/com/zl/d51/tool/ToolRiskLevel.java   |  18 +++-
+ .../d51/tool/config/ToolAssemblyConfiguration.java |  83 ++++++++++++++-
+ .../com/zl/d51/tool/config/ToolProperties.java     |  62 +++++++++++-
+ D51/D51_WODAIK/src/main/resources/application.yml  |  24 +++++
+ .../permission-side-effect-matrix.json             |  45 ++++++++-
+ .../main/resources/tool-catalog/tool-catalog.json  |  33 ++++--
+ 9 files changed, 454 insertions(+), 23 deletions(-)

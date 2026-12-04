@@ -20,12 +20,33 @@ import java.util.Set;
  * <p>校验不通过=装载异常=服务不起（禁带病运行）：R3/DB_WRITE 条目拒载、
  * allowedFields↔schema properties 双向等集、required 对齐、超时/上限界内、
  * description 与 schema 逐字一致（G-3/KP10 防口径漂移）。</p>
+ *
+ * <p><b>D51 口径变更（§7.2 M1，只动写面，只读面判定逐字不变）</b>：
+ * 原标题所述「零写面」由「注册期一律拒 DB_WRITE」改为「<b>三闸合取</b>方可放行」——
+ * 配置闸（{@code allow-write}）∧ Java 权威白名单（{@link #WRITE_ALLOWED_TOOLS}）
+ * ∧ 目录声明闸（风险级 {@code R4_WRITE_SCOPED} + 副作用 {@code DB_WRITE} 成对）
+ * ∧ 非 prod。缺任一闸，条目仍可装载（否则 {@code allow-write=false} 的正常部署会因
+ * catalog v7 含写条目而起不来服务），但 {@link #isWriteAdmitted(String)} 恒 {@code false}，
+ * 运行期由 {@code ToolInvokeService} G2 落 {@code TOOL_SIDE_EFFECT_FORBIDDEN}。</p>
+ *
+ * <p>{@code R3_WRITE_FORBIDDEN} 的拒载文案逐字保留（既有负向臂断言该串，KP01/④B-4
+ * 配对零改动）。判定权威<b>只在本类</b>：{@code ToolInvokeService} 与装配点一律调用本法，
+ * 禁在别处另立一套白名单（F24 式「声明与生效面脱节」的根因就是多源）。</p>
  */
 public final class ToolCatalog {
 
     public static final int TIMEOUT_MAX_MILLIS = 10000;
     public static final int MAX_ITEMS_HARD_CAP = 20;
     public static final int DESCRIPTION_MAX_CHARS = 200;
+
+    /**
+     * Java 权威写面白名单（D51 §6.4-5、§13-11）：配置只能在此集合内<b>收窄</b>，不能扩。
+     *
+     * <p>之所以必须是 Java 常量而不是纯配置：{@code application.yml} 可被部署侧改写，
+     * 若放行面完全由配置决定，则一次误配（{@code allow-write=true}）即等于全量写面开放。
+     * 本常量让「哪些工具具备被放行的资格」成为需要改代码+重新编译才能扩大的边界。</p>
+     */
+    public static final Set<String> WRITE_ALLOWED_TOOLS = Set.of("create_ticket_draft");
 
     private final String catalogVersion;
     private final String catalogSha256;
@@ -35,7 +56,26 @@ public final class ToolCatalog {
     private final Map<String, JsonNode> schemas;
     private final Map<String, String> schemaSha256;
 
+    /** 已通过三闸、允许真正执行的写工具名集（本代最多 1 个；只读部署恒空）。 */
+    private final Set<String> admittedWriteTools;
+
     public ToolCatalog(ToolCatalogLoader.LoadedCatalog loaded) {
+        // 单参版＝前代语义等价物：无写面授权（fail-closed），既有的
+        // new ToolCatalog(loader.load()) 调用点与"未授权装载必拒"负向臂零改动。
+        this(loaded, null, false);
+    }
+
+    /**
+     * 写面感知构造（装配点专用）。
+     *
+     * @param loaded      装载件
+     * @param writePolicy 写面配置；{@code null} 视为「未授权」（fail-closed）
+     * @param prodProfile 是否生产 profile（判定权威在装配点的 {@code Environment}，
+     *                    本类不读 profile——避免同一份配置在 prod 悄悄生效）
+     */
+    public ToolCatalog(ToolCatalogLoader.LoadedCatalog loaded,
+                       com.zl.d51.tool.config.ToolProperties writePolicy,
+                       boolean prodProfile) {
         this.catalogVersion = loaded.root().path("catalogVersion").asText();
         this.catalogSha256 = loaded.catalogSha256();
         this.policy = loaded.root().path("policy");
@@ -44,13 +84,32 @@ public final class ToolCatalog {
         this.schemaSha256 = Map.copyOf(loaded.schemaSha256());
 
         Map<String, ToolDefinitionSpec> parsed = new LinkedHashMap<>();
+        Set<String> writeAdmitted = new HashSet<>();
         for (JsonNode node : loaded.root().path("tools")) {
             ToolDefinitionSpec spec = parse(node);
-            // Q8 结构保证①：R3/DB_WRITE 在注册期即拒，运行期不可达
-            if (spec.riskLevel() == ToolRiskLevel.R3_WRITE_FORBIDDEN
-                    || spec.sideEffect() == ToolSideEffect.DB_WRITE) {
+            // Q8 结构保证①（D51 收窄为 R3）：R3 在注册期即拒，运行期不可达。
+            // 文案逐字不动——既有负向臂按该串断言（KP01 配对零改动）。
+            if (spec.riskLevel() == ToolRiskLevel.R3_WRITE_FORBIDDEN) {
                 throw new IllegalStateException("TOOL_CATALOG_REJECTED: R3/DB_WRITE 工具禁止注册: "
                         + spec.toolName());
+            }
+            // 新闸：R4_WRITE_SCOPED 必与 DB_WRITE 成对（"标了写风险却声明无副作用"
+            // 或"声称 DB_WRITE 却挂只读风险级"都是口径脱节，禁带病装载）。
+            if ((spec.riskLevel() == ToolRiskLevel.R4_WRITE_SCOPED)
+                    != (spec.sideEffect() == ToolSideEffect.DB_WRITE)) {
+                throw new IllegalStateException("TOOL_CATALOG_REJECTED: 写风险级与副作用声明不成对: "
+                        + spec.toolName() + " risk=" + spec.riskLevel() + " sideEffect="
+                        + spec.sideEffect());
+            }
+            if (spec.sideEffect() == ToolSideEffect.DB_WRITE) {
+                // Java 白名单是上界：目录里出现白名单外的写条目=配置/代码脱节，拒载
+                if (!WRITE_ALLOWED_TOOLS.contains(spec.toolName())) {
+                    throw new IllegalStateException("TOOL_CATALOG_REJECTED: 写工具不在 Java 权威白名单: "
+                            + spec.toolName());
+                }
+                if (writePolicy != null && writePolicy.isAllowWrite() && !prodProfile) {
+                    writeAdmitted.add(spec.toolName());
+                }
             }
             if (parsed.putIfAbsent(spec.toolName(), spec) != null) {
                 throw new IllegalStateException("TOOL_CATALOG_REJECTED: 工具名重复: " + spec.toolName());
@@ -61,7 +120,54 @@ public final class ToolCatalog {
         if (parsed.isEmpty()) {
             throw new IllegalStateException("TOOL_CATALOG_REJECTED: 目录为空");
         }
+        reconcileWriteWhitelist(writePolicy, parsed, writeAdmitted, prodProfile);
         this.specs = Map.copyOf(parsed);
+        this.admittedWriteTools = Set.copyOf(writeAdmitted);
+    }
+
+    /**
+     * 配置面白名单与目录面写条目的<b>双向</b>对账（D51 §7.2 M1；单向检查会漏 F24 同型缺陷）。
+     *
+     * <ul>
+     * <li>配置⊆Java：配置声明了权威白名单外的工具名 → 拒（配置不得扩权）；</li>
+     * <li>配置⊆目录：配置声明了目录里不存在的写工具 → 拒（"声明放行但无处可放"即脱节）；</li>
+     * <li>允许写但白名单为空 → 拒（"开了闸却没指定放谁"是最危险的静默全关/全开歧义态）。</li>
+     * </ul>
+     */
+    private static void reconcileWriteWhitelist(com.zl.d51.tool.config.ToolProperties writePolicy,
+                                                Map<String, ToolDefinitionSpec> parsed,
+                                                Set<String> writeAdmitted, boolean prodProfile) {
+        if (writePolicy == null || !writePolicy.isAllowWrite() || prodProfile) {
+            return;
+        }
+        List<String> configured = writePolicy.getWriteAllowedTools();
+        if (configured == null || configured.isEmpty()) {
+            throw new IllegalStateException("TOOL_CATALOG_REJECTED: allow-write=true 但 write-allowed-tools"
+                    + " 为空（放行面不得留空靠默认）");
+        }
+        for (String name : configured) {
+            if (!WRITE_ALLOWED_TOOLS.contains(name)) {
+                throw new IllegalStateException("TOOL_CATALOG_REJECTED: 配置白名单越出 Java 权威集: " + name);
+            }
+            ToolDefinitionSpec spec = parsed.get(name);
+            if (spec == null || spec.sideEffect() != ToolSideEffect.DB_WRITE) {
+                throw new IllegalStateException("TOOL_CATALOG_REJECTED: 配置白名单命中目录外/非写条目: " + name);
+            }
+        }
+    }
+
+    /**
+     * 写面放行判定（唯一权威单点）：三闸全过才 {@code true}。
+     *
+     * <p>{@code ToolInvokeService} G2 与装配守卫一律读本法，禁复制条件表达式。</p>
+     */
+    public boolean isWriteAdmitted(String toolName) {
+        return toolName != null && admittedWriteTools.contains(toolName);
+    }
+
+    /** 已放行写工具名集（只读视图，供装配守卫做三方对账与启动日志外显）。 */
+    public Set<String> writeAdmittedTools() {
+        return admittedWriteTools;
     }
 
     private ToolDefinitionSpec parse(JsonNode node) {

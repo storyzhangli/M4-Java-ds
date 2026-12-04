@@ -1,0 +1,17 @@
+{
+  "threads" : 8,
+  "mechanism" : "Executors.newVirtualThreadPerTaskExecutor + CountDownLatch(1) 同起跑线",
+  "distinctDraftIdsReturned" : 1,
+  "dbRowCountForKey" : 1,
+  "ledgerRowsForTool" : 8,
+  "repositoryInsertedCount" : 1,
+  "repositoryCheckHitCount" : 0,
+  "repositoryDuplicateCaughtCount" : 7,
+  "repositoryReadBackEmptyCount" : 0,
+  "reusedResults" : 7,
+  "reuseObservations" : 7,
+  "elapsedMillis" : 181,
+  "concurrencyProvenByDuplicateKey" : true,
+  "verdict" : "PASS",
+  "capturedAt" : "2026-12-04T03:52:22.459760300Z"
+}

@@ -1,10 +1,10 @@
 {
-  "catalogVersion": "v6",
+  "catalogVersion": "v7",
   "catalogId": "d51-tool-catalog",
-  "module": "D51/D51_TSAID",
-  "updatedAt": "2026-12-02",
+  "module": "D51/D51_WODAIK",
+  "updatedAt": "2026-12-04",
   "policy": {
-    "riskLevels": ["R1_READONLY_STATIC", "R2_READONLY_SCOPED", "R3_WRITE_FORBIDDEN"],
+    "riskLevels": ["R1_READONLY_STATIC", "R2_READONLY_SCOPED", "R3_WRITE_FORBIDDEN", "R4_WRITE_SCOPED"],
     "sideEffects": ["NONE", "AUDIT_ONLY", "REMOTE_READ", "DB_WRITE"],
     "gates": ["G1_ARGUMENT", "G2_RISK", "G3_PERMISSION", "G4_SIDE_EFFECT_AND_BUDGET"],
     "timeoutDefaultMillis": 3000,
@@ -14,8 +14,10 @@
     "maxResultItemsHardCap": 20,
     "retryPolicy": "NONE",
     "ledgerFile": "docs/temp_docs/D51/tool-ledger.jsonl",
-    "writeToolsRegistered": 0,
-    "notes": "R3/DB_WRITE 在 ToolCatalog 构造期即拒绝装载；模型请求写语义名→TOOL_SIDE_EFFECT_FORBIDDEN，未注册名→TOOL_UNKNOWN。整改FIX-A：台账写失败→ERROR日志（traceId+tool+status），尽力写入+失败可见，只读主链不阻断；整改FIX-B：toolInvokeService bean destroyMethod=shutdown，容器关闭 shutdownNow 真接线（旧@PreDestroy空壳已删）。v5：query_ticket 升 SESSION_DERIVED（ticketRef=CAND-派生非业务工单号，candidateOnly 恒 true 外显）；get_ticket_detail 净新增第 5 枚（归属轴 ownerTag 同型拒绝，不加 admin 门）；ToolCatalog 构造新增三条结构守卫（possibleReasonCodes 去重等长 / matrix forbiddenFields∩allowedFields=∅ / oneOfGroups≡schema.oneOf 等价熔断），D-03/D-10 堵死『声明未生效』复发面；chainBudgetMillis 仍为声明未接线（F15/N3，禁当已实现）。v6（备件轮）：query_spare_part 由恒 UNAVAILABLE 升三档探测（档①two_spare_part_stock 真值/档②文档证据/档③不可达，D-01，存在性闸 P0-2——表缺失禁伪装空集）；净新增第 6 枚 get_spare_part_stock（partRef=TBL-n#m 或 SPARE-UNKNOWN 显式未知，禁造备件号）；三要素（数量 NULL≠0/单位原值禁换算/data_as_of 观测时点禁 updated_at 冒充）走视图字段不外显为码（D-05/H3 禁新 reasonCode）；权限落点=文档归因三键复用 requireDocumentVisible，service 鉴权分支零改动（D-04/D-14；targetRef 键表+partRef 属审计面 D-19）；query_spare_part required 改 oneOf XOR 并增 documentId。"
+    "writeToolsRegistered": 1,
+    "writeAllowedTools": ["create_ticket_draft"],
+    "ticketDraftWindowMillis": 3600000,
+    "notes": "R3/DB_WRITE 在 ToolCatalog 构造期即拒绝装载；模型请求写语义名→TOOL_SIDE_EFFECT_FORBIDDEN，未注册名→TOOL_UNKNOWN。整改FIX-A：台账写失败→ERROR日志（traceId+tool+status），尽力写入+失败可见，只读主链不阻断；整改FIX-B：toolInvokeService bean destroyMethod=shutdown，容器关闭 shutdownNow 真接线（旧@PreDestroy空壳已删）。v5：query_ticket 升 SESSION_DERIVED（ticketRef=CAND-派生非业务工单号，candidateOnly 恒 true 外显）；get_ticket_detail 净新增第 5 枚（归属轴 ownerTag 同型拒绝，不加 admin 门）；ToolCatalog 构造新增三条结构守卫（possibleReasonCodes 去重等长 / matrix forbiddenFields∩allowedFields=∅ / oneOfGroups≡schema.oneOf 等价熔断），D-03/D-10 堵死『声明未生效』复发面；chainBudgetMillis 仍为声明未接线（F15/N3，禁当已实现）。v6（备件轮）：query_spare_part 由恒 UNAVAILABLE 升三档探测（档①two_spare_part_stock 真值/档②文档证据/档③不可达，D-01，存在性闸 P0-2——表缺失禁伪装空集）；净新增第 6 枚 get_spare_part_stock（partRef=TBL-n#m 或 SPARE-UNKNOWN 显式未知，禁造备件号）；三要素（数量 NULL≠0/单位原值禁换算/data_as_of 观测时点禁 updated_at 冒充）走视图字段不外显为码（D-05/H3 禁新 reasonCode）；权限落点=文档归因三键复用 requireDocumentVisible，service 鉴权分支零改动（D-04/D-14；targetRef 键表+partRef 属审计面 D-19）；query_spare_part required 改 oneOf XOR 并增 documentId。v7（工单草稿与幂等键）：净新增第 7 枚 create_ticket_draft（riskLevel=R4_WRITE_SCOPED、sideEffect=DB_WRITE、dataAvailability=WRITE_DRAFT_ONLY），写面由「结构性禁止」改为「三闸合取受限放行」＝app.tool.allow-write ∧ Java 权威白名单 ToolCatalog.WRITE_ALLOWED_TOOLS ∧ 非 prod profile，缺任一闸条目仍装载但运行期落 TOOL_SIDE_EFFECT_FORBIDDEN（禁「配置读不到就默认放行」）；R3_WRITE_FORBIDDEN 拒载文案逐字未动；同键不产生第二行的正确性落点是库层 uk_two_ticket_draft_key，不是应用层先查后插；writeToolsRegistered 由计数 0 改为计数 1（该键实为计数而非布尔，任务书表述已按件内类型校正）；module 事实性更正 D51_TSAID→D51_WODAIK（骨架残留错值，此前 5 代未纠，T6 已升级为断言防复发）。"
   },
   "tools": [
     {
@@ -134,6 +136,25 @@
       "permissionRule": "不加 requireAdmin（普通只读资料面，D-04——加 admin 门则 USER 永远查不到，语义错）；行归因 source_ref→DocumentAttributionPort 三态→ATTRIBUTED requireDocumentVisible（同名列三键 D-14）→AUTH_FORBIDDEN 上抛→service default 分支 TOOL_DENIED_SCOPE（service 鉴权分支零改动）；无锚行三键全 NULL=公共放行、带值同走三键判定；越权与行缺失响应同型（items=[]、totalCount=0，KP4 不泄露存在性）；谓词前移（有权行排在截断名额之后仍可见）",
       "auditAction": "invoke.get_spare_part_stock",
       "evidenceAnchor": "D-08 四态分离（0=OUT_OF_STOCK+OK、行缺=EMPTY、面不可达=UNKNOWN+UNSUPPORTED、NULL≠0）；D-19 targetRef 键表+partRef（审计面，鉴权零改动）；夹具/真库对账 docs/evidence/D51/cases/；two-fixture- 前缀清理归零（D-13④）"
+    },
+    {
+      "toolName": "create_ticket_draft",
+      "title": "工单草稿创建",
+      "description": "创建待审批工单草稿（受限写面：仅新增草稿行，不改既有工单或设备数据，不产生正式工单）。同一租户、用户、设备、故障码在同一故障窗口内重复调用返回同一 draftId（DR- 前缀），重复不是失败；正文与来源候选不参与幂等判定。何时用：故障事实已澄清、需留可审批草稿。何时不该用：审批、关闭或查工单进度。",
+      "riskLevel": "R4_WRITE_SCOPED",
+      "sideEffect": "DB_WRITE",
+      "timeoutMillis": 3000,
+      "maxResultItems": 1,
+      "maxArgLength": 512,
+      "allowedFields": ["deviceIdentifier", "faultCode", "faultOccurredAt", "symptomSummary", "sourceCandidateRef"],
+      "requiredFields": ["deviceIdentifier", "faultCode", "faultOccurredAt", "symptomSummary"],
+      "schemaRef": "classpath:tool-catalog/schema/create_ticket_draft.schema.json",
+      "port": "CreateTicketDraftToolAdapter",
+      "dataAvailability": "WRITE_DRAFT_ONLY（写面在场即 LOCKED——本工具不依赖任何读轨，表缺失属配置错误，落 TOOL_DATA_UNAVAILABLE/ERROR 禁伪装 EMPTY：EMPTY 只描述「查了没有」，本工具语义是「写没写成」；跨租户/跨用户不可见由键内身份轴保证，禁提供按 draftId 的跨身份读面）",
+      "possibleReasonCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_SCOPE", "TOOL_DATA_UNAVAILABLE", "TOOL_SIDE_EFFECT_FORBIDDEN", "TOOL_TIMEOUT", "TOOL_UPSTREAM_ERROR"],
+      "permissionRule": "AccessGuard.require（缺席→TOOL_DENIED_CONTEXT，判定权威在 service，端口零权限码）；幂等键身份轴只取 ToolCallContext.tenantId/actorUserId（服务端构造），请求体自报 userId/tenantId 字段在 forbiddenFields 内，命中即 TOOL_ARGS_UNKNOWN_FIELD；写面三闸（allow-write ∧ Java 白名单 ∧ 非 prod）缺任一即 TOOL_SIDE_EFFECT_FORBIDDEN 且端口零调用；同键重复＝返回同一 draftId+TOOL_OK（禁表达为失败）；撞 uk 后回读为空＝TOOL_DATA_UNAVAILABLE（禁返回 null、禁伪装命中）；本工具不提供审批/关闭/催办任何流转能力（§13-13）",
+      "auditAction": "invoke.create_ticket_draft",
+      "evidenceAnchor": "D51：库层证据 docs/evidence/D51/db/（SHOW CREATE TABLE＋真实 1062 捕获）；并发证据 docs/evidence/D51/concurrency/parallel-evidence.json（N=8 虚拟线程＋draftId 全等＋库中恰 1 行＋台账 8 行）；键公式 com.zl.d51.tool.draft.TicketDraftIdempotencyPolicy#keyOf；台账 target_ref=draftId 摘要经 ToolInvokeService.LedgerTarget 通道（§5.2 I5，台账仍 21 列）"
     }
   ],
   "reasonCodes": {

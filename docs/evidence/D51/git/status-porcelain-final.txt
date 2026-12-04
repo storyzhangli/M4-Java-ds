@@ -1,0 +1,20 @@
+# D51 工作区终态捕获（追加件，不覆盖 status-porcelain.txt）
+# 捕获时间：2026-12-04 P8 收口后 ｜ 命令：git status --porcelain（过滤 LF→CRLF warning 9 行）
+# 与首捕件的唯一差异：新增未跟踪 docs/proj_docs/D51/（D51任务书 §11.3 授权输出目录），非越界
+ M D51/D51_WODAIK/src/main/java/com/zl/d51/tool/ToolArgumentValidator.java
+ M D51/D51_WODAIK/src/main/java/com/zl/d51/tool/ToolCatalog.java
+ M D51/D51_WODAIK/src/main/java/com/zl/d51/tool/ToolInvokeService.java
+ M D51/D51_WODAIK/src/main/java/com/zl/d51/tool/ToolRiskLevel.java
+ M D51/D51_WODAIK/src/main/java/com/zl/d51/tool/config/ToolAssemblyConfiguration.java
+ M D51/D51_WODAIK/src/main/java/com/zl/d51/tool/config/ToolProperties.java
+ M D51/D51_WODAIK/src/main/resources/application.yml
+ M D51/D51_WODAIK/src/main/resources/tool-catalog/permission-side-effect-matrix.json
+ M D51/D51_WODAIK/src/main/resources/tool-catalog/tool-catalog.json
+?? D51/D51_WODAIK/src/main/java/com/zl/d51/tool/adapter/CreateTicketDraftToolAdapter.java
+?? D51/D51_WODAIK/src/main/java/com/zl/d51/tool/draft/
+?? D51/D51_WODAIK/src/main/resources/db/schema-two-ticket-draft.sql
+?? D51/D51_WODAIK/src/main/resources/tool-catalog/schema/create_ticket_draft.schema.json
+?? D51/D51_WODAIK/src/test/java/
+?? D51/D51_WODAIK/src/test/resources/application-draft.yml
+?? docs/evidence/D51/
+?? docs/proj_docs/D51/

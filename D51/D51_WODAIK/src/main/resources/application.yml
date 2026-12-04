@@ -379,3 +379,27 @@ app:
       retry-backoff-millis: 500
       ledger-path: docs/temp_docs/D51/rerank-ledger.jsonl
       cost-cap-per-question-cny: 0.02
+
+  # ------------------------------------------------------------------
+  # D51 净新增：工具面写能力配置（M7）
+  #
+  # 与 ToolProperties 类注释「本迭代 yml 不新增 app.tool 段——默认值即冻结口径」的
+  # 关系：那句话是 D50（读面轮）的口径，本代按任务书 §7.2 M7 显式开段，
+  # 目的是让「写面默认关」这件事在配置文件里可见，而不是只存在于 Java 默认值——
+  # 只有 Java 默认值时，运维侧看不出这里有一个开关，开关就容易被漏审。
+  #
+  # 三闸模型（缺一即运行期 TOOL_SIDE_EFFECT_FORBIDDEN，判定权威单点在 ToolCatalog）：
+  #   ① allow-write（本段，部署侧）
+  #   ② write-allowed-tools ∩ ToolCatalog.WRITE_ALLOWED_TOOLS（Java 权威白名单，配置不得扩权）
+  #   ③ 非 prod profile（装配点 Environment 判定）
+  # 默认值方向全部 fail-closed：enabled=false、allow-write=false、白名单空。
+  # ------------------------------------------------------------------
+  tool:
+    enabled: ${APP_TOOL_ENABLED:false}
+    # 写面总闸。置 true 本身不放行任何东西，必须同时给出白名单（否则启动失败）。
+    allow-write: ${APP_TOOL_ALLOW_WRITE:false}
+    # 写工具白名单。空列表＝不放行任何工具；越出 Java 权威集的名字＝启动失败（禁静默忽略）。
+    write-allowed-tools: []
+    # 工单草稿故障窗口毫秒（幂等键的时间轴载体）。默认 1 h；
+    # 合法区间 60000..86400000，越界＝启动失败（禁静默回落默认值）。
+    ticket-draft-window-millis: ${APP_TOOL_TICKET_DRAFT_WINDOW_MILLIS:3600000}

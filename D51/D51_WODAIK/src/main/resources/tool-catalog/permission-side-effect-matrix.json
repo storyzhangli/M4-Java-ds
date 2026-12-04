@@ -1,7 +1,7 @@
 {
-  "matrixVersion": "v5",
-  "catalogVersion": "v6",
-  "updatedAt": "2026-12-02",
+  "matrixVersion": "v6",
+  "catalogVersion": "v7",
+  "updatedAt": "2026-12-04",
   "columnOrder": ["toolName", "riskLevel", "sideEffect", "allowedFields", "forbiddenFields", "required", "valueDomains", "identityRequirement", "scopeAxes", "crossTenantHandling", "idempotency", "timeoutDefaultMillis", "timeoutMaxMillis", "retryPolicy", "maxResultItems", "auditFields", "allowedResultCodes", "dataAvailability", "requiresAuthorization", "evidenceAnchor"],
   "rows": [
     {
@@ -159,6 +159,35 @@
       "dataAvailability": "TABLE_DERIVED / UNKNOWN（SPARE-UNKNOWN 形 TOOL_OK 外显，三要素 null）/ UNAVAILABLE",
       "requiresAuthorization": "否（复用 A2 已建表）；真实库存灌入属 N1",
       "evidenceAnchor": "D-05 新鲜度走视图字段 dataFreshness 禁新 reasonCode；D-15 stockUpdatedAt=data_as_of（updated_at 仓储 SELECT 不含=结构防呆）；STALE 文案必含「截至」；阈值 30 恰等=FRESH（SpareStaleDataTest）"
+    },
+    {
+      "toolName": "create_ticket_draft",
+      "riskLevel": "R4_WRITE_SCOPED",
+      "sideEffect": "DB_WRITE",
+      "allowedFields": ["deviceIdentifier", "faultCode", "faultOccurredAt", "symptomSummary", "sourceCandidateRef"],
+      "forbiddenFields": ["action", "status", "newValue", "command", "userId", "tenantId", "deptId", "role", "sessionId", "deviceId", "idempotencyKey", "draftId", "category", "ticketId", "approve", "close"],
+      "required": ["deviceIdentifier", "faultCode", "faultOccurredAt", "symptomSummary"],
+      "valueDomains": {
+        "deviceIdentifier": "^[A-Za-z0-9_.:-]+$ 且 ≤128（与列宽同值）；禁含键分隔符 |",
+        "faultCode": "^[A-Z0-9_.-]+$ 且 ≤64；禁造码",
+        "faultOccurredAt": "ISO-8601，可选 Z/±hh:mm；无偏移按 UTC。pattern 判不出的日历非法（2 月 30 日）由 format=date-time 在 G1 补判——判定权威单点在 TicketDraftIdempotencyPolicy.parseInstantOrNull，禁两处各写一份",
+        "symptomSummary": "1..512，与列宽同值；不入键",
+        "sourceCandidateRef": "^CAND-[0-9a-f]{12}$（与 query_ticket 派生引用同形，闭环可查）；不入键；无来源即省略，禁填「无」/空串"
+      },
+      "identityRequirement": "AccessGuard.require（缺席→TOOL_DENIED_CONTEXT）+ 写面额外要求：键内身份轴（tenantId/actorUserId）必须取得，取不到即拒——比读面更严（§6.2-1）；自报 userId/tenantId 在 forbiddenFields 内且 schema additionalProperties=false，G1 即拒",
+      "scopeAxes": "身份轴=tenantId+actorUserId（服务端 ToolCallContext）；业务轴=deviceIdentifier+faultCode+faultWindowBucket；无 draftId 读面（本工具不提供按标识回读，跨身份寻址面不存在即跨租户面不存在）",
+      "crossTenantHandling": "跨租户同设备同故障码同窗口 → 键含租户轴故必然不同 → 各成一行、互不可见且互不冲突；同租户同用户同业务轴同窗口 → 同键 → 复用同一 draftId（不是冲突、不是失败）",
+      "idempotency": "★ 本轮主题：DR- + SHA-256(tenantId|actorUserId|deviceIdentifier|faultCode|floorDiv(epochMillis,windowMillis)).hex[0..32)；symptomSummary 与 category 不入键（入键即「改一个字多一份草稿」，去重形同虚设）；缺 faultOccurredAt 禁 now() 补位→TOOL_ARGS_INVALID；键写入后不可变（uk 列禁 UPDATE）；跨窗口允许两行＝设计选择非缺陷（D-04 已批）；正确性落点=库层 uk_two_ticket_draft_key，非应用层先查后插",
+      "timeoutDefaultMillis": 3000,
+      "timeoutMaxMillis": 10000,
+      "retryPolicy": "不重试——且禁调用方自动重放：超时后写可能已落库，重放只会得到同一 draftId（幂等命中），故「超时=未知结果」必须由用户显式重试语义承担，禁框架侧静默重放制造额外台账行",
+      "maxResultItems": 1,
+      "auditFields": ["同上 21 列", "targetRef=sha256(draftId)（LedgerTarget 通道，§5.2 I5；被拒路径无草稿→回落 args 摘要口径，禁编造不存在的标识）", "argsSha256 口径不变（同键同行不同调用参数相同→摘要相同，幂等复算证据链）"],
+      "allowedResultCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_SCOPE", "TOOL_DATA_UNAVAILABLE", "TOOL_SIDE_EFFECT_FORBIDDEN", "TOOL_TIMEOUT", "TOOL_UPSTREAM_ERROR"],
+      "forbiddenResultCodes": ["TOOL_DENIED_ROLE"],
+      "dataAvailability": "WRITE_DRAFT_ONLY（写面在场即 LOCKED；表缺失=配置错误→UNSUPPORTED/DATA_UNAVAILABLE 或 ERROR，禁伪装 EMPTY——EMPTY 语义是「查了没有」，本工具语义是「写没写成」）",
+      "requiresAuthorization": "是（登录身份 + 写面三闸：app.tool.allow-write ∧ Java 白名单 ∧ 非 prod；建表已用户授权 D-01，2026-12-04）",
+      "evidenceAnchor": "docs/evidence/D51/db/（SHOW CREATE TABLE＋真实 1062 捕获）、concurrency/parallel-evidence.json（N=8）、contract/D51-idempotency-adr.md（八节）、test/surefire-summary.md；键实现 com.zl.d51.tool.draft.TicketDraftIdempotencyPolicy#keyOf"
     }
   ],
   "testCases": [
@@ -187,13 +216,19 @@
     { "id": "T-P23", "scenario": "异常≠有货四源（SpareErrorNotInStockTest）", "expect": "连接失败/SQLSyntaxError/JSON 解析异常/超时→ERROR+UPSTREAM_ERROR 或 TIMEOUT；items 恒空、三要素恒 null/UNKNOWN、resultCount=0、全响应无 IN_STOCK/OUT_OF_STOCK 字面与库存数字 token；超时源调用=1 不重试" },
     { "id": "T-P24", "scenario": "AI 不可猜（SpareNoHallucinationTest，D-11 三层）", "expect": "三档响应 JSON 序列化后 `\\d+\\s*(件|个|套|pcs)` 命中=0；无源档 \"stockQuantity\":0 命中=0；quantity==null⇒availability==UNKNOWN 恒等；三处 description（catalog/schema/@Tool）逐字含「不得据本结果判断有货/无货」" },
     { "id": "T-P25", "scenario": "字段白名单双向等集+反例必杀（SpareFieldWhitelistTest）", "expect": "出栈键集==§7.3 白名单双向等集（检索面 9/详情面 8）；反例：stockUnit 默认「件」、stockUpdatedAt=now()、取行 updated_at、入参裸 status（ToolCatalog equals 守卫拒载——如实按 F23 语义，不写 stockStatus 被拒的伪断言）、dataFreshness 缺失、partCode=BJ-0001 造码——逐个必红" },
-    { "id": "T-P26", "scenario": "真库夹具 IT（SpareStockRealDbIT，D-13④/A2 已建表）", "expect": "two-fixture- 前缀夹具插入 two_spare_part_stock 后三链路实证：档①真值 OK（quantity/单位/data_as_of 原值回读）、0 值=OUT_OF_STOCK、NULL=UNKNOWN 四态分离；查询走 SELECT only；用后按前缀 DELETE，count 与插入前基线对账归零；d51_table_* 轨保持 NOT RUN（探测证据引用 P0-2 留痕）" }
+    { "id": "T-P26", "scenario": "真库夹具 IT（SpareStockRealDbIT，D-13④/A2 已建表）", "expect": "two-fixture- 前缀夹具插入 two_spare_part_stock 后三链路实证：档①真值 OK（quantity/单位/data_as_of 原值回读）、0 值=OUT_OF_STOCK、NULL=UNKNOWN 四态分离；查询走 SELECT only；用后按前缀 DELETE，count 与插入前基线对账归零；d51_table_* 轨保持 NOT RUN（探测证据引用 P0-2 留痕）" },
+    { "id": "T-P27", "scenario": "键可复算与三不掺（TicketDraftKeyTest，纯单测）", "expect": "同六元组两次调用键全等且 == 测试内独立复算值（DR-+SHA-256 前 32 hex，长 35）；改 symptomSummary/改 category→键不变；改 tenantId/actorUserId/deviceIdentifier/faultCode→键必变；epoch 恰在窗口边界±1ms→桶序号差 1；负 epoch（1970 前）floorDiv 向下取整；带 Z 与无偏移同串必同键（UTC 口径）；键不含 \"|\" 之外的分隔注入面（deviceIdentifier 含 | 被 pattern 拒）" },
+    { "id": "T-P28", "scenario": "库层唯一约束与 read-back（TicketDraftIdempotentRealDbIT，真库）", "expect": "先查后插串行两次：第二次 reused=true 且 draftId 与第一次全等、SELECT COUNT(*) WHERE idempotency_key=… 恒为 1；JdbcTemplate 直插同键必抛 1062/23000（异常原文入 docs/evidence/D51/db/unique-key-violation-log.md）；夹具 two-fixture- 前缀，@AfterAll DELETE 后与基线对账归零；反例必杀：删掉 read-back 的变体用例必红" },
+    { "id": "T-P29", "scenario": "真并发（TicketDraftConcurrencyIT，N=8 虚拟线程+CountDownLatch）", "expect": "8 路同键：draftId 返回集 size==1、库中该键行数恰==1、台账该键行数==8（每调用一行不合并）、SELECT COUNT 复核；duplicateCaughtCount()≥1 为 PASS 必要条件，为 0 即判 PARTIAL（说明实为串行假并发）；计时用 System.nanoTime，禁 Thread.sleep 凑并发" },
+    { "id": "T-P30", "scenario": "写面三闸负向（TicketDraftWriteGateNegativeTest）", "expect": "allow-write=false → TOOL_SIDE_EFFECT_FORBIDDEN 且端口/INSERT 调用计数=0；prod profile=true → 同上（同一份 catalog v7 不靠改文件降级）；配置白名单含 create_ticket_update → 启动即抛 TOOL_CONFIG_INVALID（配置不得扩 Java 白名单）；R3_WRITE_FORBIDDEN 条目→装载期拒载且文案逐字不变；未装配 TicketDraftRepository 的构造路径→TOOL_DATA_UNAVAILABLE 禁 NPE" },
+    { "id": "T-P31", "scenario": "结构边界与三面一致（TicketDraftStructureTest/TicketDraftCatalogLoadTest）", "expect": "反射断言：TicketDraftStatus.values() 恰 1 值（禁名 DRAFT）、TicketDraftRepository 无 update*/delete*/save* 方法名、mapper 无自定义 SQL 注解；目录装载成功且 tools=7、catalogVersion=v7；catalog/schema/@Tool 三处 description 逐字等值；schema additionalProperties==false；maxArgLength==512（=128 时 512 字正文必被拒，该断言即本代对任务书 §7.3 的更正项）；uk_two_ticket_draft_key 在 SHOW INDEX 中存在" },
+    { "id": "T-P32", "scenario": "只读面回归零变化（ReadOnlyRegressionTest）", "expect": "6 枚既有工具在 catalog v7 + matrix v6 下逐项复跑：status/reasonCode/items 键集/total/tickets 台账列序与 D50 基线一致；git diff 证明 ToolStatus/ToolReasonCode/ToolSideEffect/ToolCallLedgerEntry/ToolDefinitionSpec/6 件既有 schema/SessionDerivedTicketAdapter/DisabledTicketQueryAdapter 全为 0 改动；本次唯一触及只读面的改动=ToolArgumentValidator 的 format 分支（6 件 schema format 命中 0→不可达，须以扫描证据而非断言宣称零影响）" }
   ],
   "notImplemented": [
     "设备台账主数据（get_device_status 仅会话回显，N1，建表需授权）",
     "向量检索接入本工具（pgvector/VectorStore 在 M3 真实存在：vector_store=30行/two_vector_store=8行实测，tool 包零引用；接入后权限条件必须进 SQL metadata filter 而非检索后过滤，整改二登记）",
     "真实模型 ChatClient 工具环（全仓 ChatModel 实现=0，自研 AiChatService 无 tool 协议；第一层 Mock ChatModel 集成测试已建，第二层 NOT_RUN——阻碍与裁决见 e2e/real-model-tool-call.md）",
-    "工单持久化主数据（更新：query_ticket/get_ticket_detail 已 SESSION_DERIVED 出真实候选，但**工单主数据仍不存在**——候选每轮重算不累积不入库（F07），跨会话/历史工单不可查，TicketView.updatedAt 部分场景恒 null，N1）",
+    "工单持久化主数据（v7 更新：query_ticket/get_ticket_detail 仍 SESSION_DERIVED——候选每轮重算不累积（F07）不变；**新增的 only 写面是 two_ticket_draft 草稿表**（D51 建表已授权 D-01），它只固化「一次已澄清的故障事实」为待审批行，不是工单主数据：无状态流转（恒 PENDING_APPROVAL）、无审批/关闭面（§13-13）、无按 draftId 的读工具，因此「跨会话查工单」仍是 NOT RUN（N1）；草稿行的可查性本轮只由真库 SELECT 取证，不暴露为工具能力）",
     "工单批量/分页语义（工单面无 topK/offset 入参；批量=派生结果裁剪，合成夹具证伪，真实多工单批量 NOT RUN，N2/D-06）",
     "chainBudgetMillis 链预算接线（F15 声明未接线：全仓零消费点，禁在文档写已生效，N3）",
     "HTTP 面真实身份端到端（依赖 d51_auth_principal 凭据表未建，A5 授权后补，N4/D-09）",

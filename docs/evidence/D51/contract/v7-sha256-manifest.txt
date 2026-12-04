@@ -1,0 +1,74 @@
+D51 契约件对账清单（v7 / matrix v6）——取字节口径修正版
+生成：2026-12-04  git HEAD = 9f2e7e798c3662296462c76e95486a53909adc54
+判据：head-blob 与 work-blob 由 git 自身计算（git rev-parse HEAD:<path> / git hash-object <path>），
+      二者不等即内容变化；sha256 列仅对工作区文件，供脱离 git 的外部复核。
+被否定的旧口径：git show HEAD:<path> 经 PowerShell 管道落地会规范化换行与 BOM，
+      曾使 6 枚零改动只读 schema 全部假阳为 changed=True，故本件不再使用该口径。
+
+D51/D51_WODAIK/src/main/resources/tool-catalog/tool-catalog.json
+  head-blob = 6d5f6f3275e8d90e338f2201ca579db6be6604eb
+  work-blob = 32c5cbbe2a187b81d1fdb5ac6b046f856cab9984
+  sha256    = ebe68d7f227aa80d1fe887342257e852df6e95625c62afa8f0a61863670deb3d
+  bytes=19993   changed=True
+
+D51/D51_WODAIK/src/main/resources/tool-catalog/permission-side-effect-matrix.json
+  head-blob = b9a0ffe9fe72c6862c48ce04d5eb12bc47b631db
+  work-blob = 554f33bd6e347be66dbbfeea268d6c63ac36432a
+  sha256    = 83705c30ee6967c23087e0c2e7528b2379fe6a94904196d1e4e8b2147f0f6183
+  bytes=31464   changed=True
+
+D51/D51_WODAIK/src/main/resources/tool-catalog/schema/create_ticket_draft.schema.json
+  head-blob = ABSENT-IN-HEAD
+  work-blob = d677d50b48f8f41797c3d842d1ab841ad4228370
+  sha256    = f7e5daf0685a3ba8d78299d52942508bccc1793959d9b624836497468bb9f6bd
+  bytes=3211   changed=True
+
+D51/D51_WODAIK/src/main/resources/tool-catalog/schema/search_fault_manual.schema.json
+  head-blob = fa481d892e2894104d630f5d8491369375ad5fd3
+  work-blob = fa481d892e2894104d630f5d8491369375ad5fd3
+  sha256    = 1c5b0e47ad646f5f70f2d4ea81a8cf6905c50aa4f88babc9e38a0e93e4ae6b15
+  bytes=2418   changed=False
+
+D51/D51_WODAIK/src/main/resources/tool-catalog/schema/get_device_status.schema.json
+  head-blob = e71f5f85ad4dfdaa8e1b59becaa2ffe923b24982
+  work-blob = e71f5f85ad4dfdaa8e1b59becaa2ffe923b24982
+  sha256    = d3f8a67b28da9c1a7fcb5d22a5c60f7faa26e4989b6d4401b411469066ba4adc
+  bytes=1764   changed=False
+
+D51/D51_WODAIK/src/main/resources/tool-catalog/schema/query_ticket.schema.json
+  head-blob = d9c4cbf8ac6ed2a8cd72a75fff5b8e18b43fdfb3
+  work-blob = d9c4cbf8ac6ed2a8cd72a75fff5b8e18b43fdfb3
+  sha256    = 15af176f41879df5ba0053f8f8a26309be63ffb35d3fb66c79d496b93ecf2716
+  bytes=2070   changed=False
+
+D51/D51_WODAIK/src/main/resources/tool-catalog/schema/get_ticket_detail.schema.json
+  head-blob = df803e95006c28b062464572bcbdf5c3e898d84d
+  work-blob = df803e95006c28b062464572bcbdf5c3e898d84d
+  sha256    = a02f8d8dfee5ef1198c11ec984eabc76ca843a8a001980edfdabe3941e1c5e5e
+  bytes=1767   changed=False
+
+D51/D51_WODAIK/src/main/resources/tool-catalog/schema/query_spare_part.schema.json
+  head-blob = a96d71bce1351556a594860df0f5e5c1467a879d
+  work-blob = a96d71bce1351556a594860df0f5e5c1467a879d
+  sha256    = 81e80c7f1f6208c14584f1c242bdd62b1d2270bf0220d1c469a2bc16e5dc2d0e
+  bytes=1817   changed=False
+
+D51/D51_WODAIK/src/main/resources/tool-catalog/schema/get_spare_part_stock.schema.json
+  head-blob = d045e169e67bb0228bbff03f560d2e9bf4acbb85
+  work-blob = d045e169e67bb0228bbff03f560d2e9bf4acbb85
+  sha256    = 5bf1b8adc789b71c48d0371cfe9445319efbfa63e0d722bfbf75b18958a93de8
+  bytes=1426   changed=False
+
+## 交叉复核
+A. 本清单内 blob 判定为变化的契约件（3 个）：D51/D51_WODAIK/src/main/resources/tool-catalog/tool-catalog.json , D51/D51_WODAIK/src/main/resources/tool-catalog/permission-side-effect-matrix.json , D51/D51_WODAIK/src/main/resources/tool-catalog/schema/create_ticket_draft.schema.json
+B. git diff --name-only（整仓已跟踪改动，9 个，含 java/yml，作用域大于 A）：D51/D51_WODAIK/src/main/java/com/zl/d51/tool/ToolArgumentValidator.java , D51/D51_WODAIK/src/main/java/com/zl/d51/tool/ToolCatalog.java , D51/D51_WODAIK/src/main/java/com/zl/d51/tool/ToolInvokeService.java , D51/D51_WODAIK/src/main/java/com/zl/d51/tool/ToolRiskLevel.java , D51/D51_WODAIK/src/main/java/com/zl/d51/tool/config/ToolAssemblyConfiguration.java , D51/D51_WODAIK/src/main/java/com/zl/d51/tool/config/ToolProperties.java , D51/D51_WODAIK/src/main/resources/application.yml , D51/D51_WODAIK/src/main/resources/tool-catalog/permission-side-effect-matrix.json , D51/D51_WODAIK/src/main/resources/tool-catalog/tool-catalog.json
+C. git status 未跟踪（7 项）：D51/D51_WODAIK/src/main/java/com/zl/d51/tool/adapter/CreateTicketDraftToolAdapter.java , D51/D51_WODAIK/src/main/java/com/zl/d51/tool/draft/ , D51/D51_WODAIK/src/main/resources/db/schema-two-ticket-draft.sql , D51/D51_WODAIK/src/main/resources/tool-catalog/schema/create_ticket_draft.schema.json , D51/D51_WODAIK/src/test/java/ , D51/D51_WODAIK/src/test/resources/application-draft.yml , docs/evidence/D51/
+D. 逐件一致性冲突数 = 0（0 表示 blob 比对与 git diff/status 两条独立链完全吻合）
+E. 与 D50 同名 schema 逐字节比对（第三条独立证据）：
+     create_ticket_draft.schema.json -> NO-D50-COUNTERPART
+     search_fault_manual.schema.json -> IDENTICAL
+     get_device_status.schema.json -> IDENTICAL
+     query_ticket.schema.json -> IDENTICAL
+     get_ticket_detail.schema.json -> IDENTICAL
+     query_spare_part.schema.json -> IDENTICAL
+     get_spare_part_stock.schema.json -> IDENTICAL

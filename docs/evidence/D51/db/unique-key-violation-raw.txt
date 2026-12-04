@@ -1,0 +1,11 @@
+基线行数=0
+第一条插入完成（连接 A）行数=1
+第二条插入被拒：errorCode=1062 sqlState=23000
+异常报文=Duplicate entry 'DR-0123456789abcdef0123456789abcdef' for key 'two_ticket_draft.uk_two_ticket_draft_key'
+判定 1062=true 判定 23000=true
+两条插入尝试后的行数=1（期望 1）
+存活行 draft_id=DR-0123456789abcdef0123456789abcdef actor=probe-user-A status=PENDING_APPROVAL
+--- 第二唯一列（draft_id）反证 ---
+draft_id 相同而键不同：errorCode=1062 报文=Duplicate entry 'DR-0123456789abcdef0123456789abcdef' for key 'two_ticket_draft.uk_two_ticket_draft_id'
+反证后行数=1
+夹具清理行数=1 清理后行数=0（期望 0）

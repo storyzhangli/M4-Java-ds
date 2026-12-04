@@ -1,0 +1,54 @@
+DDL 安全扫描: PASS（本体无 DROP/TRUNCATE/ALTER TABLE/DELETE FROM/INSERT INTO/GRANT/REVOKE；ON UPDATE CURRENT_TIMESTAMP 属列属性语法，非数据语句）
+DDL 字节数=3808 行数=46
+MySQL VERSION=9.7.0-commercial
+执行前 two_ticket_draft 存在性=1
+APPLIED rc=0 语句首段=CREATE TABLE IF NOT EXISTS `two_ticket_draft` (
+  `id`      
+执行后 two_ticket_draft 存在性=1
+=== SHOW CREATE TABLE ===
+CREATE TABLE `two_ticket_draft` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `draft_id` varchar(64) NOT NULL COMMENT '对外标识，前缀 DR-；禁与 D48 候选前缀 CAND- 同形',
+  `idempotency_key` varchar(64) NOT NULL COMMENT '幂等键全文；写入后不可变，全轮禁 UPDATE 本列',
+  `tenant_id` varchar(64) NOT NULL COMMENT '服务端可信身份轴（AuthContextHolder）；禁来自请求体自报值',
+  `actor_user_id` varchar(64) NOT NULL COMMENT '同上',
+  `device_identifier` varchar(128) NOT NULL COMMENT '业务键：设备标识；无源禁造码',
+  `fault_code` varchar(64) NOT NULL COMMENT '业务键：故障码；无源禁造',
+  `fault_window_bucket` bigint NOT NULL COMMENT 'floor(epochMillis / windowMillis)，与时区无关',
+  `status` varchar(32) NOT NULL COMMENT '恒 PENDING_APPROVAL；本轮无第二条流转路径',
+  `symptom_summary` varchar(512) NOT NULL COMMENT '草稿正文，源自会话候选或用户明示；禁凭空补造',
+  `source_ref` varchar(64) DEFAULT NULL COMMENT '来源候选标识（CAND-…），可空；空值不得写成 无',
+  `fault_occurred_at` datetime(6) NOT NULL COMMENT '业务时点＝桶函数唯一入参；禁服务器时钟回填',
+  `created_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `updated_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_two_ticket_draft_key` (`idempotency_key`),
+  UNIQUE KEY `uk_two_ticket_draft_id` (`draft_id`),
+  KEY `idx_two_ticket_draft_actor` (`tenant_id`,`actor_user_id`,`fault_window_bucket`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+=== SHOW INDEX ===
+key=PRIMARY seq=1 col=id non_unique=0 cardinality=0
+key=uk_two_ticket_draft_key seq=1 col=idempotency_key non_unique=0 cardinality=0
+key=uk_two_ticket_draft_id seq=1 col=draft_id non_unique=0 cardinality=0
+key=idx_two_ticket_draft_actor seq=1 col=tenant_id non_unique=1 cardinality=0
+key=idx_two_ticket_draft_actor seq=2 col=actor_user_id non_unique=1 cardinality=0
+key=idx_two_ticket_draft_actor seq=3 col=fault_window_bucket non_unique=1 cardinality=0
+=== 表/列 collation 取证 ===
+TABLE_COLLATION=utf8mb4_0900_ai_ci
+col=id collation=null maxLen=null
+col=draft_id collation=utf8mb4_0900_ai_ci maxLen=64
+col=idempotency_key collation=utf8mb4_0900_ai_ci maxLen=64
+col=tenant_id collation=utf8mb4_0900_ai_ci maxLen=64
+col=actor_user_id collation=utf8mb4_0900_ai_ci maxLen=64
+col=device_identifier collation=utf8mb4_0900_ai_ci maxLen=128
+col=fault_code collation=utf8mb4_0900_ai_ci maxLen=64
+col=fault_window_bucket collation=null maxLen=null
+col=status collation=utf8mb4_0900_ai_ci maxLen=32
+col=symptom_summary collation=utf8mb4_0900_ai_ci maxLen=512
+col=source_ref collation=utf8mb4_0900_ai_ci maxLen=64
+col=fault_occurred_at collation=null maxLen=null
+col=created_at collation=null maxLen=null
+col=updated_at collation=null maxLen=null
+行数基线=0
+全库表数=51
+two_* 表=[two_spare_part_stock, two_ticket_draft, two_vector_chunk_index, two_vector_index_task]
