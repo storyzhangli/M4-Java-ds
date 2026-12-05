@@ -1,0 +1,3 @@
+ROWCOUNT two_ticket_draft = 0
+ROWCOUNT two_ticket_approval = 0
+FIXTURE-SCAN done

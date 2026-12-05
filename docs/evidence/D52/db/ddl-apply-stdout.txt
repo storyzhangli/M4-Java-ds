@@ -1,0 +1,30 @@
+statement_count=1 (���� 1)
+tables_before=54 tables_after=54 delta=0
+new_table_rows=0 (���� 0)
+SHOW_CREATE:
+CREATE TABLE `two_ticket_approval` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `approval_id` varchar(64) NOT NULL COMMENT 'AP- + sha256 ǰ 32�����ݵȼ�����',
+  `idempotency_key` varchar(64) NOT NULL COMMENT '�����ݵȼ�������˹��죻д��󲻿ɱ�',
+  `draft_id` varchar(64) NOT NULL COMMENT '���þ��ݸ壬ǰ׺ DR-',
+  `tenant_id` varchar(64) NOT NULL COMMENT '����� AuthContext�����Ա�',
+  `approver_user_id` varchar(64) NOT NULL COMMENT 'ͬ��',
+  `approver_role` varchar(16) NOT NULL COMMENT '�� ADMIN��Ψһ�Ϸ�������ɫ��',
+  `decision` varchar(16) NOT NULL COMMENT 'APPROVED | REJECTED',
+  `comment` varchar(512) NOT NULL COMMENT '���ر���մ��Ϸ�����д���ޡ�',
+  `status_before` varchar(32) NOT NULL COMMENT '�þ���ȡ���Ĳݸ�̬',
+  `status_after` varchar(32) NOT NULL COMMENT '������ͼд���Ŀ��̬',
+  `effective` tinyint(1) NOT NULL COMMENT '1=CAS ��Ӯ��Ч��0=����/����/�Ѳþ�δ��Ч',
+  `expired_at_apply` tinyint(1) NOT NULL COMMENT '1=����ʱ�ѳ� TTL',
+  `ttl_millis` bigint NOT NULL COMMENT '�ж����� TTL�����طţ�',
+  `draft_created_at` datetime(6) NOT NULL COMMENT 'TTL ��׼����',
+  `decided_at` datetime(6) NOT NULL COMMENT '�þ�ʱ�̣������ʱ�ӣ����ע�룩',
+  `trace_id` varchar(64) NOT NULL,
+  `request_id` varchar(64) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_two_ticket_approval_id` (`approval_id`),
+  UNIQUE KEY `uk_two_ticket_approval_key` (`idempotency_key`),
+  KEY `idx_two_ticket_approval_draft` (`tenant_id`,`draft_id`,`decided_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+column_count=18 (���� 18�����ж�������)
+table_collation=utf8mb4_0900_ai_ci

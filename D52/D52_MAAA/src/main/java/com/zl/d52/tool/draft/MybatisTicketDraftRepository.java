@@ -27,8 +27,11 @@ import java.util.concurrent.atomic.LongAdder;
  * 判据源</b>，新建/复用之分必须同时落到诊断计数，否则并发族只断言返回值就会退化成
  * 任务书 §9.2 否决线 3 所说的「没有异常抛出 ≠ 库里只有一行」。</p>
  *
- * <p><b>本类无 update/delete 方法</b>（I3/I4 的结构化落法；{@code BaseMapper} 继承来的
- * 写方法在本类内零调用点，T7 反射与调用点断言）。</p>
+ * <p><b>写面清单（D52 起）</b>：{@code insertReturningExisting}（仅 INSERT，同 D51）与
+ * {@code updateStatusIfPending}（唯一窄 CAS，WHERE 前置态硬编码，D-01 已批的流转面）。
+ * <b>本类依旧无 delete/saveOrUpdate 方法</b>——D51 反射测试臂锁死的「无 update 面」在 D52
+ * 改判为「update 面存在且仅剩 CAS 一条窄轴」（任务书 §5.1 前代测试件处置 a 路线：
+ * 语义不变、判据换轴）。{@code BaseMapper} 继承来的其余写方法在本类内零调用点。</p>
  */
 @Repository
 public class MybatisTicketDraftRepository implements TicketDraftRepository {
@@ -56,6 +59,9 @@ public class MybatisTicketDraftRepository implements TicketDraftRepository {
     private final LongAdder duplicateCaught = new LongAdder();
     /** 撞键后回读为空／影响行数异常的次数（理论不应出现，出现即库层异常，必须可见）。 */
     private final LongAdder readBackEmpty = new LongAdder();
+
+    /** D52：CAS 生效累计影响行数（T5「胜方恰 1」的进程内证明面；诊断用，不进台账）。 */
+    private final LongAdder casWin = new LongAdder();
 
     public MybatisTicketDraftRepository(TwoTicketDraftMapper mapper) {
         this.mapper = Objects.requireNonNull(mapper, "mapper 不得为空");
@@ -177,6 +183,37 @@ public class MybatisTicketDraftRepository implements TicketDraftRepository {
 
     public long readBackEmptyCount() {
         return readBackEmpty.sum();
+    }
+
+    /**
+     * CAS 抢审（任务书 §5.2，A8）：影响行数即胜负，1=生效、0=已被裁决/非待审。
+     *
+     * <p>WHERE 三条件缺一不可：{@code draft_id} 定位、{@code tenant_id} 归属轴
+     * （跨租户=不可见，I7 与不存在同型）、{@code status='PENDING_APPROVAL'} 前置态。
+     * {@code updated_at} 交给库层 {@code ON UPDATE CURRENT_TIMESTAMP(6)}，Java 不重复
+     * 设值（单一时钟权威，D51 DDL 注 3）。</p>
+     */
+    @Override
+    public int updateStatusIfPending(String draftId, String tenantId, TicketDraftStatus target) {
+        if (draftId == null || draftId.isBlank() || tenantId == null || tenantId.isBlank()) {
+            throw new IllegalArgumentException("CAS 必填 draftId/tenantId（空轴会扩大 UPDATE 命中面）");
+        }
+        if (target != TicketDraftStatus.APPROVED && target != TicketDraftStatus.REJECTED) {
+            throw new IllegalArgumentException("CAS 目标态仅允许 APPROVED/REJECTED（实测=" + target
+                    + "；PENDING_APPROVAL 自环与 EXPIRED 落库同为违令）");
+        }
+        int affected = mapper.update(null, Wrappers.<TwoTicketDraftPO>lambdaUpdate()
+                .set(TwoTicketDraftPO::getStatus, target.name())
+                .eq(TwoTicketDraftPO::getDraftId, draftId)
+                .eq(TwoTicketDraftPO::getTenantId, tenantId)
+                .eq(TwoTicketDraftPO::getStatus, TicketDraftStatus.PENDING_APPROVAL.name()));
+        casWin.add(affected);
+        return affected;
+    }
+
+    /** CAS 生效累计行数（诊断面；T5 断言「胜方恰 1」的进程内证明）。 */
+    public long casWinCount() {
+        return casWin.sum();
     }
 
     private static String sqlState(Throwable e) {

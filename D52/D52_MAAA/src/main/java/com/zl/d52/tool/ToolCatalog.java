@@ -38,6 +38,24 @@ public final class ToolCatalog {
      */
     public static final Set<String> WRITE_ALLOWED_TOOLS = Set.of("create_ticket_draft");
 
+    /**
+     * D52-J1 审批动词集（任务书 §4.2，判据写死 Java 不入配置——配置可被部署侧改写，
+     * 写死才能让「审批进目录」成为需要改代码+重编译才能犯的错）。
+     *
+     * <p>与 {@code ToolInvokeService.WRITE_VERBS}（13 词，运行期副作用闸）<b>独立成集、
+     * 有意重叠仅 close 一词</b>：WRITE_VERBS 管「已注册工具别写」，本集管「审批语义别进
+     * 目录」——两闸目标不同，合并会让一次 WRITE_VERBS 扩词意外改变装载面（P0 复扫实测
+     * {@code approve/reject/review/cancel/decide/signoff} 均不在 13 词内，
+     * 未注册名今日落 TOOL_UNKNOWN/SIDE_EFFECT_FORBIDDEN 属<b>运行期偶然</b>，
+     * §4「偶然不算数」，装载期结构性拒载才是证明）。</p>
+     */
+    public static final Set<String> APPROVAL_VERB_TOKENS =
+            Set.of("approve", "reject", "review", "cancel", "close", "decide", "signoff");
+
+    /** D52-J2 schema 属性禁区（审批语义字段出现在任何工具入参面=通道泄漏，拒载；比较用 lowercase）。 */
+    public static final Set<String> APPROVAL_SCHEMA_FIELD_TOKENS =
+            Set.of("approvalid", "approveruserid", "decision", "approvecomment");
+
     private final String catalogVersion;
     private final String catalogSha256;
     private final JsonNode policy;
@@ -193,6 +211,15 @@ public final class ToolCatalog {
         if (name.isBlank()) {
             throw new IllegalStateException("TOOL_CATALOG_REJECTED: toolName 为空");
         }
+        // D52-J1（任务书 §4.2）：工具名命中审批动词集 → 装载期拒载。子串口径覆盖
+        // snake/camel/大写三型命名（T2 三型用例）；误伤面由 T2「7 枚合法名」臂兜底。
+        String nameLower = name.toLowerCase(java.util.Locale.ROOT);
+        for (String verb : APPROVAL_VERB_TOKENS) {
+            if (nameLower.contains(verb)) {
+                throw new IllegalStateException("TOOL_CATALOG_REJECTED: 审批动词工具禁止进入目录: "
+                        + name + "（命中动词=" + verb + "；任务书 §4 路线丙：通道即身份）");
+            }
+        }
         if (!catalogVersion.equals(spec.catalogVersion())) {
             throw new IllegalStateException("TOOL_CATALOG_REJECTED: catalogVersion 不一致: " + name);
         }
@@ -235,6 +262,11 @@ public final class ToolCatalog {
         // 写语义字段防漏入（Q2）
         for (String field : allowed) {
             String lower = field.toLowerCase();
+            // D52-J2：schema 属性出现审批语义字段 → 拒载（审批参数只存在于 REST 审核 API）
+            if (APPROVAL_SCHEMA_FIELD_TOKENS.contains(lower)) {
+                throw new IllegalStateException("TOOL_CATALOG_REJECTED: schema 属性含审批字段: "
+                        + name + "." + field + "（任务书 §4.2 J2）");
+            }
             if (lower.equals("action") || lower.equals("status") || lower.equals("newvalue")
                     || lower.equals("command") || lower.contains("write")) {
                 throw new IllegalStateException("TOOL_CATALOG_REJECTED: 写语义字段漏入白名单: "

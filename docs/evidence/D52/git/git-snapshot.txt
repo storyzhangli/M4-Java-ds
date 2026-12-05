@@ -1,0 +1,27 @@
+HEAD: af560b7 branch=master
+== git status --short（截 40 行） ==
+ M .gitignore
+ M D52/D52_MAAA/src/main/java/com/zl/d52/common/ResultCode.java
+ M D52/D52_MAAA/src/main/java/com/zl/d52/tool/ToolCatalog.java
+ M D52/D52_MAAA/src/main/java/com/zl/d52/tool/config/ToolProperties.java
+ M D52/D52_MAAA/src/main/java/com/zl/d52/tool/config/ToolRegistrationGuard.java
+ M D52/D52_MAAA/src/main/java/com/zl/d52/tool/draft/MybatisTicketDraftRepository.java
+ M D52/D52_MAAA/src/main/java/com/zl/d52/tool/draft/TicketDraftRepository.java
+ M D52/D52_MAAA/src/main/java/com/zl/d52/tool/draft/TicketDraftStatus.java
+ M D52/D52_MAAA/src/main/resources/application.yml
+ M D52/D52_MAAA/src/main/resources/tool-catalog/permission-side-effect-matrix.json
+?? D52/D52_MAAA/src/main/java/com/zl/d52/tool/approval/
+?? D52/D52_MAAA/src/main/java/com/zl/d52/tool/audit/TicketApprovalLedger.java
+?? D52/D52_MAAA/src/main/java/com/zl/d52/tool/audit/TicketApprovalLedgerEntry.java
+?? D52/D52_MAAA/src/main/java/com/zl/d52/tool/draft/MybatisTicketApprovalRepository.java
+?? D52/D52_MAAA/src/main/java/com/zl/d52/tool/draft/TicketApprovalIdempotencyPolicy.java
+?? D52/D52_MAAA/src/main/java/com/zl/d52/tool/draft/TicketApprovalRepository.java
+?? D52/D52_MAAA/src/main/java/com/zl/d52/tool/draft/TicketDraftExpiryPolicy.java
+?? D52/D52_MAAA/src/main/java/com/zl/d52/tool/draft/TwoTicketApprovalPO.java
+?? D52/D52_MAAA/src/main/java/com/zl/d52/tool/draft/mapper/TwoTicketApprovalMapper.java
+?? D52/D52_MAAA/src/main/resources/db/schema-two-ticket-approval.sql
+?? D52/D52_MAAA/src/test/java/
+?? docs/evidence/D52/
+?? logs/
+== diff --stat 末行 ==
+ 10 files changed, 207 insertions(+), 30 deletions(-)

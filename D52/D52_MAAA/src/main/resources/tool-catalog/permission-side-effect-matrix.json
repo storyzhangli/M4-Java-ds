@@ -1,5 +1,5 @@
 {
-  "matrixVersion": "v6",
+  "matrixVersion": "v7",
   "catalogVersion": "v7",
   "updatedAt": "2026-12-04",
   "columnOrder": ["toolName", "riskLevel", "sideEffect", "allowedFields", "forbiddenFields", "required", "valueDomains", "identityRequirement", "scopeAxes", "crossTenantHandling", "idempotency", "timeoutDefaultMillis", "timeoutMaxMillis", "retryPolicy", "maxResultItems", "auditFields", "allowedResultCodes", "dataAvailability", "requiresAuthorization", "evidenceAnchor"],
@@ -165,7 +165,7 @@
       "riskLevel": "R4_WRITE_SCOPED",
       "sideEffect": "DB_WRITE",
       "allowedFields": ["deviceIdentifier", "faultCode", "faultOccurredAt", "symptomSummary", "sourceCandidateRef"],
-      "forbiddenFields": ["action", "status", "newValue", "command", "userId", "tenantId", "deptId", "role", "sessionId", "deviceId", "idempotencyKey", "draftId", "category", "ticketId", "approve", "close"],
+      "forbiddenFields": ["action", "status", "newValue", "command", "userId", "tenantId", "deptId", "role", "sessionId", "deviceId", "idempotencyKey", "draftId", "category", "ticketId", "approve", "close", "decision", "approverUserId"],
       "required": ["deviceIdentifier", "faultCode", "faultOccurredAt", "symptomSummary"],
       "valueDomains": {
         "deviceIdentifier": "^[A-Za-z0-9_.:-]+$ 且 ≤128（与列宽同值）；禁含键分隔符 |",
@@ -182,12 +182,12 @@
       "timeoutMaxMillis": 10000,
       "retryPolicy": "不重试——且禁调用方自动重放：超时后写可能已落库，重放只会得到同一 draftId（幂等命中），故「超时=未知结果」必须由用户显式重试语义承担，禁框架侧静默重放制造额外台账行",
       "maxResultItems": 1,
-      "auditFields": ["同上 21 列", "targetRef=sha256(draftId)（LedgerTarget 通道，§5.2 I5；被拒路径无草稿→回落 args 摘要口径，禁编造不存在的标识）", "argsSha256 口径不变（同键同行不同调用参数相同→摘要相同，幂等复算证据链）"],
+      "auditFields": ["同上 21 列", "targetRef=sha256(draftId)（LedgerTarget 通道，§5.2 I5；被拒路径无草稿→回落 args 摘要口径，禁编造不存在的标识）", "argsSha256 口径不变（同键同行不同调用参数相同→摘要相同，幂等复算证据链）", "D52 注记：草稿有效态由 two_ticket_approval（只追加）+ 草稿表 CAS 决定（任务书 §5.2/§7.2）；工具面仍只产 PENDING_APPROVAL——APPROVED/REJECTED 唯一写入通道是 REST 审核 API（§4 路线丙，I1 三层证明见 evidence/D52/contract|security|startup）"],
       "allowedResultCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_SCOPE", "TOOL_DATA_UNAVAILABLE", "TOOL_SIDE_EFFECT_FORBIDDEN", "TOOL_TIMEOUT", "TOOL_UPSTREAM_ERROR"],
       "forbiddenResultCodes": ["TOOL_DENIED_ROLE"],
       "dataAvailability": "WRITE_DRAFT_ONLY（写面在场即 LOCKED；表缺失=配置错误→UNSUPPORTED/DATA_UNAVAILABLE 或 ERROR，禁伪装 EMPTY——EMPTY 语义是「查了没有」，本工具语义是「写没写成」）",
       "requiresAuthorization": "是（登录身份 + 写面三闸：app.tool.allow-write ∧ Java 白名单 ∧ 非 prod；建表已用户授权 D-01，2026-12-04）",
-      "evidenceAnchor": "docs/evidence/D52/db/（SHOW CREATE TABLE＋真实 1062 捕获）、concurrency/parallel-evidence.json（N=8）、contract/D52-idempotency-adr.md（八节）、test/surefire-summary.md；键实现 com.zl.d52.tool.draft.TicketDraftIdempotencyPolicy#keyOf"
+      "evidenceAnchor": "docs/evidence/D51/db/ddl-apply-stdout.txt＋unique-key-violation-raw.txt（真实 1062 捕获）、D51/concurrency/parallel-evidence.json（N=8）、docs/proj_docs/D51/D51-02_幂等设计ADR与技术实践指南.md、D51/test/surefire-summary.md；键实现 com.zl.d52.tool.draft.TicketDraftIdempotencyPolicy#keyOf；D52 裁决链：docs/evidence/D52/db/ddl-apply-stdout.txt（two_ticket_approval 建表 18 列自证）＋D52 任务书 §4/§5.2（matrix v7 修正本列失真路径，H0-4 申报见 evidence/D52/scan/）"
     }
   ],
   "testCases": [

@@ -1,0 +1,148 @@
+[ERROR] COMPILATION ERROR : 
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalAppendOnlyTest.java:[124,44] �Ҳ�������
+  ����:   ���� getCode()
+  λ��: ����Ϊcom.zl.d52.tool.approval.ApprovalAuditUnavailableException�ı��� ex
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalAppendOnlyTest.java:[145,38] �����ݵ�����: try-with-resources �������ڱ�������
+    (com.zl.d52.tool.approval.ApprovalTestKit.TxGroup�޷�ת��Ϊjava.lang.AutoCloseable)
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalAppendOnlyTest.java:[169,19] �Ҳ�������
+  ����:   ���� approvalRepository
+  λ��: ����Ϊcom.zl.d52.tool.approval.ApprovalTestKit.TxGroup�ı��� tx
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalAppendOnlyTest.java:[170,29] �Ҳ�������
+  ����:   ���� draftRepository
+  λ��: ����Ϊcom.zl.d52.tool.approval.ApprovalTestKit.TxGroup�ı��� tx
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalCasDbTest.java:[72,33] �Ҳ�������
+  ����:   ���� getCasWinCount()
+  λ��: ����Ϊcom.zl.d52.tool.draft.MybatisTicketDraftRepository�ı��� drafts
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalCasDbTest.java:[91,34] �Ҳ�������
+  ����:   ���� getCasWinCount()
+  λ��: ����Ϊcom.zl.d52.tool.draft.MybatisTicketDraftRepository�ı��� drafts
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalRegressionTest.java:[56,20] �Ҳ�������
+  ����:   ���� TicketApprovalIdempotencyPolicy
+  λ��: �� com.zl.d52.tool.approval.TicketApprovalRegressionTest
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalRegressionTest.java:[107,30] �Ҳ�������
+  ����:   ���� TICKET_DRAFT_IDEMPOTENCY_CONFLICT
+  λ��: �� com.zl.d52.common.ResultCode
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[56,43] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� approvableӦ�õ���������;
+  ��Ҫ: com.zl.d52.tool.draft.TicketDraftStatus,java.time.Instant,java.time.Instant,long
+  �ҵ�:    java.time.Instant,long,java.time.Instant
+  ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[57,43] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� approvableӦ�õ���������;
+  ��Ҫ: com.zl.d52.tool.draft.TicketDraftStatus,java.time.Instant,java.time.Instant,long
+  �ҵ�:    java.time.Instant,long,java.time.Instant
+  ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[57,55] �����ݵ�����: java.time.Instant�޷�ת��Ϊcom.zl.d52.tool.draft.TicketDraftStatus
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[64,43] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� approvableӦ�õ���������;
+  ��Ҫ: com.zl.d52.tool.draft.TicketDraftStatus,java.time.Instant,java.time.Instant,long
+  �ҵ�:    java.time.Instant,long,java.time.Instant
+  ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[64,55] �����ݵ�����: java.time.Instant�޷�ת��Ϊcom.zl.d52.tool.draft.TicketDraftStatus
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[72,26] �����ݵ�����: long�޷�ת��Ϊjava.time.Instant
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[74,26] �����ݵ�����: long�޷�ת��Ϊjava.time.Instant
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[77,26] �����ݵ�����: long�޷�ת��Ϊjava.time.Instant
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[79,26] �����ݵ�����: long�޷�ת��Ϊjava.time.Instant
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[115,23] �޷����� com.zl.d52.tool.approval.TicketApprovalService�еķ��� viewӦ�õ���������;
+  ��Ҫ: java.lang.String,java.lang.String,java.lang.String,java.lang.String
+  �ҵ�:    java.lang.String,java.lang.String
+  ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[118,43] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� approvableӦ�õ���������;
+  ��Ҫ: com.zl.d52.tool.draft.TicketDraftStatus,java.time.Instant,java.time.Instant,long
+  �ҵ�:    java.time.Instant,long,java.time.Instant
+  ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[119,62] �����ݵ�����: java.time.Instant�޷�ת��Ϊcom.zl.d52.tool.draft.TicketDraftStatus
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[154,43] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� deadlineOfӦ�õ���������;
+  ��Ҫ: java.time.Instant,long
+  �ҵ�:    java.time.Instant,long,java.time.Instant
+  ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[155,51] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� deadlineOfӦ�õ���������;
+  ��Ҫ: java.time.Instant,long
+  �ҵ�:    java.time.Instant,long,java.time.Instant
+  ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[156,43] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� approvableӦ�õ���������;
+  ��Ҫ: com.zl.d52.tool.draft.TicketDraftStatus,java.time.Instant,java.time.Instant,long
+  �ҵ�:    java.time.Instant,long,java.time.Instant
+  ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[157,51] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� approvableӦ�õ���������;
+  ��Ҫ: com.zl.d52.tool.draft.TicketDraftStatus,java.time.Instant,java.time.Instant,long
+  �ҵ�:    java.time.Instant,long,java.time.Instant
+  ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[156,55] �����ݵ�����: java.time.Instant�޷�ת��Ϊcom.zl.d52.tool.draft.TicketDraftStatus
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[157,63] �����ݵ�����: java.time.Instant�޷�ת��Ϊcom.zl.d52.tool.draft.TicketDraftStatus
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:testCompile (default-testCompile) on project D52_MAAA: Compilation failure: Compilation failure: 
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalAppendOnlyTest.java:[124,44] �Ҳ�������
+[ERROR]   ����:   ���� getCode()
+[ERROR]   λ��: ����Ϊcom.zl.d52.tool.approval.ApprovalAuditUnavailableException�ı��� ex
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalAppendOnlyTest.java:[145,38] �����ݵ�����: try-with-resources �������ڱ�������
+[ERROR]     (com.zl.d52.tool.approval.ApprovalTestKit.TxGroup�޷�ת��Ϊjava.lang.AutoCloseable)
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalAppendOnlyTest.java:[169,19] �Ҳ�������
+[ERROR]   ����:   ���� approvalRepository
+[ERROR]   λ��: ����Ϊcom.zl.d52.tool.approval.ApprovalTestKit.TxGroup�ı��� tx
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalAppendOnlyTest.java:[170,29] �Ҳ�������
+[ERROR]   ����:   ���� draftRepository
+[ERROR]   λ��: ����Ϊcom.zl.d52.tool.approval.ApprovalTestKit.TxGroup�ı��� tx
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalCasDbTest.java:[72,33] �Ҳ�������
+[ERROR]   ����:   ���� getCasWinCount()
+[ERROR]   λ��: ����Ϊcom.zl.d52.tool.draft.MybatisTicketDraftRepository�ı��� drafts
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalCasDbTest.java:[91,34] �Ҳ�������
+[ERROR]   ����:   ���� getCasWinCount()
+[ERROR]   λ��: ����Ϊcom.zl.d52.tool.draft.MybatisTicketDraftRepository�ı��� drafts
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalRegressionTest.java:[56,20] �Ҳ�������
+[ERROR]   ����:   ���� TicketApprovalIdempotencyPolicy
+[ERROR]   λ��: �� com.zl.d52.tool.approval.TicketApprovalRegressionTest
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalRegressionTest.java:[107,30] �Ҳ�������
+[ERROR]   ����:   ���� TICKET_DRAFT_IDEMPOTENCY_CONFLICT
+[ERROR]   λ��: �� com.zl.d52.common.ResultCode
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[56,43] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� approvableӦ�õ���������;
+[ERROR]   ��Ҫ: com.zl.d52.tool.draft.TicketDraftStatus,java.time.Instant,java.time.Instant,long
+[ERROR]   �ҵ�:    java.time.Instant,long,java.time.Instant
+[ERROR]   ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[57,43] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� approvableӦ�õ���������;
+[ERROR]   ��Ҫ: com.zl.d52.tool.draft.TicketDraftStatus,java.time.Instant,java.time.Instant,long
+[ERROR]   �ҵ�:    java.time.Instant,long,java.time.Instant
+[ERROR]   ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[57,55] �����ݵ�����: java.time.Instant�޷�ת��Ϊcom.zl.d52.tool.draft.TicketDraftStatus
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[64,43] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� approvableӦ�õ���������;
+[ERROR]   ��Ҫ: com.zl.d52.tool.draft.TicketDraftStatus,java.time.Instant,java.time.Instant,long
+[ERROR]   �ҵ�:    java.time.Instant,long,java.time.Instant
+[ERROR]   ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[64,55] �����ݵ�����: java.time.Instant�޷�ת��Ϊcom.zl.d52.tool.draft.TicketDraftStatus
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[72,26] �����ݵ�����: long�޷�ת��Ϊjava.time.Instant
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[74,26] �����ݵ�����: long�޷�ת��Ϊjava.time.Instant
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[77,26] �����ݵ�����: long�޷�ת��Ϊjava.time.Instant
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[79,26] �����ݵ�����: long�޷�ת��Ϊjava.time.Instant
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[115,23] �޷����� com.zl.d52.tool.approval.TicketApprovalService�еķ��� viewӦ�õ���������;
+[ERROR]   ��Ҫ: java.lang.String,java.lang.String,java.lang.String,java.lang.String
+[ERROR]   �ҵ�:    java.lang.String,java.lang.String
+[ERROR]   ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[118,43] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� approvableӦ�õ���������;
+[ERROR]   ��Ҫ: com.zl.d52.tool.draft.TicketDraftStatus,java.time.Instant,java.time.Instant,long
+[ERROR]   �ҵ�:    java.time.Instant,long,java.time.Instant
+[ERROR]   ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[119,62] �����ݵ�����: java.time.Instant�޷�ת��Ϊcom.zl.d52.tool.draft.TicketDraftStatus
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[154,43] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� deadlineOfӦ�õ���������;
+[ERROR]   ��Ҫ: java.time.Instant,long
+[ERROR]   �ҵ�:    java.time.Instant,long,java.time.Instant
+[ERROR]   ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[155,51] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� deadlineOfӦ�õ���������;
+[ERROR]   ��Ҫ: java.time.Instant,long
+[ERROR]   �ҵ�:    java.time.Instant,long,java.time.Instant
+[ERROR]   ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[156,43] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� approvableӦ�õ���������;
+[ERROR]   ��Ҫ: com.zl.d52.tool.draft.TicketDraftStatus,java.time.Instant,java.time.Instant,long
+[ERROR]   �ҵ�:    java.time.Instant,long,java.time.Instant
+[ERROR]   ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[157,51] �޷����� com.zl.d52.tool.draft.TicketDraftExpiryPolicy�еķ��� approvableӦ�õ���������;
+[ERROR]   ��Ҫ: com.zl.d52.tool.draft.TicketDraftStatus,java.time.Instant,java.time.Instant,long
+[ERROR]   �ҵ�:    java.time.Instant,long,java.time.Instant
+[ERROR]   ԭ��: ʵ�ʲ����б�����ʽ�����б����Ȳ�ͬ
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[156,55] �����ݵ�����: java.time.Instant�޷�ת��Ϊcom.zl.d52.tool.draft.TicketDraftStatus
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketDraftExpiryTest.java:[157,63] �����ݵ�����: java.time.Instant�޷�ת��Ϊcom.zl.d52.tool.draft.TicketDraftStatus
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :D52_MAAA

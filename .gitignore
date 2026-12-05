@@ -55,3 +55,5 @@ Thumbs.db
 
 # D49-R2(A4)：D49 模块级 temp_docs 与工具台账防误提交（第 4 次复发后补齐；ledger 历史入库件由 git rm --cached 出库）
 /D49/D49_ROQOSPI/docs/temp_docs/
+# D52(D-10-1)：D52 模块级 temp_docs 与工具台账防误提交（第 5 次制度化；历史入库台账件不动，见任务书 §14 D-10）
+/D52/D52_MAAA/docs/temp_docs/

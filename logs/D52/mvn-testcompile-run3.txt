@@ -1,0 +1,15 @@
+[ERROR] COMPILATION ERROR : 
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalAppendOnlyTest.java:[146,9] 'try' ������ 'catch', 'finally' ����Դ����
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:testCompile (default-testCompile) on project D52_MAAA: Compilation failure
+[ERROR] /E:/AI/project/AI-Learning-two-lp/M4-Java-ds/D52/D52_MAAA/src/test/java/com/zl/d52/tool/approval/TicketApprovalAppendOnlyTest.java:[146,9] 'try' ������ 'catch', 'finally' ����Դ����
+[ERROR] 
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :D52_MAAA

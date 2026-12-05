@@ -1,0 +1,574 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] D52                                                                [pom]
+[INFO] D52_MAAA                                                           [jar]
+[INFO] 
+[INFO] -------------------------< org.ai.m4ds.qw:D52 >-------------------------
+[INFO] Building D52 1.0-SNAPSHOT                                          [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ----------------------< org.ai.m4ds.qw:D52_MAAA >-----------------------
+[INFO] Building D52_MAAA 1.0-SNAPSHOT                                     [2/2]
+[INFO]   from D52_MAAA\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] The artifact mysql:mysql-connector-java:jar:8.0.33 has been relocated to com.mysql:mysql-connector-j:jar:8.0.33: MySQL Connector/J artifacts moved to reverse-DNS compliant Maven 2+ coordinates.
+[INFO] 
+[INFO] --- dependency:3.8.1:properties (resolve-dependency-paths) @ D52_MAAA ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ D52_MAAA ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ D52_MAAA ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ D52_MAAA ---
+[INFO] Copying 5 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ D52_MAAA ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ D52_MAAA ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running T7 ������ֻ׷�� + ���ʧ�ܻع�
+21:12:44.815 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-f7884a2743f9364ef6361696bd01a6a3 draftId=DR-a572408ff44d00ea2698dba55fd83589 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:12:44.844 [main] ERROR com.zl.d52.tool.approval.TicketApprovalService -- ticket-approval ��� fail-closed trace=t7-trace request=r1�������ѻع���
+com.zl.d52.tool.approval.ApprovalAuditUnavailableException: ����̨�� append ʧ�ܣ�·��=C:\Users\zl\AppData\Local\Temp\junit-733734805426375725\blocked.jsonl�������������Ѱ� fail-closed �ع�
+	at com.zl.d52.tool.approval.TicketApprovalWriter.persist(TicketApprovalWriter.java:93)
+	at com.zl.d52.tool.approval.TicketApprovalService.approve(TicketApprovalService.java:142)
+	at com.zl.d52.tool.approval.TicketApprovalAppendOnlyTest.lambda$auditFailureRollsBackEverything$1(TicketApprovalAppendOnlyTest.java:121)
+	at org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:66)
+	at org.assertj.core.api.AssertionsForClassTypes.catchThrowable(AssertionsForClassTypes.java:908)
+	at org.assertj.core.api.Assertions.catchThrowable(Assertions.java:1476)
+	at org.assertj.core.api.Assertions.assertThatThrownBy(Assertions.java:1319)
+	at com.zl.d52.tool.approval.TicketApprovalAppendOnlyTest.auditFailureRollsBackEverything(TicketApprovalAppendOnlyTest.java:121)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:775)
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:479)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:161)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:152)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:91)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:112)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:94)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:87)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:216)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:212)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:156)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:201)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:170)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:94)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:59)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:142)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$1(InterceptingLauncher.java:39)
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25)
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:38)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithoutCancellationToken(LauncherAdapter.java:60)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:52)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+21:12:45.083 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-5daa0aec66ee36c07527c48529158b71 draftId=DR-42dcff2a8299e5ef3a93c97dc767c139 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:12:45.235 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-729cb1a306bb85705f7eb9b35dad24eb draftId=DR-9b20af501be92c0ad838b760258f80b8 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:12:45.371 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-83ba024e8138cedc3fabc05d22e0395e draftId=DR-74812a99265e9a69c29c349e98f74f29 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 2.582 s <<< FAILURE! -- in T7 ������ֻ׷�� + ���ʧ�ܻع�
+[ERROR] com.zl.d52.tool.approval.TicketApprovalAppendOnlyTest.auditFailureRollsBackEverything -- Time elapsed: 0.196 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at com.zl.d52.tool.approval.TicketApprovalAppendOnlyTest.auditFailureRollsBackEverything(TicketApprovalAppendOnlyTest.java:121)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d52.tool.approval.TicketApprovalAppendOnlyTest.ledgerLinesMatchApprovalRows -- Time elapsed: 0.564 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 0L
+ but was: 1L
+	at com.zl.d52.tool.approval.TicketApprovalAppendOnlyTest.ledgerLinesMatchApprovalRows(TicketApprovalAppendOnlyTest.java:222)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running T3 ��Ȩ�棺��֤ǰ����ҵ�� + �Ա����������
+21:12:45.700 [main] INFO com.zl.d52.tool.approval.TicketApprovalService -- ticket-approval �ݸ岻�ɼ� draftId=DR-0123456789abcdef0123456789abcdef tenant��ƥ��=false trace=4181635ff42c4cc88b677f6190d155c3
+21:12:45.758 [main] WARN com.zl.d52.tool.approval.TicketApprovalController -- ticket-approval AccessGuard δװ�䣨app.access.enabled=false����������ͨ�� fail-closed �ܾ���M-A�����հ�ǰ�������������壩
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.153 s -- in T3 ��Ȩ�棺��֤ǰ����ҵ�� + �Ա����������
+[INFO] Running T5 ���� CAS���� ADMIN �沢����5 �� + ��̬Ψһ����
+21:12:45.874 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-a6560032b16f39eab3549ba9bbc25380 draftId=DR-6d0fa4b1f11cbc1f3457e1de47d138ce decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:12:45.923 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-ebf20e4c6d478bbc21b914fe9987a0eb draftId=DR-6d0fa4b1f11cbc1f3457e1de47d138ce decision=REJECTED effective=false expiredAtApply=false��comment ������־��
+21:12:46.040 [virtual-50] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-30219f3500abd0ac37a4aefc2aa4457a draftId=DR-8bc93b08bea13b910a74dbecfc1ec138 decision=REJECTED effective=true expiredAtApply=false��comment ������־��
+21:12:46.045 [virtual-48] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-3a38058d63a675ff8e340951a5b279b5 draftId=DR-8bc93b08bea13b910a74dbecfc1ec138 decision=APPROVED effective=false expiredAtApply=false��comment ������־��
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.374 s <<< FAILURE! -- in T5 ���� CAS���� ADMIN �沢����5 �� + ��̬Ψһ����
+[ERROR] com.zl.d52.tool.approval.TicketApprovalCasDbTest.twoAdminsRaceExactlyOneWinner -- Time elapsed: 0.164 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[�� 1 �� CAS ǡһʤ��affected 1?0 �ֽ磩] 
+expected: 1L
+ but was: 0L
+	at com.zl.d52.tool.approval.TicketApprovalCasDbTest.twoAdminsRaceExactlyOneWinner(TicketApprovalCasDbTest.java:109)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running T1 ģ�Ͳ��ɴ�����֤����P-1 ��Լ�� + P-3 �����棩
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.253 s <<< FAILURE! -- in T1 ģ�Ͳ��ɴ�����֤����P-1 ��Լ�� + P-3 �����棩
+[ERROR] com.zl.d52.tool.approval.TicketApprovalChannelTest.contractFaceZeroAddition -- Time elapsed: 0.026 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+  ["get_device_status",
+    "get_ticket_detail",
+    "query_spare_part",
+    "get_spare_part_stock",
+    "search_fault_manual",
+    "create_ticket_draft",
+    "query_ticket"]
+to contain exactly in any order:
+  ["search_spare_parts",
+    "query_spare_part",
+    "get_ticket_detail",
+    "search_fault_manual",
+    "create_ticket_draft",
+    "query_spare_stock",
+    "query_ticket"]
+elements not found:
+  ["search_spare_parts", "query_spare_stock"]
+and elements not expected:
+  ["get_device_status", "get_spare_part_stock"]
+
+	at com.zl.d52.tool.approval.TicketApprovalChannelTest.contractFaceZeroAddition(TicketApprovalChannelTest.java:50)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running T6 �ط�(201) vs ��ͻ(4095) ��ʽ�Ա�
+21:12:46.502 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-c845d549e30005efed526126d4027303 draftId=DR-023a9c17fadb1702e81cffa6588abe2c decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:12:46.587 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-3f028bee656f1e1875899a5dafc70594 draftId=DR-023a9c17fadb1702e81cffa6588abe2c decision=APPROVED effective=false expiredAtApply=false��comment ������־��
+21:12:46.746 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-b8e0a2577dce215a82e2360a71bef6b6 draftId=DR-26235c0bb32853438934088ea6309493 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:12:46.813 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-054d9961422eb2c5c53d02e9bcb7e858 draftId=DR-26235c0bb32853438934088ea6309493 decision=REJECTED effective=false expiredAtApply=false��comment ������־��
+21:12:46.956 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-c9c3f38013effb52f72967dc99c320ee draftId=DR-ce6729c095acbb4cbda14c0da4db3782 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:12:47.034 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-1fd36ce72803e4bd42806e2bfcd5cb1a draftId=DR-ce6729c095acbb4cbda14c0da4db3782 decision=REJECTED effective=false expiredAtApply=false��comment ������־��
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.682 s -- in T6 �ط�(201) vs ��ͻ(4095) ��ʽ�Ա�
+[INFO] Running T4 �����ݵ��طţ���� uk + ��ȷ���ԣ�
+21:12:47.179 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-b514b9ab4b45b2550af51684075ae744 draftId=DR-5f09bfbbc9a2ce24726e61d7b2e6c9f7 decision=REJECTED effective=true expiredAtApply=false��comment ������־��
+21:12:47.338 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-5801b246199ee738b19e922e42a0a7ab draftId=DR-669ad28015ae42b4286de1743519df27 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:12:47.467 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-988b41c0da8b30d04fff901fcb652b1d draftId=DR-74be2ea1109083c19bd00eb3135c72e6 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:12:47.627 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-03e090e709df45b06a3de254e79a5272 draftId=DR-5e948117b9be069cab5816abab4348e8 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.627 s <<< FAILURE! -- in T4 �����ݵ��طţ���� uk + ��ȷ���ԣ�
+[ERROR] com.zl.d52.tool.approval.TicketApprovalIdempotencyDbTest.approvalIdDerivedFromKeyOnly -- Time elapsed: 0.013 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting throwable message:
+  "��������̬�Ƿ������Ƶ� approvalId: DR-ccccccccc��(len=35)"
+to contain:
+  "AP-"
+but did not.
+
+Throwable that failed the check:
+
+java.lang.IllegalArgumentException: ��������̬�Ƿ������Ƶ� approvalId: DR-ccccccccc��(len=35)
+	at com.zl.d52.tool.draft.TicketApprovalIdempotencyPolicy.approvalIdOf(TicketApprovalIdempotencyPolicy.java:121)
+	at com.zl.d52.tool.approval.TicketApprovalIdempotencyDbTest.lambda$approvalIdDerivedFromKeyOnly$2(TicketApprovalIdempotencyDbTest.java:135)
+	at org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:66)
+	at org.assertj.core.api.AssertionsForClassTypes.catchThrowable(AssertionsForClassTypes.java:908)
+	at org.assertj.core.api.Assertions.catchThrowable(Assertions.java:1476)
+	at org.assertj.core.api.Assertions.assertThatThrownBy(Assertions.java:1319)
+	at com.zl.d52.tool.approval.TicketApprovalIdempotencyDbTest.approvalIdDerivedFromKeyOnly(TicketApprovalIdempotencyDbTest.java:135)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:775)
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:479)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:161)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:152)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:91)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:112)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:94)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:87)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:216)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:212)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:156)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:201)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:170)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:94)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:59)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:142)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$1(InterceptingLauncher.java:39)
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25)
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:38)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithoutCancellationToken(LauncherAdapter.java:60)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:52)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+
+	at com.zl.d52.tool.approval.TicketApprovalIdempotencyDbTest.approvalIdDerivedFromKeyOnly(TicketApprovalIdempotencyDbTest.java:138)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running T9 ���루ͬ��ͬ�Σ�+ T9b ��� JSONL?DB ���ֶζ���
+21:12:47.755 [main] INFO com.zl.d52.tool.approval.TicketApprovalService -- ticket-approval �ݸ岻�ɼ� draftId=DR-9321b66963a35b6c19494f65f25e6b7c tenant��ƥ��=true trace=t9b
+21:12:47.767 [main] INFO com.zl.d52.tool.approval.TicketApprovalService -- ticket-approval �ݸ岻�ɼ� draftId=DR-c272560a1cf0bf005a16aeb01d036494 tenant��ƥ��=false trace=t9b
+21:12:47.866 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-3caa64014bb66f01306a436e130ba8c5 draftId=DR-862a7f20a32c989b09818a982b427dc0 decision=REJECTED effective=true expiredAtApply=false��comment ������־��
+21:12:47.964 [main] INFO com.zl.d52.tool.approval.TicketApprovalService -- ticket-approval �ݸ岻�ɼ� draftId=DR-72b4f6c8b37f2ab050b760d844812a22 tenant��ƥ��=true trace=t9-trace
+21:12:48.071 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-e3f918e1926bf90b3de454ec142b6779 draftId=DR-56d5c129a9d2257ae4bd2b132ccb38c1 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:12:48.177 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-7fa729488797c4084d6acc2897702379 draftId=DR-448a93c0b7b0b9f18f694288ca1edc1e decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:12:48.288 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-7fedcb3472c152f93ff9c8731893be6a draftId=DR-8964d761d2db6fc91f0265b710c748ec decision=REJECTED effective=true expiredAtApply=false��comment ������־��
+[ERROR] Tests run: 6, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.664 s <<< FAILURE! -- in T9 ���루ͬ��ͬ�Σ�+ T9b ��� JSONL?DB ���ֶζ���
+[ERROR] com.zl.d52.tool.approval.TicketApprovalIsolationTest.auditReconcileAndSampleEmission -- Time elapsed: 0.142 s <<< ERROR!
+com.fasterxml.jackson.databind.exc.InvalidDefinitionException: Java 8 date/time type `java.time.LocalDateTime` not supported by default: add Module "com.fasterxml.jackson.datatype:jackson-datatype-jsr310" to enable handling (or disable `MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_TIMES`) (through reference chain: com.zl.d52.tool.draft.TwoTicketApprovalPO["draftCreatedAt"])
+	at com.fasterxml.jackson.databind.exc.InvalidDefinitionException.from(InvalidDefinitionException.java:77)
+	at com.fasterxml.jackson.databind.SerializerProvider.reportBadDefinition(SerializerProvider.java:1359)
+	at com.fasterxml.jackson.databind.ser.impl.UnsupportedTypeSerializer.serialize(UnsupportedTypeSerializer.java:34)
+	at com.fasterxml.jackson.databind.ser.BeanPropertyWriter.serializeAsField(BeanPropertyWriter.java:732)
+	at com.fasterxml.jackson.databind.ser.std.BeanSerializerBase.serializeFields(BeanSerializerBase.java:760)
+	at com.fasterxml.jackson.databind.ser.BeanSerializer.serialize(BeanSerializer.java:183)
+	at com.fasterxml.jackson.databind.ser.DefaultSerializerProvider._serialize(DefaultSerializerProvider.java:503)
+	at com.fasterxml.jackson.databind.ser.DefaultSerializerProvider.serializeValue(DefaultSerializerProvider.java:342)
+	at com.fasterxml.jackson.databind.ObjectWriter$Prefetch.serialize(ObjectWriter.java:1587)
+	at com.fasterxml.jackson.databind.ObjectWriter._writeValueAndClose(ObjectWriter.java:1289)
+	at com.fasterxml.jackson.databind.ObjectWriter.writeValueAsString(ObjectWriter.java:1140)
+	at com.zl.d52.tool.approval.TicketApprovalIsolationTest.auditReconcileAndSampleEmission(TicketApprovalIsolationTest.java:155)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running T10 ������Լ/����/ö�ٻع���
+[ERROR] Tests run: 10, Failures: 2, Errors: 1, Skipped: 0, Time elapsed: 0.107 s <<< FAILURE! -- in T10 ������Լ/����/ö�ٻع���
+[ERROR] com.zl.d52.tool.approval.TicketApprovalRegressionTest.matrixV7Structure -- Time elapsed: 0.009 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "create_ticket_draft"
+ but was: ""
+	at com.zl.d52.tool.approval.TicketApprovalRegressionTest.matrixV7Structure(TicketApprovalRegressionTest.java:72)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d52.tool.approval.TicketApprovalRegressionTest.catalogMatrixNameReconcile -- Time elapsed: 0.006 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 
+  [""]
+ but was: 
+  ["search_fault_manual",
+      "get_device_status",
+      "query_ticket",
+      "query_spare_part",
+      "get_ticket_detail",
+      "create_ticket_draft",
+      "get_spare_part_stock"]
+	at com.zl.d52.tool.approval.TicketApprovalRegressionTest.catalogMatrixNameReconcile(TicketApprovalRegressionTest.java:135)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d52.tool.approval.TicketApprovalRegressionTest.evidenceAnchorsResolve -- Time elapsed: 0.006 s <<< ERROR!
+java.nio.file.InvalidPathException: Illegal char <*> at index 61: ..\..\�Ȳ��崮�����Σ��ڶ��� reused=true �� draftId ���һ��ȫ�ȡ�SELECT COUNT(*) WHERE idempotency_key=�� ��Ϊ 1��JdbcTemplate ֱ��ͬ������ 1062/23000���쳣ԭ���� docs/evidence/D52/db/unique-key-violation-log.md�����о� two-fixture- ǰ׺��@AfterAll DELETE ������߶��˹��㣻������ɱ��ɾ�� read-back �ı��������غ�
+	at java.base/sun.nio.fs.WindowsPathParser.normalize(WindowsPathParser.java:204)
+	at java.base/sun.nio.fs.WindowsPathParser.parse(WindowsPathParser.java:175)
+	at java.base/sun.nio.fs.WindowsPathParser.parse(WindowsPathParser.java:77)
+	at java.base/sun.nio.fs.WindowsPath.parse(WindowsPath.java:92)
+	at java.base/sun.nio.fs.WindowsFileSystem.getPath(WindowsFileSystem.java:231)
+	at java.base/java.nio.file.Path.of(Path.java:148)
+	at com.zl.d52.tool.approval.TicketApprovalRegressionTest.lambda$evidenceAnchorsResolve$6(TicketApprovalRegressionTest.java:145)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at com.zl.d52.tool.approval.TicketApprovalRegressionTest.evidenceAnchorsResolve(TicketApprovalRegressionTest.java:143)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running T2 װ������ J1/J2/J3/P-2�������ը + �Ϸ����������ˣ�
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.120 s -- in T2 װ������ J1/J2/J3/P-2�������ը + �Ϸ����������ˣ�
+[INFO] Running T8 ���ڣ�������߽� + ��ͼ̬�Ƶ� + TTL У��
+21:12:48.761 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-8cb61726ad0e98b769e8d03df47a7766 draftId=DR-4c40ce98226dfe6f65c191c9c673032f decision=APPROVED effective=false expiredAtApply=true��comment ������־��
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.214 s <<< FAILURE! -- in T8 ���ڣ�������߽� + ��ͼ̬�Ƶ� + TTL У��
+[ERROR] com.zl.d52.tool.approval.TicketDraftExpiryTest.ttlRangeBothSides -- Time elapsed: 0.002 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at com.zl.d52.tool.approval.TicketDraftExpiryTest.ttlRangeBothSides(TicketDraftExpiryTest.java:159)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TicketApprovalAppendOnlyTest.auditFailureRollsBackEverything:121 
+Expecting code to raise a throwable.
+[ERROR]   TicketApprovalAppendOnlyTest.ledgerLinesMatchApprovalRows:222 
+expected: 0L
+ but was: 1L
+[ERROR]   TicketApprovalCasDbTest.twoAdminsRaceExactlyOneWinner:109 [�� 1 �� CAS ǡһʤ��affected 1?0 �ֽ磩] 
+expected: 1L
+ but was: 0L
+[ERROR]   TicketApprovalChannelTest.contractFaceZeroAddition:50 
+Expecting actual:
+  ["get_device_status",
+    "get_ticket_detail",
+    "query_spare_part",
+    "get_spare_part_stock",
+    "search_fault_manual",
+    "create_ticket_draft",
+    "query_ticket"]
+to contain exactly in any order:
+  ["search_spare_parts",
+    "query_spare_part",
+    "get_ticket_detail",
+    "search_fault_manual",
+    "create_ticket_draft",
+    "query_spare_stock",
+    "query_ticket"]
+elements not found:
+  ["search_spare_parts", "query_spare_stock"]
+and elements not expected:
+  ["get_device_status", "get_spare_part_stock"]
+
+[ERROR]   TicketApprovalIdempotencyDbTest.approvalIdDerivedFromKeyOnly:138 
+Expecting throwable message:
+  "��������̬�Ƿ������Ƶ� approvalId: DR-ccccccccc��(len=35)"
+to contain:
+  "AP-"
+but did not.
+
+Throwable that failed the check:
+
+java.lang.IllegalArgumentException: ��������̬�Ƿ������Ƶ� approvalId: DR-ccccccccc��(len=35)
+	at com.zl.d52.tool.draft.TicketApprovalIdempotencyPolicy.approvalIdOf(TicketApprovalIdempotencyPolicy.java:121)
+	at com.zl.d52.tool.approval.TicketApprovalIdempotencyDbTest.lambda$approvalIdDerivedFromKeyOnly$2(TicketApprovalIdempotencyDbTest.java:135)
+	at org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:66)
+	at org.assertj.core.api.AssertionsForClassTypes.catchThrowable(AssertionsForClassTypes.java:908)
+	at org.assertj.core.api.Assertions.catchThrowable(Assertions.java:1476)
+	at org.assertj.core.api.Assertions.assertThatThrownBy(Assertions.java:1319)
+	at com.zl.d52.tool.approval.TicketApprovalIdempotencyDbTest.approvalIdDerivedFromKeyOnly(TicketApprovalIdempotencyDbTest.java:135)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:775)
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:479)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:161)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:152)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:91)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:112)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:94)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:87)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:216)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:212)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:156)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:201)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:170)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:94)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:59)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:142)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$1(InterceptingLauncher.java:39)
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25)
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:38)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithoutCancellationToken(LauncherAdapter.java:60)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:52)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+
+[ERROR]   TicketApprovalRegressionTest.catalogMatrixNameReconcile:135 
+expected: 
+  [""]
+ but was: 
+  ["search_fault_manual",
+      "get_device_status",
+      "query_ticket",
+      "query_spare_part",
+      "get_ticket_detail",
+      "create_ticket_draft",
+      "get_spare_part_stock"]
+[ERROR]   TicketApprovalRegressionTest.matrixV7Structure:72 
+expected: "create_ticket_draft"
+ but was: ""
+[ERROR]   TicketDraftExpiryTest.ttlRangeBothSides:159 
+Expecting code to raise a throwable.
+[ERROR] Errors: 
+[ERROR]   TicketApprovalIsolationTest.auditReconcileAndSampleEmission:155 ? InvalidDefinition Java 8 date/time type `java.time.LocalDateTime` not supported by default: add Module "com.fasterxml.jackson.datatype:jackson-datatype-jsr310" to enable handling (or disable `MapperFeature.REQUIRE_HANDLERS_FOR_JAVA8_TIMES`) (through reference chain: com.zl.d52.tool.draft.TwoTicketApprovalPO["draftCreatedAt"])
+[ERROR]   TicketApprovalRegressionTest.evidenceAnchorsResolve:143->lambda$evidenceAnchorsResolve$6:145 ? InvalidPath Illegal char <*> at index 61: ..\..\�Ȳ��崮�����Σ��ڶ��� reused=true �� draftId ���һ��ȫ�ȡ�SELECT COUNT(*) WHERE idempotency_key=�� ��Ϊ 1��JdbcTemplate ֱ��ͬ������ 1062/23000���쳣ԭ���� docs/evidence/D52/db/unique-key-violation-log.md�����о� two-fixture- ǰ׺��@AfterAll DELETE ������߶��˹��㣻������ɱ��ɾ�� read-back �ı��������غ�
+[INFO] 
+[ERROR] Tests run: 64, Failures: 8, Errors: 2, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for D52 1.0-SNAPSHOT:
+[INFO] 
+[INFO] D52 ................................................ SUCCESS [  0.035 s]
+[INFO] D52_MAAA ........................................... FAILURE [ 14.480 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  15.205 s
+[INFO] Finished at: 2026-12-05T21:12:49+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project D52_MAAA: There are test failures.
+[ERROR] 
+[ERROR] See E:\AI\project\AI-Learning-two-lp\M4-Java-ds\D52\D52_MAAA\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :D52_MAAA

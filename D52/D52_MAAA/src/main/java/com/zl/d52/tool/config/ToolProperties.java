@@ -59,6 +59,15 @@ public class ToolProperties {
     private long ticketDraftWindowMillis =
             com.zl.d52.tool.draft.TicketDraftIdempotencyPolicy.WINDOW_MILLIS_DEFAULT;
 
+    /**
+     * D52 审批 TTL 毫秒（app.tool.ticket-approval-ttl-millis，任务书 §5.3）。
+     * 合法区间 {@code 3_600_000..604_800_000}（1 h..7 d），越界＝启动失败。
+     * 权威判定件为 {@code TicketDraftApprovalTtlPolicy} 常量族（与 TicketApprovalService
+     * 的 @Value 读同一键——双读单源，键名唯一）。
+     */
+    private long ticketApprovalTtlMillis =
+            com.zl.d52.tool.draft.TicketDraftExpiryPolicy.TTL_DEFAULT_MILLIS;
+
     // ==== 新增四键（任务书 §7.2-⑤；默认值与合法区间唯一源＝ToolBudgetPolicy）====
 
     /** 轴一：同时在途调用数上限（app.tool.max-concurrent-invocations）。 */
@@ -83,6 +92,29 @@ public class ToolProperties {
         }
         if (maxItems <= 0 || maxItems > 20) {
             throw new IllegalStateException("TOOL_CONFIG_INVALID: maxItems 越界（1..20）");
+        }
+        // D52-J3（任务书 §4.2）：写面白名单里出现审批动词=「想用工具闸口给审批开后门」，
+        // 无条件拒（先于 allow-write 分支——即使闸关着，越权名单本身也是口径脱节）。
+        // 判据同源 ToolCatalog.APPROVAL_VERB_TOKENS（禁在本类复制字面量集，F24 多源教训）。
+        if (writeAllowedTools != null) {
+            for (String name : writeAllowedTools) {
+                if (name == null) {
+                    continue;
+                }
+                String lower = name.toLowerCase(java.util.Locale.ROOT);
+                for (String verb : com.zl.d52.tool.ToolCatalog.APPROVAL_VERB_TOKENS) {
+                    if (lower.contains(verb)) {
+                        throw new IllegalStateException("TOOL_CONFIG_INVALID: write-allowed-tools"
+                                + " 含审批动词（I1 通道隔离违令）: " + name + "（动词=" + verb + "）");
+                    }
+                }
+            }
+        }
+        // D52（任务书 §5.3）：审批 TTL 区间校验——无条件（审批通道不依赖工具写闸）
+        if (ticketApprovalTtlMillis < com.zl.d52.tool.draft.TicketDraftExpiryPolicy.TTL_MIN_MILLIS
+                || ticketApprovalTtlMillis > com.zl.d52.tool.draft.TicketDraftExpiryPolicy.TTL_MAX_MILLIS) {
+            throw new IllegalStateException("TOOL_CONFIG_INVALID: 审批 TTL 越界（实测="
+                    + ticketApprovalTtlMillis + "，合法 3600000..604800000 ms，禁静默回落）");
         }
         // ==== §7.2 M2：allow-write 由「恒 false 常量锁」改为「写面总闸（非单点授权）」 ====
         // 前代文案「本迭代写面结构性禁止（KP7），allow-write 不可为 true」已不适用；
@@ -136,6 +168,12 @@ public class ToolProperties {
     public long getTicketDraftWindowMillis() { return ticketDraftWindowMillis; }
     public void setTicketDraftWindowMillis(long ticketDraftWindowMillis) {
         this.ticketDraftWindowMillis = ticketDraftWindowMillis;
+    }
+
+    /** D52 审批 TTL 毫秒。 */
+    public long getTicketApprovalTtlMillis() { return ticketApprovalTtlMillis; }
+    public void setTicketApprovalTtlMillis(long ticketApprovalTtlMillis) {
+        this.ticketApprovalTtlMillis = ticketApprovalTtlMillis;
     }
 
     public int getMaxConcurrentInvocations() { return maxConcurrentInvocations; }

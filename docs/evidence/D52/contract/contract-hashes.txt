@@ -1,0 +1,10 @@
+== 契约件 sha256 对账 src↔target (2026-12-05 21:28:16) ==
+tool-catalog\tool-catalog.json MATCH=True sha256=63C1C00D012F6F33B5F1E0BC97AEBD6489ED89E8B82C2D54CC8DFC7C9FB8A689
+tool-catalog\permission-side-effect-matrix.json MATCH=True sha256=2E9B85FA018E7F6D61ACADA79B1BF3D71278A1B71FF105B2CE0A922E61405B79
+schema/create_ticket_draft.schema.json MATCH=True sha16=F7E5DAF0685A3BA8
+schema/get_device_status.schema.json MATCH=True sha16=D3F8A67B28DA9C1A
+schema/get_spare_part_stock.schema.json MATCH=True sha16=5BF1B8ADC789B71C
+schema/get_ticket_detail.schema.json MATCH=True sha16=A02F8D8DFEE5EF11
+schema/query_spare_part.schema.json MATCH=True sha16=81E80C7F1F6208C1
+schema/query_ticket.schema.json MATCH=True sha16=15AF176F41879DF5
+schema/search_fault_manual.schema.json MATCH=True sha16=1C5B0E47AD646F5F

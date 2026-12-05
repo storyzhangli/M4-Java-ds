@@ -3,19 +3,25 @@ package com.zl.d52.tool.draft;
 import com.zl.d52.tool.port.DataUnavailableException;
 
 /**
- * 工单草稿仓储端口（任务书 §7.1 N4）。
+ * 工单草稿仓储端口（任务书 §7.1 N4；D52 扩为四法，见 §11 A8/A8b）。
  *
- * <p><b>三法封闭，且刻意没有第四法</b>：{@code findByKey} / {@code insertReturningExisting} /
- * {@code countByKey}。不存在 {@code update*}、{@code delete*}、{@code saveOrUpdate}、
- * {@code removeById} 任何形态——这不是「还没来得及写」，而是 任务书 §5.2 I3/I4 的结构化落法：
- * 「仅 INSERT 单表」「状态单调只进待审批」如果只写在注释里，下一个人加个 update 就破功，
- * 所以接口面本身即边界，由 {@code TicketDraftWriteGuardNegativeTest} 以反射枚举全部方法名锁死。</p>
+ * <p><b>D51 原口径</b>：「三法封闭，且刻意没有第四法」（{@code findByKey} /
+ * {@code insertReturningExisting} / {@code countByKey}）——不存在任何 {@code update*}/
+ * {@code delete*} 形态，是任务书 D51 §5.2 I3/I4 的结构化落法：范围声明写进注释会被
+ * 下一个人加个 update 破功，所以接口面本身即边界。</p>
+ *
+ * <p><b>D52 改判（D-01 已批）</b>：需求①引入人工审批流转后，「恒 PENDING_APPROVAL」不再
+ * 成立，端口按最小必要原则<b>只开一个窄方法</b> {@link #updateStatusIfPending}：
+ * WHERE 前置条件硬编码 {@code status='PENDING_APPROVAL'}（CAS），Java 层无任何自由
+ * SET 面——目标态仅允许 APPROVED/REJECTED，非待审行为不可达。依旧不存在
+ * {@code delete*}/{@code saveOrUpdate}/{@code removeById}；{@code EXPIRED} 是视图态，
+ * 由 {@link TicketDraftExpiryPolicy} 现算，任何实现落库 EXPIRED 即违 I6。</p>
  *
  * <p>同理，本接口<b>不继承</b> {@code com.baomidou.mybatisplus.extension.repository.Repository}
- * 一类自带 {@code remove/update} 面的基类——继承即白送四个违令方法。</p>
+ * 一类自带 {@code remove/update} 面的基类——继承即白送违令方法。</p>
  *
- * <p>并发正确性的落点在库层唯一键 {@code uk_two_ticket_draft_key}，不在本接口：
- * 任何实现都必须保证「同键两次调用后，库中恰一行」（任务书 §6.1）。</p>
+ * <p>并发正确性的落点在库层唯一键 {@code uk_two_ticket_draft_key}（建草稿面）与
+ * {@link #updateStatusIfPending} 的影响行数（审批 CAS 面，任务书 §5.2）。</p>
  */
 public interface TicketDraftRepository {
 
@@ -53,4 +59,19 @@ public interface TicketDraftRepository {
      * 期望值恒为 0 或 1（唯一约束在位时不可能 ≥2）。</p>
      */
     long countByKey(String idempotencyKey);
+
+    /**
+     * CAS 状态流转（D52 唯一新增写面，任务书 §5.2/§11 A8）：
+     * {@code UPDATE two_ticket_draft SET status=target WHERE draft_id=? AND tenant_id=?
+     * AND status='PENDING_APPROVAL'}。
+     *
+     * <p>影响行数即抢审胜负：1=本次裁决生效；0=已被他人裁决或态非待审（业务冲突，
+     * 由服务层映射 4095 ALREADY_DECIDED 语义位）。{@code updated_at} 由库层
+     * {@code ON UPDATE CURRENT_TIMESTAMP(6)} 自动推进（D51 DDL 注 3 的预留恰在本代触发，
+     * Java 层禁再显式 SET，保持单一权威）。</p>
+     *
+     * @param target 仅允许 {@code APPROVED}/{@code REJECTED}；传 PENDING_APPROVAL/EXPIRED
+     *               即编程错误，构造入口抛
+     */
+    int updateStatusIfPending(String draftId, String tenantId, TicketDraftStatus target);
 }

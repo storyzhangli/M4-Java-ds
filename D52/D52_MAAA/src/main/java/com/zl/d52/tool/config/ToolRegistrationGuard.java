@@ -105,6 +105,18 @@ public final class ToolRegistrationGuard implements SmartInitializingSingleton {
                               Map<String, Integer> annotated) {
         Set<String> declared = new TreeSet<>(catalogNames);
         Set<String> wired = new TreeSet<>(executorNames);
+        // D52-P-2 第五方对账（任务书 §4.3）：契约名集必须与审批动词排除集零交集。
+        // J1 已在装载期拒载，本断言是装配面的第二证点——防「绕过 ToolCatalog 构造器
+        // 直接塞 specs Map」的未来改法让 J1 单点失效（两闸独立，判据同源于 Java 常量）。
+        for (String name : declared) {
+            String lower = name.toLowerCase(java.util.Locale.ROOT);
+            for (String verb : ToolCatalog.APPROVAL_VERB_TOKENS) {
+                if (lower.contains(verb)) {
+                    throw new IllegalStateException("TOOL_REGISTRATION_INVALID: 契约名命中审批动词排除集: "
+                            + name + "（动词=" + verb + "）");
+                }
+            }
+        }
         if (!declared.equals(wired)) {
             Set<String> onlyCatalog = new TreeSet<>(declared);
             onlyCatalog.removeAll(wired);

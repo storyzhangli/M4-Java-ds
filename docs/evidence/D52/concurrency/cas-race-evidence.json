@@ -1,0 +1,55 @@
+{
+  "generatedAtUtc" : "2026-12-05T13:17:42.528098800Z",
+  "mechanism" : "two distinct ADMIN users racing on one fresh draft per round; CAS via UPDATE ... WHERE status='PENDING_APPROVAL' affected-rows",
+  "rounds" : [ {
+    "round" : 1,
+    "draftId" : "DR-f435365c6ce479d04bdbbf1774102d21",
+    "codeA" : "APPROVAL_ALREADY_DECIDED",
+    "codeB" : "SUCCESS",
+    "casWinDelta" : 1,
+    "approvalRows" : 2,
+    "effectiveRows" : 1,
+    "finalStatus" : "REJECTED",
+    "pendingLeft" : 0
+  }, {
+    "round" : 2,
+    "draftId" : "DR-f2609febc7325ef2f4dfe8438d677f48",
+    "codeA" : "SUCCESS",
+    "codeB" : "APPROVAL_ALREADY_DECIDED",
+    "casWinDelta" : 1,
+    "approvalRows" : 2,
+    "effectiveRows" : 1,
+    "finalStatus" : "APPROVED",
+    "pendingLeft" : 0
+  }, {
+    "round" : 3,
+    "draftId" : "DR-fa310e1ad5ff1e02f93c3332661ba051",
+    "codeA" : "APPROVAL_ALREADY_DECIDED",
+    "codeB" : "SUCCESS",
+    "casWinDelta" : 1,
+    "approvalRows" : 2,
+    "effectiveRows" : 1,
+    "finalStatus" : "REJECTED",
+    "pendingLeft" : 0
+  }, {
+    "round" : 4,
+    "draftId" : "DR-9907f193f7c808b2783ad899c2cd207a",
+    "codeA" : "APPROVAL_ALREADY_DECIDED",
+    "codeB" : "SUCCESS",
+    "casWinDelta" : 1,
+    "approvalRows" : 2,
+    "effectiveRows" : 1,
+    "finalStatus" : "REJECTED",
+    "pendingLeft" : 0
+  }, {
+    "round" : 5,
+    "draftId" : "DR-e7b2bae4137d2e4b83786c10f7287def",
+    "codeA" : "SUCCESS",
+    "codeB" : "APPROVAL_ALREADY_DECIDED",
+    "casWinDelta" : 1,
+    "approvalRows" : 2,
+    "effectiveRows" : 1,
+    "finalStatus" : "APPROVED",
+    "pendingLeft" : 0
+  } ]
+}

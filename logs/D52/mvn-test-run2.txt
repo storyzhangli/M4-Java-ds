@@ -1,0 +1,252 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] D52                                                                [pom]
+[INFO] D52_MAAA                                                           [jar]
+[INFO] 
+[INFO] -------------------------< org.ai.m4ds.qw:D52 >-------------------------
+[INFO] Building D52 1.0-SNAPSHOT                                          [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ----------------------< org.ai.m4ds.qw:D52_MAAA >-----------------------
+[INFO] Building D52_MAAA 1.0-SNAPSHOT                                     [2/2]
+[INFO]   from D52_MAAA\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] The artifact mysql:mysql-connector-java:jar:8.0.33 has been relocated to com.mysql:mysql-connector-j:jar:8.0.33: MySQL Connector/J artifacts moved to reverse-DNS compliant Maven 2+ coordinates.
+[INFO] 
+[INFO] --- dependency:3.8.1:properties (resolve-dependency-paths) @ D52_MAAA ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ D52_MAAA ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 29 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ D52_MAAA ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ D52_MAAA ---
+[INFO] Copying 5 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ D52_MAAA ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 11 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] ��������·���з�����һ�����������������������
+  ��ע������δ�����а�� javac ���ܻ������ע������
+  �������ٰ�����ָ����һ���������� (-processor)��
+  ��ָ��������·�� (--processor-path, --processor-module-path)��
+  ����ʽ��������ע���� (-proc:only, -proc:full)��
+  ��ʹ�� -Xlint:-options ���ش���Ϣ��
+  ��ʹ�� -proc:none ������ע������
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ D52_MAAA ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running T7 ������ֻ׷�� + ���ʧ�ܻع�
+21:16:39.164 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-c95444b0f9e685b6f8bba542455ac081 draftId=DR-3fc179b5c6a99ea75f4f01d127f0b4ee decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:16:39.194 [main] ERROR com.zl.d52.tool.approval.TicketApprovalService -- ticket-approval ��� fail-closed trace=t7-trace request=r1�������ѻع���
+com.zl.d52.tool.approval.ApprovalAuditUnavailableException: ����̨�� append ʧ�ܣ�·��=C:\Users\zl\AppData\Local\Temp\junit-2707984548330202432\blocked.jsonl�������������Ѱ� fail-closed �ع�
+	at com.zl.d52.tool.approval.TicketApprovalWriter.persist(TicketApprovalWriter.java:93)
+	at com.zl.d52.tool.approval.TicketApprovalService.approve(TicketApprovalService.java:142)
+	at com.zl.d52.tool.approval.TicketApprovalAppendOnlyTest.auditFailureRollsBackEverything(TicketApprovalAppendOnlyTest.java:123)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:775)
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:479)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:161)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:152)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:91)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:112)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:94)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:87)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:216)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:212)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:156)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:201)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:170)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:94)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:59)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:142)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$1(InterceptingLauncher.java:39)
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25)
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:38)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithoutCancellationToken(LauncherAdapter.java:60)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:52)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+21:16:39.433 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-e7ddc6a20442e566d7fbbf17cd678f1d draftId=DR-e2097dc672ba8001c6df76a9316fecfb decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:16:39.573 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-e740d4ef1ab2e4b701911c4861797a87 draftId=DR-4a25b53c73605ecea406c28ac7bf9d50 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:16:39.708 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-d9df21e224f739315612aeac9ace3450 draftId=DR-c18b2a0442501558817d0ae0c57cbec3 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 2.406 s <<< FAILURE! -- in T7 ������ֻ׷�� + ���ʧ�ܻع�
+[ERROR] com.zl.d52.tool.approval.TicketApprovalAppendOnlyTest.auditFailureRollsBackEverything -- Time elapsed: 0.231 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[��Ʋ����ñ����� 5003 �� effective=false��M3 fail-closed��] 
+expected: 5003
+ but was: APPROVAL_AUDIT_UNAVAILABLE
+	at com.zl.d52.tool.approval.TicketApprovalAppendOnlyTest.auditFailureRollsBackEverything(TicketApprovalAppendOnlyTest.java:127)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d52.tool.approval.TicketApprovalAppendOnlyTest.ledgerLinesMatchApprovalRows -- Time elapsed: 0.533 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 0L
+ but was: 1L
+	at com.zl.d52.tool.approval.TicketApprovalAppendOnlyTest.ledgerLinesMatchApprovalRows(TicketApprovalAppendOnlyTest.java:224)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running T3 ��Ȩ�棺��֤ǰ����ҵ�� + �Ա����������
+21:16:40.019 [main] INFO com.zl.d52.tool.approval.TicketApprovalService -- ticket-approval �ݸ岻�ɼ� draftId=DR-0123456789abcdef0123456789abcdef tenant��ƥ��=false trace=5da60595f6d840edbd96d229c2c246cd
+21:16:40.077 [main] WARN com.zl.d52.tool.approval.TicketApprovalController -- ticket-approval AccessGuard δװ�䣨app.access.enabled=false����������ͨ�� fail-closed �ܾ���M-A�����հ�ǰ�������������壩
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.156 s -- in T3 ��Ȩ�棺��֤ǰ����ҵ�� + �Ա����������
+[INFO] Running T5 ���� CAS���� ADMIN �沢����5 �� + ��̬Ψһ����
+21:16:40.191 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-53fd4e4b6425e2d896fcdb540b1bba13 draftId=DR-fabb63a32c2316f349219ca2d4a2f2ae decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:16:40.244 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-f5ed50a56a5cbc0009ac389c0dc213f7 draftId=DR-fabb63a32c2316f349219ca2d4a2f2ae decision=REJECTED effective=false expiredAtApply=false��comment ������־��
+21:16:40.377 [virtual-48] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-ec8a17ed46c9bf16bbc736393927ed7f draftId=DR-7c5954b1ba18bd2e1598f7665889c150 decision=APPROVED effective=false expiredAtApply=false��comment ������־��
+21:16:40.377 [virtual-50] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-46f1fad3ace2bcb75334334ad47c6e14 draftId=DR-7c5954b1ba18bd2e1598f7665889c150 decision=REJECTED effective=true expiredAtApply=false��comment ������־��
+21:16:40.541 [virtual-58] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-3af9214bd200bdde5743d4cc962662d0 draftId=DR-a3e6e77200356d4ffcb8490e5a0ecd32 decision=APPROVED effective=false expiredAtApply=false��comment ������־��
+21:16:40.545 [virtual-59] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-167a6ba7f0df6712de0507112210ec5a draftId=DR-a3e6e77200356d4ffcb8490e5a0ecd32 decision=REJECTED effective=true expiredAtApply=false��comment ������־��
+21:16:40.691 [virtual-60] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-975d2cd4980b6779abe940cb5c430bf4 draftId=DR-8795814642c7ea0df26d193616945bfe decision=APPROVED effective=false expiredAtApply=false��comment ������־��
+21:16:40.696 [virtual-61] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-5c26fe74b2fcefc492af741cb68695de draftId=DR-8795814642c7ea0df26d193616945bfe decision=REJECTED effective=true expiredAtApply=false��comment ������־��
+21:16:40.848 [virtual-63] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-6ee6671d898eaa854f50b863d1262d2b draftId=DR-2198168fc70f0c3ed55a0cca7cbf934d decision=REJECTED effective=false expiredAtApply=false��comment ������־��
+21:16:40.851 [virtual-62] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-24fe2e0056a537a63eeb3ca3485d28c7 draftId=DR-2198168fc70f0c3ed55a0cca7cbf934d decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:16:40.987 [virtual-65] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-759fde39f38f56d873c01227f2279914 draftId=DR-f34e54023e375a2b3159b5b3d3b451a7 decision=REJECTED effective=true expiredAtApply=false��comment ������־��
+21:16:40.993 [virtual-64] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-de3705457b08faae5ad3ca93d56fd6cb draftId=DR-f34e54023e375a2b3159b5b3d3b451a7 decision=APPROVED effective=false expiredAtApply=false��comment ������־��
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.010 s -- in T5 ���� CAS���� ADMIN �沢����5 �� + ��̬Ψһ����
+[INFO] Running T1 ģ�Ͳ��ɴ�����֤����P-1 ��Լ�� + P-3 �����棩
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.220 s -- in T1 ģ�Ͳ��ɴ�����֤����P-1 ��Լ�� + P-3 �����棩
+[INFO] Running T6 �ط�(201) vs ��ͻ(4095) ��ʽ�Ա�
+21:16:41.417 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-84d9055e960ae4fcad2e08bc8ffb2e3d draftId=DR-803f28abcb1922c78ae0ecbc7d6916db decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:16:41.498 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-fadc4eaf008015858c484c6d2a706657 draftId=DR-803f28abcb1922c78ae0ecbc7d6916db decision=APPROVED effective=false expiredAtApply=false��comment ������־��
+21:16:41.634 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-5cafe725a4ba56a5cdebf86e2311a860 draftId=DR-331f6a733c7a104c50a3aaba6153c08d decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:16:41.688 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-e713b0766e0ad39ae36eb0b7fd267ae4 draftId=DR-331f6a733c7a104c50a3aaba6153c08d decision=REJECTED effective=false expiredAtApply=false��comment ������־��
+21:16:41.808 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-b45186d9328eaa40872334dde338d4a8 draftId=DR-fd083c6fd3fe651077c478a402f73322 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:16:41.872 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-3e20b0cded16f2c3d7b27b3c672378e2 draftId=DR-fd083c6fd3fe651077c478a402f73322 decision=REJECTED effective=false expiredAtApply=false��comment ������־��
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.599 s -- in T6 �ط�(201) vs ��ͻ(4095) ��ʽ�Ա�
+[INFO] Running T4 �����ݵ��طţ���� uk + ��ȷ���ԣ�
+21:16:42.015 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-c9d9cb4e77da1fae634a76d8db070983 draftId=DR-b16c4a9190990e41b899ee9b333293b6 decision=REJECTED effective=true expiredAtApply=false��comment ������־��
+21:16:42.149 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-f6ebba300e42d6ec74de65faa28840b0 draftId=DR-72e0d5cab302f89758f0a1903341a824 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:16:42.265 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-3674e56688aa26118438b4dc12630b6a draftId=DR-9c473fbb0121ddd5439f53e8be84d201 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:16:42.429 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-9904013df02f3529f0bf6a0262ece976 draftId=DR-2d8bb7173fab498d073e4e37a8720735 decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.587 s -- in T4 �����ݵ��طţ���� uk + ��ȷ���ԣ�
+[INFO] Running T9 ���루ͬ��ͬ�Σ�+ T9b ��� JSONL?DB ���ֶζ���
+21:16:42.591 [main] INFO com.zl.d52.tool.approval.TicketApprovalService -- ticket-approval �ݸ岻�ɼ� draftId=DR-58f75a219ecefbcd37964f63a8c26746 tenant��ƥ��=true trace=t9b
+21:16:42.604 [main] INFO com.zl.d52.tool.approval.TicketApprovalService -- ticket-approval �ݸ岻�ɼ� draftId=DR-c272560a1cf0bf005a16aeb01d036494 tenant��ƥ��=false trace=t9b
+21:16:42.699 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-d3df3ec823818d586d1fdd3fdf6d2512 draftId=DR-341d01fdf1617ec6a2b1e1a883bf005e decision=REJECTED effective=true expiredAtApply=false��comment ������־��
+21:16:42.813 [main] INFO com.zl.d52.tool.approval.TicketApprovalService -- ticket-approval �ݸ岻�ɼ� draftId=DR-41813828453137a6d46cb529216dfe25 tenant��ƥ��=true trace=t9-trace
+21:16:42.916 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-8fa4ee9ab6aed04d0755febfd62b1885 draftId=DR-f27bd5b6c2e2dcd724ed8f4097e2409e decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:16:43.015 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-fcd2431edd05a6fa4a29563dec414b25 draftId=DR-10ee2c1809860587deb92882ad6a647e decision=APPROVED effective=true expiredAtApply=false��comment ������־��
+21:16:43.116 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-6423dcf33f04760437661ce128e852b7 draftId=DR-32e282b09fc30661fe0389a9046cc67e decision=REJECTED effective=true expiredAtApply=false��comment ������־��
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.685 s -- in T9 ���루ͬ��ͬ�Σ�+ T9b ��� JSONL?DB ���ֶζ���
+[INFO] Running T10 ������Լ/����/ö�ٻع���
+[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.086 s <<< FAILURE! -- in T10 ������Լ/����/ö�ٻع���
+[ERROR] com.zl.d52.tool.approval.TicketApprovalRegressionTest.evidenceAnchorsResolve -- Time elapsed: 0.012 s <<< FAILURE!
+java.lang.AssertionError: 
+[evidenceAnchor ʧ��·���嵥] 
+Expecting empty but was: ["docs/evidence/D52/db/unique-key-violation-log.md"]
+	at com.zl.d52.tool.approval.TicketApprovalRegressionTest.evidenceAnchorsResolve(TicketApprovalRegressionTest.java:157)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running T2 װ������ J1/J2/J3/P-2�������ը + �Ϸ����������ˣ�
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.120 s -- in T2 װ������ J1/J2/J3/P-2�������ը + �Ϸ����������ˣ�
+[INFO] Running T8 ���ڣ�������߽� + ��ͼ̬�Ƶ� + TTL У��
+21:16:43.546 [main] INFO com.zl.d52.tool.draft.MybatisTicketApprovalRepository -- ticket-approval ׷�������� approvalId=AP-2dca1122528828af339ca3d834350869 draftId=DR-05a2bed3794bfcc8d01641a93c42077d decision=APPROVED effective=false expiredAtApply=true��comment ������־��
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.199 s -- in T8 ���ڣ�������߽� + ��ͼ̬�Ƶ� + TTL У��
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TicketApprovalAppendOnlyTest.auditFailureRollsBackEverything:127 [��Ʋ����ñ����� 5003 �� effective=false��M3 fail-closed��] 
+expected: 5003
+ but was: APPROVAL_AUDIT_UNAVAILABLE
+[ERROR]   TicketApprovalAppendOnlyTest.ledgerLinesMatchApprovalRows:224 
+expected: 0L
+ but was: 1L
+[ERROR]   TicketApprovalRegressionTest.evidenceAnchorsResolve:157 [evidenceAnchor ʧ��·���嵥] 
+Expecting empty but was: ["docs/evidence/D52/db/unique-key-violation-log.md"]
+[INFO] 
+[ERROR] Tests run: 64, Failures: 3, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for D52 1.0-SNAPSHOT:
+[INFO] 
+[INFO] D52 ................................................ SUCCESS [  0.037 s]
+[INFO] D52_MAAA ........................................... FAILURE [ 24.854 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  25.589 s
+[INFO] Finished at: 2026-12-05T21:16:44+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project D52_MAAA: There are test failures.
+[ERROR] 
+[ERROR] See E:\AI\project\AI-Learning-two-lp\M4-Java-ds\D52\D52_MAAA\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :D52_MAAA

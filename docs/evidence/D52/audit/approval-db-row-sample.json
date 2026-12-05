@@ -1,0 +1,20 @@
+{
+  "id" : 87,
+  "approvalId" : "AP-f00da391f01064b1a5f9241dc6f5b4b8",
+  "idempotencyKey" : "AP-f00da391f01064b1a5f9241dc6f5b4b8",
+  "draftId" : "DR-7270117720de9e41e35fc6f912acc95b",
+  "tenantId" : "two-fixture-d52",
+  "approverUserId" : "two-fixture-admin-a",
+  "approverRole" : "ADMIN",
+  "decision" : "REJECTED",
+  "comment" : "备件型号不符，驳回并转采购复核",
+  "statusBefore" : "PENDING_APPROVAL",
+  "statusAfter" : "REJECTED",
+  "effective" : true,
+  "expiredAtApply" : false,
+  "ttlMillis" : 86400000,
+  "draftCreatedAt" : "2026-12-05T09:17:42",
+  "decidedAt" : "2026-12-05T09:17:42",
+  "traceId" : "t9b-trace",
+  "requestId" : "t9b-req"
+}

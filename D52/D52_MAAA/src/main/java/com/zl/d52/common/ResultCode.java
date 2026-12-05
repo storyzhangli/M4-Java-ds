@@ -43,6 +43,33 @@ public enum ResultCode {
     /** Embedding 返回空向量、维度错误或非法数值。 */
     EMBEDDING_RESPONSE_INVALID(4222, "Embedding 响应不合法"),
 
+    // ==== D52 人工审批与审计（任务书 §6.3 返回态 → 本仓「HTTP 恒 200 + Result.code」
+    // 口径的业务码落位，用户拍板：分号段、每码独立数字、四码不互洗为 L0）====
+
+    /** 审批幂等重放：同人同键已有生效行——重复不是失败（201，禁映射成冲突）。 */
+    APPROVAL_IDEMPOTENT_REPLAY(201, "同一审批人的同一次裁决已生效（幂等重放，非失败）"),
+
+    /** 审批入参非法：draftId 形态、decision 字面量、comment 约束、未知键（4003，禁返 404）。 */
+    APPROVAL_ARGS_INVALID(4003, "审批请求参数不合法"),
+
+    /** 无审批权限：未认证/非 ADMIN/身份件缺失（4031，fail-closed；禁使用工具侧 TOOL_DENIED_ROLE）。 */
+    APPROVAL_FORBIDDEN(4031, "该操作仅限经认证的管理员"),
+
+    /** 草稿不存在，或与当前租户不可见——两者响应体同型，不泄露存在性（4042，I7/D-05）。 */
+    APPROVAL_DRAFT_NOT_FOUND(4042, "工单草稿不存在或对当前身份不可见"),
+
+    /** 他人（或此前）已裁决：CAS 影响行数 0，真冲突（4095，禁与幂等重放互洗——L0）。 */
+    APPROVAL_ALREADY_DECIDED(4095, "该草稿已被裁决，本次裁决未生效"),
+
+    /** 过期草稿裁决：派生判定（§5.3），库内态保持 PENDING_APPROVAL 不变（4096，禁写 EXPIRED）。 */
+    APPROVAL_TICKET_EXPIRED(4096, "草稿已超审批时限（库内状态未变化）"),
+
+    /** 防御位：uk 命中但按键回读为空（理论不应出现；与重放/冲突严格区分，4097）。 */
+    APPROVAL_IDEMPOTENCY_CONFLICT(4097, "审批键与既有记录不一致，未能确认重放语义"),
+
+    /** 审计载体不可用：审批器缺件或台账写失败——整体回滚、审批不生效（5003，fail-closed，§6.1 偏离 M3）。 */
+    APPROVAL_AUDIT_UNAVAILABLE(5003, "审批审计写入不可用，本次审批已拒绝并回滚"),
+
     /** 目标向量索引与当前模型向量空间不兼容。 */
     VECTOR_INDEX_INCOMPATIBLE(4093, "向量索引不兼容"),
 

@@ -392,6 +392,9 @@ app:
   #   ① allow-write（本段，部署侧）
   #   ② write-allowed-tools ∩ ToolCatalog.WRITE_ALLOWED_TOOLS（Java 权威白名单，配置不得扩权）
   #   ③ 非 prod profile（装配点 Environment 判定）
+  # D52 第四闸（任务书 §4，与三闸正交）：审批动词结构性不入工具面——
+  #   J1 目录名命中 ToolCatalog.APPROVAL_VERB_TOKENS 即拒载；J2 schema 属性含审批字段拒载；
+  #   J3 write-allowed-tools 含审批动词即 TOOL_CONFIG_INVALID。判据全部写死 Java，不入配置。
   # 默认值方向全部 fail-closed：enabled=false、allow-write=false、白名单空。
   # ------------------------------------------------------------------
   tool:
@@ -403,3 +406,6 @@ app:
     # 工单草稿故障窗口毫秒（幂等键的时间轴载体）。默认 1 h；
     # 合法区间 60000..86400000，越界＝启动失败（禁静默回落默认值）。
     ticket-draft-window-millis: ${APP_TOOL_TICKET_DRAFT_WINDOW_MILLIS:3600000}
+    # D52 审批 TTL 毫秒（过期为派生视图态，零 DDL 零状态写——任务书 §5.3）。默认 24 h；
+    # 合法区间 3600000..604800000（1 h..7 d），越界＝启动失败（fail-closed，禁静默回落）。
+    ticket-approval-ttl-millis: ${APP_TOOL_TICKET_APPROVAL_TTL_MILLIS:86400000}
