@@ -1,0 +1,11 @@
+arm: arm1-baseline
+cmdArgs: --app.tool.enabled=true --server.port=9090
+expectStart: True
+started: True
+processExitCode: -1
+configInvalidHit: False
+guardLine: tool_registration_guard_ok catalog=v7 executors=7 annotatedDeclared=7 duplicates=0 maxConcurrent=8 maxInvocations=16 windowMillis=60000 acquireWaitMillis=250 chainBudgetMillis=10000 maxAttempts=1 writeAttemptsHardCap=1 execRecordPath=docs\temp_docs\D53\tool-exec-record.jsonl
+failureReason: 
+logBytes: 7628
+errBytes: 0
+verdict: PASS

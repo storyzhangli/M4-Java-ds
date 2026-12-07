@@ -1,0 +1,13 @@
+arm: R6-per-tool-only
+cmdArgs: --app.tool.enabled=true --app.tool.max-attempts=2 --app.tool.timeout-millis=1000 --app.tool.retry-initial-backoff-millis=0 --app.tool.retry-max-backoff-millis=0 --app.tool.chain-budget-millis=2500
+expectStart: False
+expectNeedle: 逐工具最坏链时越出链预算
+started: False
+processExitCode: 1
+configInvalidHit: True
+needleHit: True
+guardLine: 
+failureReason: TOOL_CONFIG_INVALID: 逐工具最坏链时越出链预算（chainBudget=2500 ms，越界工具=[create_ticket_draft（sideEffect=DB_WRITE, timeout=3000, n=1, worst=3250 ms）, get_device_status（sideEffect=NONE, timeout=3000, n=2, worst=6250 ms）, get_spare_part_stock（sideEffect=NONE, timeout=3000, n=2, worst=6250 ms）, get_ticket_detail（sideEffect=NONE, timeout=3000, n=2, worst=6250 ms）, query_spare_part（sideEffect=NONE, timeout=3000, n=2, worst=6250 ms）, query_ticket（sideEffe
+logBytes: 9377
+errBytes: 0
+verdict: PASS

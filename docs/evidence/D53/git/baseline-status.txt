@@ -1,0 +1,6 @@
+# D53 A1 开工基线快照（只读捕获）
+# HEAD=8cfa00e49fd3509965aa32bd48706565d6ab49ad
+# porcelain 行数=1（本件创建前）
+# 捕获时间：2026-12-07 执行轮 A1
+
+?? docs/evidence/D53/

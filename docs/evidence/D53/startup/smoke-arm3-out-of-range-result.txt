@@ -1,0 +1,11 @@
+arm: arm3-out-of-range
+cmdArgs: --app.tool.enabled=true --app.tool.max-attempts=9
+expectStart: False
+started: False
+processExitCode: 1
+configInvalidHit: True
+guardLine: 
+failureReason: TOOL_CONFIG_INVALID: max-attempts 越界（实测=9，合法 1..3，默认 1）
+logBytes: 16034
+errBytes: 136
+verdict: PASS

@@ -1,0 +1,8 @@
+# D53 跟踪台账件（F40 债务量化）
+
+D50/D50_TSAID/docs/temp_docs/D50/tool-ledger.jsonl
+D51/D51_WODAIK/docs/temp_docs/D51/tool-ledger.jsonl
+D52/D52_MAAA/docs/temp_docs/D52/tool-ledger.jsonl
+D53/D53_TTLAFR/docs/temp_docs/D53/tool-ledger.jsonl
+
+tracked_tool_ledger=4

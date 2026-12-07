@@ -104,4 +104,28 @@ public final class ToolBudgetPolicy {
                     + ") 必须 < timeoutMillis(" + timeoutMillis + ")，否则闸等待挤占单工具预算");
         }
     }
+
+    /**
+     * D53 重载（§4 裁决二第 4 条）：在三轴区间之上再钉<b>统一不等式</b>——
+     *
+     * <pre>acquireWaitMillis + n × timeoutMillis + Σ backoff ≤ chainBudgetMillis</pre>
+     *
+     * <p>为什么要并进本件而不是只在 {@code ToolProperties} 里另写一段：本类是阈值与
+     * 不等式的<b>唯一取值源</b>（类注释既有纪律），不等式若散到配置类，就会出现
+     * "装配期一套尺、单测另一套尺"的漂移（D51 的 {@code chainBudgetMillis} 死配置教训）。
+     * 判定的实际算式在 {@link ToolRetryPolicy#validateBudgetInequality}（含退避序列上界），
+     * 本方法只做串联，禁在此重复算式。</p>
+     *
+     * <p><b>旧 5 参重载保留且行为逐字不变</b>：前代移植的预算闸测试仍按 5 参调用，
+     * 不等式仅在带重试参数的新入口生效（默认 {@code n=1} 时亦恒成立）。</p>
+     */
+    public static void validate(int maxConcurrentInvocations, int maxInvocationsPerWindow,
+                                long windowMillis, long acquireWaitMillis, int timeoutMillis,
+                                int maxAttempts, long initialBackoffMillis, long maxBackoffMillis,
+                                long chainBudgetMillis) {
+        validate(maxConcurrentInvocations, maxInvocationsPerWindow, windowMillis, acquireWaitMillis,
+                timeoutMillis);
+        ToolRetryPolicy.validateBudgetInequality(acquireWaitMillis, timeoutMillis, maxAttempts,
+                initialBackoffMillis, maxBackoffMillis, chainBudgetMillis);
+    }
 }

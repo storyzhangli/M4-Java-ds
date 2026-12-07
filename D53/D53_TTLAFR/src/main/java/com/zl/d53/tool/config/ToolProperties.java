@@ -82,6 +82,30 @@ public class ToolProperties {
     /** 并发许可等待上限毫秒，必须 < timeoutMillis（app.tool.invocation-acquire-wait-millis）。 */
     private long invocationAcquireWaitMillis = ToolBudgetPolicy.ACQUIRE_WAIT_MILLIS_DEFAULT;
 
+    // ==== D53 新增四键（任务书 §5.2；默认值与合法区间唯一源＝ToolRetryPolicy，禁在此写死字面量）====
+
+    /**
+     * 重试尝试数上限，<b>含首次</b>（app.tool.max-attempts）。默认 1＝不重试——
+     * 与 {@code permission-side-effect-matrix.json} 逐行在册文案「不重试」及
+     * catalog {@code policy.retryPolicy=NONE} 保持默认态一致（matrix 属前代冻结件，
+     * 本轮未获授权改动，故默认不得反转其语义）；合法区间 1..3 对齐模型层
+     * {@code ModelCallProperties} 的 {@code @Min(1) @Max(3)}（F20）。
+     */
+    private int maxAttempts = ToolRetryPolicy.MAX_ATTEMPTS_DEFAULT;
+
+    /** 首次重试前的退避毫秒（app.tool.retry-initial-backoff-millis），0＝无退避。 */
+    private long retryInitialBackoffMillis = ToolRetryPolicy.INITIAL_BACKOFF_DEFAULT;
+
+    /** 退避上限毫秒（app.tool.retry-max-backoff-millis），必须 ≥ 首次退避。 */
+    private long retryMaxBackoffMillis = ToolRetryPolicy.MAX_BACKOFF_DEFAULT;
+
+    /**
+     * 工具执行记录账路径（app.tool.exec-record-path，§4 裁决三）。
+     * <b>与权威 21 列台账分文件</b>（{@link #ledgerPath} 逐字不动，I5）；
+     * 默认落 temp_docs 同目录，沿用"观测件不入权威面"口径。
+     */
+    private String execRecordPath = "docs/temp_docs/D53/tool-exec-record.jsonl";
+
     /** 启动校验（对齐 RerankProperties.requireValid 范式）。 */
     public void requireValid() {
         if (timeoutMillis <= 0 || timeoutMillis > timeoutMaxMillis || timeoutMaxMillis > 10000) {
@@ -139,8 +163,25 @@ public class ToolProperties {
             }
         }
         //（§5.3-②/②A）：预算三轴区间校验，界外即启动失败，禁静默回落默认值
+        // D53 §4 裁决二第 4 条：统一不等式一并进本校验链——
+        //   acquireWait + n×timeout + Σbackoff(1..n-1) ≤ chainBudget
+        // 越界＝启动失败（I8）。默认 n=1 时退化为 250+3000=3250 ≤ 10000，
+        // 故既有部署零行为变化；一旦把 max-attempts 调到 2/3 而不同步抬链预算，
+        // 装配期即拒，而不是等到线上最坏情况超时。
+        //（§5.3-②/②A）：预算三轴区间校验，界外即启动失败，禁静默回落默认值
+        // D53 §4 裁决二第 4 条：统一不等式一并进本校验链——
+        //   acquireWait + n×timeout + Σbackoff(1..n-1) ≤ chainBudget
+        // 越界＝启动失败（I8）。默认 n=1 时退化为 250+3000=3250 ≤ 10000，
+        // 故既有部署零行为变化；一旦把 max-attempts 调到 2/3 而不同步抬链预算，
+        // 装配期即拒，而不是等到线上最坏情况超时。
+        //
+        // 注（Q1 缺陷扫描结论）：exec-record-path 的"非空"硬约束<b>刻意不加</b>——
+        // 在册裁决（ToolConfigValidationTest V-7）已认定"留空会每次写失败并被计数暴露"
+        // 是可观测的既有设计，把它升级为启动失败门禁属"建议级规范擅自升级为强制门禁"。
+        // 留空的可观测路径：service.execRecordWriteFailedTotal() 递增 ＋ ERROR 日志。
         ToolBudgetPolicy.validate(maxConcurrentInvocations, maxInvocationsPerWindow,
-                invocationWindowMillis, invocationAcquireWaitMillis, timeoutMillis);
+                invocationWindowMillis, invocationAcquireWaitMillis, timeoutMillis,
+                maxAttempts, retryInitialBackoffMillis, retryMaxBackoffMillis, chainBudgetMillis);
     }
 
     public boolean isEnabled() { return enabled; }
@@ -194,5 +235,29 @@ public class ToolProperties {
     public long getInvocationAcquireWaitMillis() { return invocationAcquireWaitMillis; }
     public void setInvocationAcquireWaitMillis(long invocationAcquireWaitMillis) {
         this.invocationAcquireWaitMillis = invocationAcquireWaitMillis;
+    }
+
+    // ==== D53 新增四键 getter/setter（Spring  relaxed binding：max-attempts / retry-initial-backoff-millis /
+    //      retry-max-backoff-millis / exec-record-path）====
+
+    public int getMaxAttempts() { return maxAttempts; }
+    public void setMaxAttempts(int maxAttempts) { this.maxAttempts = maxAttempts; }
+
+    public long getRetryInitialBackoffMillis() { return retryInitialBackoffMillis; }
+    public void setRetryInitialBackoffMillis(long retryInitialBackoffMillis) {
+        this.retryInitialBackoffMillis = retryInitialBackoffMillis;
+    }
+
+    public long getRetryMaxBackoffMillis() { return retryMaxBackoffMillis; }
+    public void setRetryMaxBackoffMillis(long retryMaxBackoffMillis) {
+        this.retryMaxBackoffMillis = retryMaxBackoffMillis;
+    }
+
+    public String getExecRecordPath() { return execRecordPath; }
+    public void setExecRecordPath(String execRecordPath) { this.execRecordPath = execRecordPath; }
+
+    /** 装配用快照（校验后取，禁在未 {@link #requireValid()} 的路径上直接构造策略）。 */
+    public ToolRetryPolicy retryPolicySnapshot() {
+        return ToolRetryPolicy.of(maxAttempts, retryInitialBackoffMillis, retryMaxBackoffMillis);
     }
 }

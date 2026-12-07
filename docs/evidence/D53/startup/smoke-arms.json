@@ -1,0 +1,67 @@
+[
+  {
+    "arm": "arm1-baseline",
+    "cmdArgs": "--app.tool.enabled=true --server.port=9090",
+    "expectStart": true,
+    "started": true,
+    "processExitCode": "-1",
+    "configInvalidHit": false,
+    "guardLine": "tool_registration_guard_ok catalog=v7 executors=7 annotatedDeclared=7 duplicates=0 maxConcurrent=8 maxInvocations=16 windowMillis=60000 acquireWaitMillis=250 chainBudgetMillis=10000 maxAttempts=1 writeAttemptsHardCap=1 execRecordPath=docs\\temp_docs\\D53\\tool-exec-record.jsonl",
+    "failureReason": "",
+    "logBytes": 7628,
+    "errBytes": 0,
+    "verdict": "PASS"
+  },
+  {
+    "arm": "arm2-retry-on",
+    "cmdArgs": "--app.tool.enabled=true --app.tool.max-attempts=2 --app.tool.retry-initial-backoff-millis=0 --app.tool.exec-record-path=docs/temp_docs/D53/smoke-arm2-exec-record.jsonl --server.port=9090",
+    "expectStart": true,
+    "started": true,
+    "processExitCode": "-1",
+    "configInvalidHit": false,
+    "guardLine": "tool_registration_guard_ok catalog=v7 executors=7 annotatedDeclared=7 duplicates=0 maxConcurrent=8 maxInvocations=16 windowMillis=60000 acquireWaitMillis=250 chainBudgetMillis=10000 maxAttempts=2 writeAttemptsHardCap=1 execRecordPath=docs\\temp_docs\\D53\\smoke-arm2-exec-record.jsonl",
+    "failureReason": "",
+    "logBytes": 7636,
+    "errBytes": 136,
+    "verdict": "PASS"
+  },
+  {
+    "arm": "arm3-out-of-range",
+    "cmdArgs": "--app.tool.enabled=true --app.tool.max-attempts=9",
+    "expectStart": false,
+    "started": false,
+    "processExitCode": "1",
+    "configInvalidHit": true,
+    "guardLine": "",
+    "failureReason": "TOOL_CONFIG_INVALID: max-attempts 越界（实测=9，合法 1..3，默认 1）",
+    "logBytes": 16034,
+    "errBytes": 136,
+    "verdict": "PASS"
+  },
+  {
+    "arm": "arm4-inequality",
+    "cmdArgs": "--app.tool.enabled=true --app.tool.max-attempts=3",
+    "expectStart": false,
+    "started": false,
+    "processExitCode": "1",
+    "configInvalidHit": true,
+    "guardLine": "",
+    "failureReason": "TOOL_CONFIG_INVALID: 重试最坏耗时越出链预算（acquireWait=250 + 3×timeout=3000 + Σbackoff=1500 = 10750 ms > chainBudget=10000 ms）。请降低 max-attempts / timeout，或提高 chain-budget-millis",
+    "logBytes": 16748,
+    "errBytes": 0,
+    "verdict": "PASS"
+  },
+  {
+    "arm": "arm5-tool-off",
+    "cmdArgs": "--app.tool.enabled=false --server.port=9090",
+    "expectStart": true,
+    "started": true,
+    "processExitCode": "-1",
+    "configInvalidHit": false,
+    "guardLine": "",
+    "failureReason": "",
+    "logBytes": 7242,
+    "errBytes": 0,
+    "verdict": "PASS"
+  }
+]

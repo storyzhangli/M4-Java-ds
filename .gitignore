@@ -57,3 +57,10 @@ Thumbs.db
 /D49/D49_ROQOSPI/docs/temp_docs/
 # D52(D-10-1)：D52 模块级 temp_docs 与工具台账防误提交（第 5 次制度化；历史入库台账件不动，见任务书 §14 D-10）
 /D52/D52_MAAA/docs/temp_docs/
+# D53(A13/D-04乙)：D53 模块级 temp_docs 防误提交——含 21 列权威台账 tool-ledger.jsonl 与
+# D53 新增的执行记录账 tool-exec-record.jsonl（两者默认路径都落在本目录下，见
+# ToolProperties#ledgerPath / #execRecordPath）。第 6 次制度化：D46/D47/D48/D49/D52 均因
+# 缺该行把台账刷进版本库。本轮按裁决五<b>只补本代行</b>，已入库的历史台账件
+# （D50–D53 各 1 件，见 evidence/D53/git/tracked-ledgers.txt）<b>不执行 git rm --cached</b>——
+# 那会改写前代提交内容，属 L1 未授权动作。
+/D53/D53_TTLAFR/docs/temp_docs/

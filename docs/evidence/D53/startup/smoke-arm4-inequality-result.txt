@@ -1,0 +1,11 @@
+arm: arm4-inequality
+cmdArgs: --app.tool.enabled=true --app.tool.max-attempts=3
+expectStart: False
+started: False
+processExitCode: 1
+configInvalidHit: True
+guardLine: 
+failureReason: TOOL_CONFIG_INVALID: 重试最坏耗时越出链预算（acquireWait=250 + 3×timeout=3000 + Σbackoff=1500 = 10750 ms > chainBudget=10000 ms）。请降低 max-attempts / timeout，或提高 chain-budget-millis
+logBytes: 16748
+errBytes: 0
+verdict: PASS

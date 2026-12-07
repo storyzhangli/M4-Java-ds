@@ -1,0 +1,23 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< org.ai.m4ds.qw:D53_TTLAFR >----------------------
+[INFO] Building D53_TTLAFR 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] The artifact mysql:mysql-connector-java:jar:8.0.33 has been relocated to com.mysql:mysql-connector-j:jar:8.0.33: MySQL Connector/J artifacts moved to reverse-DNS compliant Maven 2+ coordinates.
+[INFO] 
+[INFO] --- dependency:3.8.1:tree (default-cli) @ D53_TTLAFR ---
+[WARNING] The artifact mysql:mysql-connector-java:jar:8.0.33 has been relocated to com.mysql:mysql-connector-j:jar:8.0.33: MySQL Connector/J artifacts moved to reverse-DNS compliant Maven 2+ coordinates.
+[INFO] org.ai.m4ds.qw:D53_TTLAFR:jar:1.0-SNAPSHOT
+[INFO] \- org.springframework.ai:spring-ai-starter-model-deepseek:jar:1.1.8:compile
+[INFO]    +- org.springframework.ai:spring-ai-autoconfigure-model-deepseek:jar:1.1.8:compile
+[INFO]    |  \- org.springframework.ai:spring-ai-autoconfigure-retry:jar:1.1.8:compile
+[INFO]    \- org.springframework.ai:spring-ai-deepseek:jar:1.1.8:compile
+[INFO]       \- org.springframework.ai:spring-ai-retry:jar:1.1.8:compile
+[INFO]          \- org.springframework.retry:spring-retry:jar:2.0.13:compile
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.699 s
+[INFO] Finished at: 2026-12-07T15:12:49+08:00
+[INFO] ------------------------------------------------------------------------

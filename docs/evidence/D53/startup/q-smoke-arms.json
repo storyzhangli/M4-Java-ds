@@ -1,0 +1,62 @@
+[
+  {
+    "arm": "R1-default-n1",
+    "cmdArgs": "--app.tool.enabled=true --server.port=9090",
+    "expectStart": true,
+    "expectNeedle": "",
+    "started": true,
+    "processExitCode": "-1",
+    "configInvalidHit": false,
+    "needleHit": false,
+    "guardLine": "tool_registration_guard_ok catalog=v7 executors=7 annotatedDeclared=7 duplicates=0 maxConcurrent=8 maxInvocations=16 windowMillis=60000 acquireWaitMillis=250 chainBudgetMillis=10000 maxAttempts=1 writeAttemptsHardCap=1 execRecordPath=docs\\temp_docs\\D53\\tool-exec-record.jsonl",
+    "failureReason": "",
+    "logBytes": 7630,
+    "errBytes": 0,
+    "verdict": "PASS"
+  },
+  {
+    "arm": "R2-retry-n2",
+    "cmdArgs": "--app.tool.enabled=true --app.tool.max-attempts=2 --app.tool.retry-initial-backoff-millis=0 --app.tool.exec-record-path=docs/temp_docs/D53/q-smoke-R2-exec-record.jsonl --server.port=9090",
+    "expectStart": true,
+    "expectNeedle": "",
+    "started": true,
+    "processExitCode": "-1",
+    "configInvalidHit": false,
+    "needleHit": false,
+    "guardLine": "tool_registration_guard_ok catalog=v7 executors=7 annotatedDeclared=7 duplicates=0 maxConcurrent=8 maxInvocations=16 windowMillis=60000 acquireWaitMillis=250 chainBudgetMillis=10000 maxAttempts=2 writeAttemptsHardCap=1 execRecordPath=docs\\temp_docs\\D53\\q-smoke-R2-exec-record.jsonl",
+    "failureReason": "",
+    "logBytes": 7635,
+    "errBytes": 0,
+    "verdict": "PASS"
+  },
+  {
+    "arm": "R6-per-tool-only",
+    "cmdArgs": "--app.tool.enabled=true --app.tool.max-attempts=2 --app.tool.timeout-millis=1000 --app.tool.retry-initial-backoff-millis=0 --app.tool.retry-max-backoff-millis=0 --app.tool.chain-budget-millis=2500",
+    "expectStart": false,
+    "expectNeedle": "逐工具最坏链时越出链预算",
+    "started": false,
+    "processExitCode": "1",
+    "configInvalidHit": true,
+    "needleHit": true,
+    "guardLine": "",
+    "failureReason": "TOOL_CONFIG_INVALID: 逐工具最坏链时越出链预算（chainBudget=2500 ms，越界工具=[create_ticket_draft（sideEffect=DB_WRITE, timeout=3000, n=1, worst=3250 ms）, get_device_status（sideEffect=NONE, timeout=3000, n=2, worst=6250 ms）, get_spare_part_stock（sideEffect=NONE, timeout=3000, n=2, worst=6250 ms）, get_ticket_detail（sideEffect=NONE, timeout=3000, n=2, worst=6250 ms）, query_spare_part（sideEffect=NONE, timeout=3000, n=2, worst=6250 ms）, query_ticket（sideEffe",
+    "logBytes": 9377,
+    "errBytes": 0,
+    "verdict": "PASS"
+  },
+  {
+    "arm": "R4-global-ineq-n3",
+    "cmdArgs": "--app.tool.enabled=true --app.tool.max-attempts=3",
+    "expectStart": false,
+    "expectNeedle": "重试最坏耗时越出链预算",
+    "started": false,
+    "processExitCode": "1",
+    "configInvalidHit": true,
+    "needleHit": true,
+    "guardLine": "",
+    "failureReason": "TOOL_CONFIG_INVALID: 重试最坏耗时越出链预算（acquireWait=250 + 3×timeout=3000 + Σbackoff=1500 = 10750 ms > chainBudget=10000 ms）。请降低 max-attempts / timeout，或提高 chain-budget-millis",
+    "logBytes": 16748,
+    "errBytes": 0,
+    "verdict": "PASS"
+  }
+]

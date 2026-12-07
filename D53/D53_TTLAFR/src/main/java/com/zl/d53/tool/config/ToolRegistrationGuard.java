@@ -2,6 +2,7 @@ package com.zl.d53.tool.config;
 
 import com.zl.d53.tool.ToolCatalog;
 import com.zl.d53.tool.ToolInvokeService;
+import com.zl.d53.tool.audit.ToolExecutionRecordLedger;
 import com.zl.d53.tool.config.ToolBudgetGuard;
 import com.zl.d53.tool.config.ToolProperties;
 import org.slf4j.Logger;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.ClassUtils;
 
 import java.lang.reflect.Method;
+import java.nio.file.Path;
 import java.util.*;
 
 /**
@@ -56,6 +58,8 @@ public final class ToolRegistrationGuard implements SmartInitializingSingleton {
     private final ObjectProvider<ToolInvokeService> invokeServiceProvider;
     private final ToolProperties properties;
     private volatile ToolBudgetGuard attached;
+    private volatile ToolRetryPolicy attachedRetry;
+    private volatile ToolExecutionRecordLedger attachedRecords;
 
     public ToolRegistrationGuard(ApplicationContext context, ToolCatalog catalog,
                                  ObjectProvider<ToolInvokeService> invokeServiceProvider,
@@ -79,21 +83,78 @@ public final class ToolRegistrationGuard implements SmartInitializingSingleton {
         // 阈值仍来自已 requireValid() 校验过的 ToolProperties Bean（取值源不旁路）。
         ToolBudgetGuard guard = new ToolBudgetGuard(properties);
         this.attached = guard;
+
+        // ==== D53：重试策略与执行记录账走<b>同一挂载点、同一时序</b>（F30 口径）====
+        // 为什么不在 ToolAssemblyConfiguration 里加 @Bean：该文件不在本轮授权改动面内
+        // （§8/A4 与类注释 L38-43/L76-79 同纪律），而本组件已是预算闸的既定挂载点——
+        // 复用它可以做到「零新装配通道」，且 Bean 未装配时（service==null）仍能构造出
+        // 可断言的策略实例，启动臂与单测共用一条取值路径。
+        // properties.retryPolicySnapshot() 内部即 ToolRetryPolicy.of(...)，越界会在此抛
+        // IllegalStateException → 启动失败（I8）；统一不等式已在 requireValid() 校过。
+        ToolRetryPolicy retry = properties.retryPolicySnapshot();
+        this.attachedRetry = retry;
+        // ==== FIX-Q1（缺陷扫描整改）：逐工具最坏链时校验 ====
+        // 全局不等式在 ToolProperties#requireValid() 里用的是 properties.timeoutMillis，
+        // 而运行期真实等待取自 catalog 的 spec.timeoutMillis（ToolInvokeService:425）。
+        // 两值现巧合相等（均 3000），但不同源即 I8 隐患：契约面一旦抬高某工具超时，
+        // 启动期会放行运行期真会越链预算的配置。
+        // <b>刻意只在 max-attempts>1 时启用</b>：默认态（不重试）不得新增可失败面——
+        // 本代承诺"零配置零行为差异"，把前代既存的 n=1 单工具超时问题升级成启动门禁
+        // 属越界改动，故只作观察项记录（见 evidence/D53/verify/quality-report.md 观察项 O-1）。
+        if (retry.maxAttempts() > ToolRetryPolicy.MAX_ATTEMPTS_DEFAULT && service != null) {
+            Map<String, ToolRetryPolicy.AttemptCeiling> ceilings = new TreeMap<>();
+            for (String name : catalog.names()) {
+                var spec = catalog.get(name);
+                if (spec != null) {
+                    ceilings.put(name, new ToolRetryPolicy.AttemptCeiling(
+                            spec.sideEffect(), spec.timeoutMillis()));
+                }
+            }
+            List<String> over = ToolRetryPolicy.perToolWorstCaseViolations(
+                    guard.acquireWaitMillis(), ceilings, retry.maxAttempts(),
+                    retry.initialBackoffMillis(), retry.maxBackoffMillis(),
+                    guard.chainBudgetMillis());
+            if (!over.isEmpty()) {
+                throw new IllegalStateException("TOOL_CONFIG_INVALID: 逐工具最坏链时越出链预算"
+                        + "（chainBudget=" + guard.chainBudgetMillis() + " ms，越界工具=" + over
+                        + "）。请降低 max-attempts / 该工具 timeout，或提高 chain-budget-millis");
+            }
+        }
+        ToolExecutionRecordLedger records =
+                new ToolExecutionRecordLedger(Path.of(properties.getExecRecordPath()));
+        this.attachedRecords = records;
+
         if (service != null) {
             service.attachBudgetGuard(guard);
+            service.attachRetryPolicy(retry);
+            service.attachExecutionRecordLedger(records);
         }
+        // D53 A12：日志面扩三字段（重试上界 / 写面硬顶 / 记录账落点）。
+        // 刻意<b>不打</b>入参与异常原文——注入异常文案只允许留在测试进程内存与 evidence 件。
         LOG.info("tool_registration_guard_ok catalog={} executors={} annotatedDeclared={} "
                         + "duplicates={} maxConcurrent={} maxInvocations={} windowMillis={} "
-                        + "acquireWaitMillis={} chainBudgetMillis={}",
+                        + "acquireWaitMillis={} chainBudgetMillis={} maxAttempts={} "
+                        + "writeAttemptsHardCap={} execRecordPath={}",
                 catalog.catalogVersion(), executorNames.size(), annotated.size(),
                 duplicateCount(annotated), guard.maxConcurrentInvocations(),
                 guard.maxInvocationsPerWindow(), guard.windowMillis(), guard.acquireWaitMillis(),
-                guard.chainBudgetMillis());
+                guard.chainBudgetMillis(), retry.maxAttempts(),
+                ToolRetryPolicy.DB_WRITE_ATTEMPTS_HARD_CAP, records.file());
     }
 
     /** 已挂载的闸实例（诊断与启动臂断言用；未装配 service 时同样可读）。 */
     public ToolBudgetGuard attachedGuard() {
         return attached;
+    }
+
+    /** D53：已挂载的重试策略（未挂载＝null，禁把它读成"无上限重试"）。 */
+    public ToolRetryPolicy attachedRetryPolicy() {
+        return attachedRetry;
+    }
+
+    /** D53：已挂载的执行记录账（观测副本）落点句柄。 */
+    public ToolExecutionRecordLedger attachedExecRecords() {
+        return attachedRecords;
     }
 
     /**

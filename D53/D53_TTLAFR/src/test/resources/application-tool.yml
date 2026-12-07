@@ -44,3 +44,21 @@ app:
     # javadoc 冻结口径：默认值即口径），此显式声明仅为测试可读性；@Value 默认 30 同值。
     spare:
       stale-after-days: 30
+
+  # ==== D53 新增（§5.2/§7.2-⑤ + §11 A7）：超时、限次与失败恢复键 ====
+  # 唯一阈值源仍是 Java 侧 ToolRetryPolicy / ToolBudgetPolicy；本段显式写出只为
+  # 让"工具轨 profile 启动臂"与生产主配置同一键集（防"测试轨没配、生产配了却读不到"）。
+  # max-attempts 默认 1＝不重试，与在册契约 matrix「不重试」/catalog retryPolicy=NONE 一致；
+  # 写面（create_ticket_draft）不受本键影响——DB_WRITE 尝试数硬顶恒 1（I1）。
+  # 统一不等式（ToolBudgetPolicy.validate → ToolRetryPolicy.validateBudgetInequality）：
+  #   acquire-wait + n×timeout + Σbackoff(1..n-1) <= chain-budget
+  #   本轨取值：250 + 1×3000 + 0 = 3250 <= 10000  ✓（n=1 默认态）
+    max-attempts: ${APP_TOOL_MAX_ATTEMPTS:1}
+    retry-initial-backoff-millis: ${APP_TOOL_RETRY_INITIAL_BACKOFF_MILLIS:500}
+    retry-max-backoff-millis: ${APP_TOOL_RETRY_MAX_BACKOFF_MILLIS:2000}
+    exec-record-path: docs/temp_docs/D53/tool-exec-record.jsonl
+    # 预算三轴（D50 既有键，本轨此前靠默认值；显式写出便于不等式核对）
+    max-concurrent-invocations: 3
+    max-invocations-per-window: 20
+    invocation-window-millis: 60000
+    invocation-acquire-wait-millis: 250

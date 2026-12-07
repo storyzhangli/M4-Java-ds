@@ -1,0 +1,11 @@
+arm: arm5-tool-off
+cmdArgs: --app.tool.enabled=false --server.port=9090
+expectStart: True
+started: True
+processExitCode: -1
+configInvalidHit: False
+guardLine: 
+failureReason: 
+logBytes: 7242
+errBytes: 0
+verdict: PASS
