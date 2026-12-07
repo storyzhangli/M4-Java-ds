@@ -1,0 +1,108 @@
+{
+  "shot": "镜头 5：双账互校（同 traceId）+ 幂等重放零新增行",
+  "s13_verdict": "PASS",
+  "s13_assertions": [
+    {
+      "name": "四步全部经回调执行",
+      "ok": true,
+      "detail": "toolNames=[search_fault_manual, get_device_status, query_ticket, create_ticket_draft]"
+    },
+    {
+      "name": "每步 status∈{OK,EMPTY}",
+      "ok": true,
+      "detail": "OK,OK,OK,OK"
+    },
+    {
+      "name": "末步草稿 PENDING_APPROVAL",
+      "ok": true,
+      "detail": "draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73"
+    },
+    {
+      "name": "双账同 traceId 且链账一致",
+      "ok": true,
+      "detail": "ledger=59266a893f3941cb9bd3b0b61e7d78e1 record=59266a893f3941cb9bd3b0b61e7d78e1 chain=59266a893f3941cb9bd3b0b61e7d78e1"
+    },
+    {
+      "name": "链轴单链四跳",
+      "ok": true,
+      "detail": "hops=4"
+    }
+  ],
+  "s17_verdict": "PASS",
+  "s17_assertions": [
+    {
+      "name": "两次同 draftId",
+      "ok": true,
+      "detail": "d1=DR-b8e4116e78172dbc1b4b6b3c1e7562ed d2=DR-b8e4116e78172dbc1b4b6b3c1e7562ed"
+    },
+    {
+      "name": "第二次 reused=true",
+      "ok": true,
+      "detail": "{\"draftId\":\"DR-b8e4116e78172dbc1b4b6b3c1e7562ed\",\"status\":\"PENDING_APPROVAL\",\"reused\":true,\"faultWindowBucket\":499065,\"deviceIdentifier\":\"two-fixture-DV54\",\"faultCode\":\"D54-TCSA-A10-17\",\"sourceRef\":null}"
+    },
+    {
+      "name": "attemptCount=1（执行记录面判定，禁重放）",
+      "ok": true,
+      "detail": "record.attemptCount=1；模型面不外显该键（桥接件不可见重试环）"
+    },
+    {
+      "name": "库面净增恰 1 行",
+      "ok": true,
+      "detail": "before=0 after=1"
+    }
+  ],
+  "s13_chainId": "d54c513ba0f998e647428983",
+  "s13_hops": [
+    {
+      "ts": 1796659741018,
+      "chainId": "d54c513ba0f998e647428983",
+      "seq": 1,
+      "toolName": "search_fault_manual",
+      "status": "OK",
+      "reasonCode": "TOOL_OK",
+      "traceId": "c76d605c7da34bf189998940edf5706e",
+      "requestId": "f9cf7defd9334ff282a707e18ff409a1",
+      "elapsedMillis": 0
+    },
+    {
+      "ts": 1796659741031,
+      "chainId": "d54c513ba0f998e647428983",
+      "seq": 2,
+      "toolName": "get_device_status",
+      "status": "OK",
+      "reasonCode": "TOOL_OK",
+      "traceId": "1febd922f49c42c79e97ddfc25d848a4",
+      "requestId": "9de404c1dc234ba8ba8ca11686bab2c9",
+      "elapsedMillis": 2
+    },
+    {
+      "ts": 1796659741042,
+      "chainId": "d54c513ba0f998e647428983",
+      "seq": 3,
+      "toolName": "query_ticket",
+      "status": "OK",
+      "reasonCode": "TOOL_OK",
+      "traceId": "799eaeef2e1c47c0acbfd55792d500d0",
+      "requestId": "3a8941f478cd475fb55d5410e41443ed",
+      "elapsedMillis": 1
+    },
+    {
+      "ts": 1796659741083,
+      "chainId": "d54c513ba0f998e647428983",
+      "seq": 4,
+      "toolName": "create_ticket_draft",
+      "status": "OK",
+      "reasonCode": "TOOL_OK",
+      "traceId": "59266a893f3941cb9bd3b0b61e7d78e1",
+      "requestId": "dad57ab1a32e4251a963d4fe462bcc2b",
+      "elapsedMillis": 34
+    }
+  ],
+  "s17_countBefore": 0,
+  "s17_countAfter": 1,
+  "s17_draftId": "DR-b8e4116e78172dbc1b4b6b3c1e7562ed",
+  "chainDistinctTraceIds": 4,
+  "chainDistinctChainIds": 1,
+  "note": "链轴是 chainId（本代实测口径，取代任务书「同 traceId 串 4 步」写法）；单跳内「台账行 ↔ 执行记录行」同 traceId 逐字成立（S13 断言明细即该证据）",
+  "attemptCountFaceCorrection": "模型面视图不外显 attemptCount；§5 的 attemptCount=1 判定落执行记录面 ToolExecutionRecord#attemptCount"
+}

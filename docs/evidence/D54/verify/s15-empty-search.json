@@ -1,0 +1,3 @@
+{
+  "payload" : "{\"toolName\":\"search_fault_manual\",\"status\":\"EMPTY\",\"reasonCode\":\"TOOL_EMPTY\",\"message\":\"数据源可达但零命中（不是失败，也不是无权限）\",\"items\":[],\"totalCount\":0,\"elapsedMillis\":0,\"timeoutMillis\":3000,\"budgetGate\":\"NONE\",\"perTurn\":1,\"traceId\":\"570a7b181d054dbc9b23a33be6f6fb66\",\"requestId\":\"1f2cea92097b48cda50c2dd338ec15e6\"}"
+}

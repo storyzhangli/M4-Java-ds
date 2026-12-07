@@ -1,0 +1,14 @@
+U12 结案：getDefaultOptions() 类型=org.springframework.ai.deepseek.DeepSeekChatOptions；toolCallbacks={size=0}；toolNames=[]
+结论：本代无未授权出口被默认项注入工具（本臂零网络调用，仅装配期反射取值）。
+U12 结案：getDefaultOptions() 类型=org.springframework.ai.deepseek.DeepSeekChatOptions；toolCallbacks={size=0}；toolNames=[]
+结论：本代无未授权出口被默认项注入工具（本臂零网络调用，仅装配期反射取值）。
+U12 结案：getDefaultOptions() 类型=org.springframework.ai.deepseek.DeepSeekChatOptions；toolCallbacks={size=0}；toolNames=[]
+结论：本代无未授权出口被默认项注入工具（本臂零网络调用，仅装配期反射取值）。
+U12 结案：getDefaultOptions() 类型=org.springframework.ai.deepseek.DeepSeekChatOptions；toolCallbacks={size=0}；toolNames=[]
+结论：本代无未授权出口被默认项注入工具（本臂零网络调用，仅装配期反射取值）。
+U12 结案：getDefaultOptions() 类型=org.springframework.ai.deepseek.DeepSeekChatOptions；toolCallbacks={size=0}；toolNames=[]
+结论：本代无未授权出口被默认项注入工具（本臂零网络调用，仅装配期反射取值）。
+U12 结案：getDefaultOptions() 类型=org.springframework.ai.deepseek.DeepSeekChatOptions；toolCallbacks={size=0}；toolNames=[]
+结论：本代无未授权出口被默认项注入工具（本臂零网络调用，仅装配期反射取值）。
+U12 结案：getDefaultOptions() 类型=org.springframework.ai.deepseek.DeepSeekChatOptions；toolCallbacks={size=0}；toolNames=[]
+结论：本代无未授权出口被默认项注入工具（本臂零网络调用，仅装配期反射取值）。

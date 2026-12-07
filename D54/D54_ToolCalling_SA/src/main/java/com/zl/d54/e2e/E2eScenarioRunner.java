@@ -148,6 +148,20 @@ public class E2eScenarioRunner {
                 case S10 -> s10(start, faultDrill);
                 case S11 -> s11(start);
                 case S12 -> s12(start, citationProbe);
+                // ==== 新增（§14 D-07 甲的连带改动，须在验收件如实回报）====
+                // 扩 E2eScenario 枚举行后，本 switch <b>表达式</b>的穷尽性即失效——这不是
+                // 可选风格：穷尽 switch 正是"加场景必须同时给判定"的结构保护，
+                // 用 default 兜底会把该保护永久拆掉（未来任何新增枚都会静默落 default）。
+                // 故显式列出 S13–S18 并一律记 NOT_RUN：本代六场景的判定主体在测试侧
+                // （桩 ChatModel + 真 DefaultToolCallingManager + 真 ToolInvokeService），
+                // 这个 HTTP runner 只服务 S01–S12 的 RAG 链路，不承接模型面链路。
+                // 判定结果与逐条证据见 evidence/D54/verify/e2e-toolcalling-report.json。
+                case S13, S14, S15, S16, S17, S18 -> ScenarioRecord.notRun(scenario,
+                        E2eReasonCode.E2E_SEMANTIC_NOT_AUTHORIZED,
+                        "S13–S18 属模型面（Tool Calling）场景，判定主体在测试侧 StubModelToolLoopTest"
+                                + "，本 HTTP runner 不承接；模型面未授权真外呼（D-05 乙），"
+                                + "故此处既不判 PASS 也不判 FAIL，只如实记 NOT_RUN",
+                        evidencePath);
             };
         } catch (RuntimeException ex) {
             return ScenarioRecord.fail(scenario, E2eReasonCode.E2E_ASSERTION_FAILED,

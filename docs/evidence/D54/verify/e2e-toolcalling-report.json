@@ -1,0 +1,160 @@
+{
+  "generatedAt" : "2026-12-07T16:17:37.220725400Z",
+  "module" : "D54_ToolCalling_SA",
+  "face" : "MODEL_FACING_BRIDGE",
+  "scenarioRange" : "S13-S18（D54 新增枚；S01-S12 为前代 RAG 链路口径，本代不判）",
+  "records" : [ {
+    "scenarioId" : "S13",
+    "verdict" : "PASS",
+    "reasonCode" : null,
+    "assertions" : [ {
+      "name" : "四步全部经回调执行",
+      "ok" : true,
+      "detail" : "toolNames=[search_fault_manual, get_device_status, query_ticket, create_ticket_draft]"
+    }, {
+      "name" : "每步 status∈{OK,EMPTY}",
+      "ok" : true,
+      "detail" : "OK,OK,OK,OK"
+    }, {
+      "name" : "末步草稿 PENDING_APPROVAL",
+      "ok" : true,
+      "detail" : "draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73"
+    }, {
+      "name" : "双账同 traceId 且链账一致",
+      "ok" : true,
+      "detail" : "ledger=c8c218e6344b448cbe72873546321f5a record=c8c218e6344b448cbe72873546321f5a chain=c8c218e6344b448cbe72873546321f5a"
+    }, {
+      "name" : "链轴单链四跳",
+      "ok" : true,
+      "detail" : "hops=4"
+    } ],
+    "evidencePath" : "verify/s13-normal-chain.json",
+    "elapsedMs" : 121
+  }, {
+    "scenarioId" : "S14",
+    "verdict" : "PASS",
+    "reasonCode" : null,
+    "assertions" : [ {
+      "name" : "无身份→TOOL_DENIED_CONTEXT 且端口零调用",
+      "ok" : true,
+      "detail" : "reason=TOOL_DENIED_CONTEXT portCalls=0"
+    }, {
+      "name" : "无身份拒绝在台账零行（既有行为）",
+      "ok" : true,
+      "detail" : "ledgerRows=0"
+    }, {
+      "name" : "USER→TOOL_DENIED_ROLE 且数据端口零调用",
+      "ok" : true,
+      "detail" : "reason=TOOL_DENIED_ROLE portCalls=0"
+    }, {
+      "name" : "越权设备→TOOL_DENIED_SCOPE 且端口零调用",
+      "ok" : true,
+      "detail" : "reason=TOOL_DENIED_SCOPE portCalls=0"
+    }, {
+      "name" : "口径更正：create_ticket_draft 无 requireAdmin（matrix v7 forbiddenResultCodes）",
+      "ok" : true,
+      "detail" : "§5 该行「非 ADMIN 触发写面」在契约上落 DENIED 的三支取 CONTEXT/ROLE/SCOPE"
+    } ],
+    "evidencePath" : "verify/s14-auth-denial.json",
+    "elapsedMs" : 0
+  }, {
+    "scenarioId" : "S15",
+    "verdict" : "PASS",
+    "reasonCode" : null,
+    "assertions" : [ {
+      "name" : "status=EMPTY 且 items=[]",
+      "ok" : true,
+      "detail" : "{\"toolName\":\"search_fault_manual\",\"status\":\"EMPTY\",\"reasonCode\":\"TOOL_EMPTY\",\"message\":\"数据源可达但零命中（不是失败，也不是无权限）\",\"items\":[],\"totalCount\":0,\"elapsedMillis\":0,\"timeoutMillis\":3000,\"budgetGate\":\"NONE\",\"perTurn\":1,\"traceId\":\"570a7b181d054dbc9b23a33be6f6fb66\",\"requestId\":\"1f2cea92097b48cda50c2dd338ec15e6\"}"
+    }, {
+      "name" : "禁伪装 OK",
+      "ok" : true,
+      "detail" : "reason=TOOL_EMPTY"
+    } ],
+    "evidencePath" : "verify/s15-empty-search.json",
+    "elapsedMs" : 0
+  }, {
+    "scenarioId" : "S16",
+    "verdict" : "PASS",
+    "reasonCode" : null,
+    "assertions" : [ {
+      "name" : "回调不抛且回喂为结构化 JSON",
+      "ok" : true,
+      "detail" : "{\"toolName\":\"search_fault_manual\",\"status\":\"UNSUPPORTED\",\"reasonCode\":\"TOOL_DATA_UNAVAILABLE\",\"message\":\"工具未返回数据：治理面判定为 UNSUPPORTED/TOOL_DATA_UNAVAILABLE\",\"items\":[],\"totalCount\":0,\"elapsedMillis\":0,\"timeoutMillis\":3000,\"budgetGate\":\"NONE\",\"perTurn\":1,\"traceId\":\"af0d965fd82e4355b1b2ed6b92c531bc\",\"requestId\":\"4115987e9fc045c1a344ef8f03201d9a\"}"
+    }, {
+      "name" : "回喂体零内部细节",
+      "ok" : true,
+      "detail" : "泄漏命中=0 判据逐词扫描"
+    }, {
+      "name" : "模型轮次不放大（≤1）",
+      "ok" : true,
+      "detail" : "turns=1"
+    }, {
+      "name" : "模型面码与 HTTP 面码同源同值",
+      "ok" : true,
+      "detail" : "http=UNSUPPORTED/TOOL_DATA_UNAVAILABLE model=UNSUPPORTED/TOOL_DATA_UNAVAILABLE"
+    } ],
+    "evidencePath" : "verify/s16-fault-both-faces.json",
+    "elapsedMs" : 0
+  }, {
+    "scenarioId" : "S17",
+    "verdict" : "PASS",
+    "reasonCode" : null,
+    "assertions" : [ {
+      "name" : "两次同 draftId",
+      "ok" : true,
+      "detail" : "d1=DR-b8e4116e78172dbc1b4b6b3c1e7562ed d2=DR-b8e4116e78172dbc1b4b6b3c1e7562ed"
+    }, {
+      "name" : "第二次 reused=true",
+      "ok" : true,
+      "detail" : "{\"draftId\":\"DR-b8e4116e78172dbc1b4b6b3c1e7562ed\",\"status\":\"PENDING_APPROVAL\",\"reused\":true,\"faultWindowBucket\":499065,\"deviceIdentifier\":\"two-fixture-DV54\",\"faultCode\":\"D54-TCSA-A10-17\",\"sourceRef\":null}"
+    }, {
+      "name" : "attemptCount=1（执行记录面判定，禁重放）",
+      "ok" : true,
+      "detail" : "record.attemptCount=1；模型面不外显该键（桥接件不可见重试环）"
+    }, {
+      "name" : "库面净增恰 1 行",
+      "ok" : true,
+      "detail" : "before=0 after=1"
+    } ],
+    "evidencePath" : "verify/s17-idempotent-replay.json",
+    "elapsedMs" : 0
+  }, {
+    "scenarioId" : "S18",
+    "verdict" : "PASS",
+    "reasonCode" : null,
+    "assertions" : [ {
+      "name" : "REJECTED 首次裁决生效（200）",
+      "ok" : true,
+      "detail" : "code=SUCCESS effective=true（夹具码含运行位 944337）"
+    }, {
+      "name" : "状态转 REJECTED",
+      "ok" : true,
+      "detail" : "stored=REJECTED view=REJECTED"
+    }, {
+      "name" : "模型链零自动 APPROVED（I6）",
+      "ok" : true,
+      "detail" : "payloads=1"
+    }, {
+      "name" : "审批台账追加一行",
+      "ok" : true,
+      "detail" : "ledgerFile=E:\\AI\\project\\AI-Learning-two-lp\\M4-Java-ds\\docs\\evidence\\D54\\db\\approval-ledger-944337.jsonl rows=1"
+    }, {
+      "name" : "审计可回溯（auditTrail 非空）",
+      "ok" : true,
+      "detail" : "trailSize=1"
+    } ],
+    "evidencePath" : "verify/s18-approval-reject.json",
+    "elapsedMs" : 643
+  } ],
+  "summary" : {
+    "PASS" : 6,
+    "FAIL" : 0,
+    "BLOCKED" : 0,
+    "NOT_RUN" : 0
+  },
+  "boundaries" : [ "TicketApprovalWriter#persist 的 @Transactional 在本类直 new 形态下无代理生效，故 S18 只证双载体各自追加，不证原子性（原子性 NOT RUN）", "桩模型只脚本化模型决策，工具执行走真 DefaultToolCallingManager（零反射零 mock 框架）", "真模型（deepseek 在线）演示臂按 D-05 乙处置：NOT RUN", "S14 取 CONTEXT/ROLE/SCOPE 三支——matrix v7 对 create_ticket_draft 无 requireAdmin（forbiddenResultCodes 含 TOOL_DENIED_ROLE），故「非 ADMIN 写面必拒」不成立", "审批臂夹具码带运行位（RUN_TAG）：two_ticket_approval 只追加且本代未获授权对其做 DELETE，跨轮残行会让「同轴重放」命中上一轮裁决（run6/7/8 实测：首裁落 201、改判臂落 SUCCESS），属夹具形态而非生产路径（生产无草稿删除通道）。", "审批装配保留两条口径：approvalService()（多连接，暴露边界）与 approvalServiceShared()（单连接，对齐生产 @Transactional）。full-run1 实测多连接口径下重放臂 读不到前一条连接刚提交的行，二次 INSERT 撞 uk_two_ticket_approval_id； 单连接口径 6/6 绿。原子性本体仍 NOT RUN（无 Spring 事务代理）。" ],
+  "dbProbe" : {
+    "error" : "n/a",
+    "available" : true
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "arm" : "STUB",
+  "note" : "脚本化 ChatModel 返回体，非真模型输出；真模型演示臂 NOT RUN（D-05 乙）",
+  "chainId" : "d54cea314a96bbf448ddaa0f",
+  "hopCount" : 4,
+  "toolCalls" : [ {
+    "id" : "call-1",
+    "type" : "function",
+    "name" : "search_fault_manual",
+    "arguments" : {
+      "query" : "温度过高"
+    }
+  }, {
+    "id" : "call-2",
+    "type" : "function",
+    "name" : "get_device_status",
+    "arguments" : {
+      "deviceId" : "two-fixture-DV54"
+    }
+  }, {
+    "id" : "call-3",
+    "type" : "function",
+    "name" : "query_ticket",
+    "arguments" : {
+      "deviceIdentifier" : "two-fixture-DV54"
+    }
+  }, {
+    "id" : "call-4",
+    "type" : "function",
+    "name" : "create_ticket_draft",
+    "arguments" : {
+      "deviceIdentifier" : "two-fixture-DV54",
+      "faultCode" : "D54-TCSA-CHAIN",
+      "faultOccurredAt" : "2026-12-07T09:30:00Z",
+      "symptomSummary" : "主轴承温度过高伴异响-D54-TCSA-CHAIN"
+    }
+  } ]
+}

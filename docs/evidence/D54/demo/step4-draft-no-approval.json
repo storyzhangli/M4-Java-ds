@@ -1,0 +1,12 @@
+{
+  "shot": "镜头 4 + 镜头 6：草稿落库 PENDING_APPROVAL，链上零自动批准",
+  "reconLine": "DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1",
+  "draftId": "DR-1e1f0c752a97085d3f02b7eb06fc5a73",
+  "dbVersion": "9.7.0-commercial",
+  "draftRowStatus": "PENDING_APPROVAL",
+  "approvalRowsForThisDraft": 0,
+  "approvalRowsTotalInTable": 20,
+  "shot6PendingNoApproval": true,
+  "i6Statement": "演示脚本与测试链内均无任何 POST .../approval 的 APPROVE 调用（I6）",
+  "cleanupNote": "夹具行由 DB-3 归零；本步取证在清理之前完成"
+}

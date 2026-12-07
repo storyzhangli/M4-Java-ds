@@ -2,12 +2,15 @@ package com.zl.d54.tool.config;
 
 import com.zl.d54.tool.ToolCatalog;
 import com.zl.d54.tool.ToolInvokeService;
+import com.zl.d54.tool.callback.CatalogToolCallbackProvider;
 import com.zl.d54.tool.audit.ToolExecutionRecordLedger;
 import com.zl.d54.tool.config.ToolBudgetGuard;
 import com.zl.d54.tool.config.ToolProperties;
 import com.zl.d54.tool.config.ToolRetryPolicy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.SmartInitializingSingleton;
@@ -61,6 +64,15 @@ public final class ToolRegistrationGuard implements SmartInitializingSingleton {
     private volatile ToolBudgetGuard attached;
     private volatile ToolRetryPolicy attachedRetry;
     private volatile ToolExecutionRecordLedger attachedRecords;
+
+    /**  第六方对账产出：模型侧挂载名集（未挂载＝空集，禁把它读成"契约也无工具"）。 */
+    private volatile Set<String> mountedNames = Set.of();
+
+    /**  容器内 {@code ToolCallbackProvider} Bean 只读快照（I10 计数守卫留痕）。 */
+    private volatile int providerBeanCount;
+
+    /** 已装配 bean 中命中 {@code Disabled*} 前缀的工具适配器名（抢注前置信号）。 */
+    private final List<String> disabledAdapterBeans = new ArrayList<>();
 
     public ToolRegistrationGuard(ApplicationContext context, ToolCatalog catalog,
                                  ObjectProvider<ToolInvokeService> invokeServiceProvider,
@@ -130,6 +142,15 @@ public final class ToolRegistrationGuard implements SmartInitializingSingleton {
             service.attachRetryPolicy(retry);
             service.attachExecutionRecordLedger(records);
         }
+        // ==== 第六方对账 + I10 挂载面守卫（§4 裁决三/裁决八、§11 A7）====
+        // 为什么必须在这里而不是新装配类里做：本组件已是"完成期唯一的工具侧对账点"，
+        // 再开一个 SmartInitializingSingleton 会出现两闸时序不确定（谁先炸看不出因果）。
+        boolean modelFacing = context.getEnvironment()
+                .getProperty("app.tool.model-facing", Boolean.class, false);
+        MountFacts facts = collectMountFacts();
+        this.mountedNames = facts.mounted();
+        this.providerBeanCount = facts.providerImplClasses().size();
+        verifyMount(modelFacing, catalog.names(), facts, disabledAdapterBeans);
         //  A12：日志面扩三字段（重试上界 / 写面硬顶 / 记录账落点）。
         // 刻意<b>不打</b>入参与异常原文——注入异常文案只允许留在测试进程内存与 evidence 件。
         LOG.info("tool_registration_guard_ok catalog={} executors={} annotatedDeclared={} "
@@ -141,6 +162,121 @@ public final class ToolRegistrationGuard implements SmartInitializingSingleton {
                 guard.maxInvocationsPerWindow(), guard.windowMillis(), guard.acquireWaitMillis(),
                 guard.chainBudgetMillis(), retry.maxAttempts(),
                 ToolRetryPolicy.DB_WRITE_ATTEMPTS_HARD_CAP, records.file());
+        LOG.info("tool_model_facing_mount modelFacing={} providerCount={} mounted={} "
+                        + "callbackBeans={} disabledAdapterBeans={}",
+                modelFacing, facts.providerImplClasses().size(), facts.mounted(),
+                facts.callbackBeanCount(), disabledAdapterBeans);
+    }
+
+    /**  模型侧挂载名集（未挂载＝空集）。 */
+    public Set<String> mountedToolNames() {
+        return mountedNames;
+    }
+
+    /**  容器内 provider Bean 计数（I10 断言对象）。 */
+    public int providerBeanCount() {
+        return providerBeanCount;
+    }
+
+    /**  挂载面只读取证快照（Bean 计数 + 实现类简名 + 直挂 ToolCallback Bean 数 + 挂载名集）。 */
+    private MountFacts collectMountFacts() {
+        String[] providerNames = context.getBeanNamesForType(ToolCallbackProvider.class);
+        List<String> implClasses = new ArrayList<>();
+        Set<String> mounted = new TreeSet<>();
+        for (String beanName : providerNames) {
+            Object bean;
+            try {
+                bean = context.getBean(beanName);
+            } catch (RuntimeException e) {
+                implClasses.add("<unresolvable:" + beanName + '>');
+                continue;
+            }
+            if (bean == null) {
+                continue;
+            }
+            implClasses.add(ClassUtils.getUserClass(bean.getClass()).getSimpleName());
+            if (bean instanceof ToolCallbackProvider provider) {
+                ToolCallback[] callbacks = provider.getToolCallbacks();
+                if (callbacks != null) {
+                    for (ToolCallback callback : callbacks) {
+                        if (callback != null && callback.getToolDefinition() != null) {
+                            mounted.add(callback.getToolDefinition().name());
+                        }
+                    }
+                }
+            }
+        }
+        int directCallbacks = context.getBeanNamesForType(ToolCallback.class).length;
+        return new MountFacts(List.copyOf(implClasses), Set.copyOf(mounted), directCallbacks);
+    }
+
+    /** 挂载面事实载体（纯数据，供单测直接构造双臂）。 */
+    public record MountFacts(List<String> providerImplClasses, Set<String> mounted,
+                             int callbackBeanCount) {
+    }
+
+    /**
+     * 第六方对账 + Disabled 抢注守卫 + I10 唯一权威守卫（纯判定面，无 Spring 依赖）。
+     *
+     * <p>四条不变量，缺一即启动失败：</p>
+     * <ol>
+     * <li><b>开关与装配互锁</b>：{@code model-facing=true} 必须恰有一枚 provider Bean；
+     *     {@code model-facing=false} 必须零 provider Bean——后者专治"绕过开关直接
+     *     {@code @Bean} 投放"，那是九代治理最省事的旁路形态（裁决八）。</li>
+     * <li><b>实现类白名单</b>：provider 实现类简名必须是
+     *     {@link CatalogToolCallbackProvider}（字符串式/扫描式第二权威一律拒）。</li>
+     * <li><b>挂载名集 == 契约名集</b>（裁决三）：双向差集任一非空即红。</li>
+     * <li><b>抢注前置信号</b>：已装配 bean 中不得出现 {@code Disabled*} 工具适配器，
+     *     也不得出现直挂的 {@code ToolCallback} Bean（后者会让
+     *     {@code ToolCallingAutoConfiguration#toolCallbackResolver} 按类型收集到
+     *     第二份实现，正是重名 {@code @Tool} 抢注入模型的通道）。</li>
+     * </ol>
+     */
+    public static void verifyMount(boolean modelFacing, Set<String> catalogNames,
+                                   MountFacts facts, List<String> disabledBeans) {
+        if (facts.callbackBeanCount() != 0) {
+            throw new IllegalStateException("TOOL_MOUNT_INVALID: 容器内出现直挂 ToolCallback "
+                    + "Bean（数=" + facts.callbackBeanCount() + "），自动装配的 resolver 会把它们"
+                    + "一并收进权威集，形成第二权威（I10）——工具只能经 CatalogToolCallbackProvider 挂载");
+        }
+        if (!disabledBeans.isEmpty()) {
+            throw new IllegalStateException("TOOL_MOUNT_INVALID: 已装配 bean 中出现降级保留件 "
+                    + disabledBeans + "——它与现役适配器同名（F06/F07），一旦被扫描式注册抢注，"
+                    + "模型侧症状是「工具能调但恒返 UNAVAILABLE」（裁决三）");
+        }
+        List<String> bad = new ArrayList<>();
+        for (String impl : facts.providerImplClasses()) {
+            if (!CatalogToolCallbackProvider.class.getSimpleName().equals(impl)) {
+                bad.add(impl);
+            }
+        }
+        if (!bad.isEmpty()) {
+            throw new IllegalStateException("TOOL_MOUNT_INVALID: 容器内存在非桥接 provider "
+                    + bad + "（桥接件唯一实现=" + CatalogToolCallbackProvider.class.getSimpleName()
+                    + "）——第二个 provider 即第二个工具权威（I10/T-L 否决线）");
+        }
+        if (modelFacing && facts.providerImplClasses().isEmpty()) {
+            throw new IllegalStateException("TOOL_MOUNT_INVALID: app.tool.model-facing=true "
+                    + "但容器内无 provider Bean——开关与装配脱钩，模型侧实际零工具却自称已接通");
+        }
+        if (!modelFacing && !facts.providerImplClasses().isEmpty()) {
+            throw new IllegalStateException("TOOL_MOUNT_INVALID: app.tool.model-facing=false "
+                    + "却存在 provider Bean " + facts.providerImplClasses()
+                    + "——绕过双闸的投放即旁路装配（默认零差异承诺失效）");
+        }
+        if (!modelFacing) {
+            return; // 未开模型面：零挂载即正确态，不做名集比对（禁为此误红）
+        }
+        Set<String> declared = new TreeSet<>(catalogNames);
+        Set<String> mounted = new TreeSet<>(facts.mounted());
+        if (!declared.equals(mounted)) {
+            Set<String> onlyCatalog = new TreeSet<>(declared);
+            onlyCatalog.removeAll(mounted);
+            Set<String> onlyMounted = new TreeSet<>(mounted);
+            onlyMounted.removeAll(declared);
+            throw new IllegalStateException("TOOL_MOUNT_INVALID: 挂载集与契约集不等（契约有而未挂载="
+                    + onlyCatalog + "，挂载有而契约无=" + onlyMounted + "）");
+        }
     }
 
     /** 已挂载的闸实例（诊断与启动臂断言用；未装配 service 时同样可读）。 */
@@ -230,6 +366,10 @@ public final class ToolRegistrationGuard implements SmartInitializingSingleton {
             Class<?> type = ClassUtils.getUserClass(bean.getClass());
             if (type.getName() == null || !type.getName().startsWith(ADAPTER_PACKAGE)) {
                 continue;
+            }
+            //  同一趟扫描顺带采集降级件装配信号（禁另开一遍 getBean 遍历）。
+            if (type.getSimpleName().startsWith("Disabled")) {
+                disabledAdapterBeans.add(beanName + '#' + type.getSimpleName());
             }
             for (Method m : type.getDeclaredMethods()) {
                 Tool tool = m.getAnnotation(Tool.class);

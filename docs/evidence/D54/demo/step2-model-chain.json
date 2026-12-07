@@ -1,0 +1,61 @@
+{
+  "shot": "镜头 1 + 镜头 2：一次对话请求，工具序列由模型返回体决定",
+  "arm": "STUB",
+  "armNote": "脚本化 ChatModel 返回体，非真模型输出；真模型演示臂 NOT RUN（D-05 乙）",
+  "chainId": "d54c3dc2296b53884164bf00",
+  "modelToolCalls": [
+    {
+      "type": "function",
+      "name": "search_fault_manual",
+      "id": "call-1"
+    },
+    {
+      "type": "function",
+      "name": "get_device_status",
+      "id": "call-2"
+    },
+    {
+      "type": "function",
+      "name": "query_ticket",
+      "id": "call-3"
+    },
+    {
+      "type": "function",
+      "name": "create_ticket_draft",
+      "id": "call-4"
+    }
+  ],
+  "executedHops": [
+    {
+      "status": "OK",
+      "traceId": "acec0996568e43e5950eb0ffcdc219f6",
+      "toolName": "search_fault_manual",
+      "reasonCode": "TOOL_OK",
+      "seq": 1
+    },
+    {
+      "status": "OK",
+      "traceId": "acf548a1d77249a48202b4939eeb8033",
+      "toolName": "get_device_status",
+      "reasonCode": "TOOL_OK",
+      "seq": 2
+    },
+    {
+      "status": "OK",
+      "traceId": "18bfc263bf654cbab9e55aa1982edcaf",
+      "toolName": "query_ticket",
+      "reasonCode": "TOOL_OK",
+      "seq": 3
+    },
+    {
+      "status": "OK",
+      "traceId": "279fdb6c75e948c694f94a16f0ce33bc",
+      "toolName": "create_ticket_draft",
+      "reasonCode": "TOOL_OK",
+      "seq": 4
+    }
+  ],
+  "hopCount": 4,
+  "orderFromModelNotScript": true,
+  "realLoopManager": "DefaultToolCallingManager（真件，零 mock 框架，禁手工调 callback）"
+}

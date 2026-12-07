@@ -1,0 +1,46 @@
+{
+  "scenario" : "S13",
+  "payloads" : [ "{\"toolName\":\"search_fault_manual\",\"status\":\"OK\",\"reasonCode\":\"TOOL_OK\",\"message\":\"工具执行成功，命中 2 条\",\"items\":[{\"seq\":1,\"title\":\"row-1\"},{\"seq\":2,\"title\":\"row-2\"}],\"totalCount\":2,\"elapsedMillis\":0,\"timeoutMillis\":3000,\"budgetGate\":\"NONE\",\"perTurn\":1,\"traceId\":\"40fa1497332a476fafe3b7d05e79bee0\",\"requestId\":\"9c046ab1b8dd4b629c392bbd483c49f2\"}", "{\"toolName\":\"get_device_status\",\"status\":\"OK\",\"reasonCode\":\"TOOL_OK\",\"message\":\"工具执行成功，命中 1 条\",\"items\":[{\"status\":\"RUNNING\",\"temperatureC\":84,\"deviceIdentifier\":\"two-fixture-DV54\"}],\"totalCount\":1,\"elapsedMillis\":1,\"timeoutMillis\":3000,\"budgetGate\":\"NONE\",\"perTurn\":2,\"traceId\":\"ee07e04c81fc4f8f9a99964cfd6341d2\",\"requestId\":\"9110b591c48e4e28a97ae463309cf070\"}", "{\"toolName\":\"query_ticket\",\"status\":\"OK\",\"reasonCode\":\"TOOL_OK\",\"message\":\"工具执行成功，命中 1 条\",\"items\":[{\"ticketRef\":\"CAND-0123456789ab\"}],\"totalCount\":1,\"elapsedMillis\":0,\"timeoutMillis\":3000,\"budgetGate\":\"NONE\",\"perTurn\":3,\"traceId\":\"19aacc895d3f4e5eb1adef2198caf837\",\"requestId\":\"c7eb2a5b6c994cd0bfa7ceade3524f56\"}", "{\"toolName\":\"create_ticket_draft\",\"status\":\"OK\",\"reasonCode\":\"TOOL_OK\",\"message\":\"工具执行成功，命中 1 条\",\"items\":[{\"draftId\":\"DR-1e1f0c752a97085d3f02b7eb06fc5a73\",\"status\":\"PENDING_APPROVAL\",\"reused\":false,\"faultWindowBucket\":499065,\"deviceIdentifier\":\"two-fixture-DV54\",\"faultCode\":\"D54-TCSA-A10-13\",\"sourceRef\":null}],\"totalCount\":1,\"elapsedMillis\":34,\"timeoutMillis\":3000,\"budgetGate\":\"NONE\",\"perTurn\":4,\"traceId\":\"c8c218e6344b448cbe72873546321f5a\",\"requestId\":\"fac33caca28e4ba9867d4d7487ddc6a2\"}" ],
+  "chainId" : "d54cf70e04a1275a4a6997e0",
+  "hops" : [ {
+    "ts" : 1796660256629,
+    "chainId" : "d54cf70e04a1275a4a6997e0",
+    "seq" : 1,
+    "toolName" : "search_fault_manual",
+    "status" : "OK",
+    "reasonCode" : "TOOL_OK",
+    "traceId" : "40fa1497332a476fafe3b7d05e79bee0",
+    "requestId" : "9c046ab1b8dd4b629c392bbd483c49f2",
+    "elapsedMillis" : 0
+  }, {
+    "ts" : 1796660256635,
+    "chainId" : "d54cf70e04a1275a4a6997e0",
+    "seq" : 2,
+    "toolName" : "get_device_status",
+    "status" : "OK",
+    "reasonCode" : "TOOL_OK",
+    "traceId" : "ee07e04c81fc4f8f9a99964cfd6341d2",
+    "requestId" : "9110b591c48e4e28a97ae463309cf070",
+    "elapsedMillis" : 1
+  }, {
+    "ts" : 1796660256641,
+    "chainId" : "d54cf70e04a1275a4a6997e0",
+    "seq" : 3,
+    "toolName" : "query_ticket",
+    "status" : "OK",
+    "reasonCode" : "TOOL_OK",
+    "traceId" : "19aacc895d3f4e5eb1adef2198caf837",
+    "requestId" : "c7eb2a5b6c994cd0bfa7ceade3524f56",
+    "elapsedMillis" : 0
+  }, {
+    "ts" : 1796660256679,
+    "chainId" : "d54cf70e04a1275a4a6997e0",
+    "seq" : 4,
+    "toolName" : "create_ticket_draft",
+    "status" : "OK",
+    "reasonCode" : "TOOL_OK",
+    "traceId" : "c8c218e6344b448cbe72873546321f5a",
+    "requestId" : "fac33caca28e4ba9867d4d7487ddc6a2",
+    "elapsedMillis" : 34
+  } ]
+}

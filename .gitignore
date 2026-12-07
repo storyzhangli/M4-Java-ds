@@ -64,3 +64,11 @@ Thumbs.db
 # （D50–D53 各 1 件，见 evidence/D53/git/tracked-ledgers.txt）<b>不执行 git rm --cached</b>——
 # 那会改写前代提交内容，属 L1 未授权动作。
 /D53/D53_TTLAFR/docs/temp_docs/
+# D54(A16/D-04乙)：D54 模块级 temp_docs 防误提交（第 7 次制度化）。
+# 本轮实测新增事实：D54 骨架基线提交 cb903bd 本身已把 tool-ledger.jsonl 刷进版本库
+# （git ls-files 命中 D54/D54_ToolCalling_SA/docs/temp_docs/D54/tool-ledger.jsonl，
+#  HEAD 6605 B / 磁盘 6616 B，差 11 B 恰为 11 行的 CRLF 归一化量，core.autocrlf=true，
+#  故本代测试零写入、零内容变更）。gitignore 对已跟踪文件无效——出库须
+#  git rm --cached，属 D-04 丙案（L1 仓库写），本轮未获授权，故只补本代行阻断
+#  后续新增，并把历史 5 件（D50–D54）登记为遗留事项。
+/D54/D54_ToolCalling_SA/docs/temp_docs/

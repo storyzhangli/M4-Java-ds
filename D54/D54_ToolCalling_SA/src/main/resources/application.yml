@@ -52,6 +52,26 @@ spring:
         - 408
         - 409
         - 422
+    # ==== 新增（§4 裁决九 B2）：模型侧工具异常禁以消息形态回喂 ====
+    # 依据 spring-ai-autoconfigure-model-tool 1.1.8 的
+    # META-INF/spring-configuration-metadata.json 原文：
+    #   key          = spring.ai.tools.throw-exception-on-error
+    #   defaultValue = false
+    #   description  = If true, tool calling errors are thrown as exceptions ...
+    #                  If false, errors are converted to messages and sent back to
+    #                  the AI model, allowing it to process and respond to the error
+    # 本仓此前对该键零声明，即走框架默认 false。false 的两个后果都直接命中需求②
+    # 「检查无无限 Agent 循环」：
+    #   ① 异常原文转消息回喂，可能带出表名 / SQL 片段 / 端口类名，击穿 D53 脱敏纪律；
+    #   ② 模型拿到错误文本后倾向再发一轮 tool_calls，而这轮重发生在
+    #      chain-budget-millis 与 max-attempts 之外——预算三轴只管得到
+    #      ToolInvokeService 的调用次数，管不到"模型再决定一次"。
+    # 故显式钉 true（值写死、不用占位符：这是安全语义，不是运维可调阈值），
+    # 使异常回到调用方既有的 catch (RuntimeException) + ModelCallRecorder.failure()。
+    # 桥接件另以 B1「call() 永不 throw、只出结构化 JSON」兜底，两闸独立成立
+    # （T-K 三断言件级定位见 evidence/D54/test/）。
+    tools:
+      throw-exception-on-error: true
 
 # --------------------------------------------------------------------------
 # MyBatis-Plus 3.5.x 配置（D15_PLUS 新增）
@@ -439,3 +459,18 @@ app:
     # 工具执行记录账落点（§4 裁决三）：观测副本，<b>独立文件</b>；
     # 权威 21 列台账 ledger-path（tool-ledger.jsonl）不扩列、不改序（I5）。
     exec-record-path: docs/temp_docs/D54/tool-exec-record.jsonl
+
+    # ==== 新增：模型面挂载双闸之一（§4 裁决二末段、D-02 甲）====
+    # 与 app.tool.enabled <b>串联</b>：两者同时为 true 才装配
+    # CatalogToolCallbackProvider（@ConditionalOnProperty 多 name 即 all-match，
+    # 禁写成两条重复注解——重复不可靠，症状是"关了一个键仍挂载"的漏闸）。
+    # 默认 false = 模型侧零工具，DeepSeekAiChatService#buildModelOptions 逐字返回
+    # 原 options 对象，与 D53 终态零差异（§15-1 硬判据、冒烟臂①）。
+    # 取值源说明：本键只被条件注解消费，<b>不进</b> ToolProperties——
+    # 该 Bean 的 ignoreUnknownFields 为 Spring 默认 true，未映射键不参与校验，
+    # 已由启动臂②③实证（若为此扩 ToolProperties 即无必要地扩公共配置面）。
+    # 不等式口径：本键不参与 §5.2 统一不等式，它不引入新的等待时间轴，
+    # 只决定"模型是否看得见 7 枚工具"；模型侧重发风险由上面
+    # spring.ai.tools.throw-exception-on-error 与桥接件 B1 承接。
+    # 开启前置：app.tool.enabled=true 且 app.ai.mode=deepseek（否则无模型出口）。
+    model-facing: ${APP_TOOL_MODEL_FACING:false}

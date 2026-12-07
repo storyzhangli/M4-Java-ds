@@ -1,0 +1,39 @@
+DB-3 cleanup deletedRows=2 residualAfterCleanup=0 pattern=D54-TCSA-%（禁全表 DELETE）
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1
+DB-2 faultCode=D54-TCSA-A10-17 countBefore=0 countAfter=1 draftId=DR-b8e4116e78172dbc1b4b6b3c1e7562ed reused2nd=true ledgerRows=2
+DB-3 cleanup deletedRows=3 residualAfterCleanup=0 pattern=D54-TCSA-%（禁全表 DELETE）
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1
+DB-2 faultCode=D54-TCSA-A10-17 countBefore=0 countAfter=1 draftId=DR-b8e4116e78172dbc1b4b6b3c1e7562ed reused2nd=true ledgerRows=2
+DB-3 cleanup deletedRows=3 residualAfterCleanup=0 pattern=D54-TCSA-%（禁全表 DELETE）
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1
+DB-2 faultCode=D54-TCSA-A10-17 countBefore=0 countAfter=1 draftId=DR-b8e4116e78172dbc1b4b6b3c1e7562ed reused2nd=true ledgerRows=2
+DB-3 cleanup deletedRows=3 residualAfterCleanup=0 pattern=D54-TCSA-%（禁全表 DELETE）
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1
+DB-2 faultCode=D54-TCSA-A10-17 countBefore=0 countAfter=1 draftId=DR-b8e4116e78172dbc1b4b6b3c1e7562ed reused2nd=true ledgerRows=2
+DB-3 cleanup deletedRows=2 residualAfterCleanup=0 pattern=D54-TCSA-%（禁全表 DELETE）
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1
+DB-2 faultCode=D54-TCSA-A10-17 countBefore=0 countAfter=1 draftId=DR-b8e4116e78172dbc1b4b6b3c1e7562ed reused2nd=true ledgerRows=2
+DB-3 cleanup deletedRows=2 residualAfterCleanup=0 pattern=D54-TCSA-%（禁全表 DELETE）
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1
+DB-2 faultCode=D54-TCSA-A10-17 countBefore=0 countAfter=1 draftId=DR-b8e4116e78172dbc1b4b6b3c1e7562ed reused2nd=true ledgerRows=2
+DB-3 cleanup deletedRows=2 residualAfterCleanup=0 pattern=D54-TCSA-%（禁全表 DELETE）
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1
+DB-2 faultCode=D54-TCSA-A10-17 countBefore=0 countAfter=1 draftId=DR-b8e4116e78172dbc1b4b6b3c1e7562ed reused2nd=true ledgerRows=2
+DB-3 cleanup deletedRows=2 residualAfterCleanup=0 pattern=D54-TCSA-%（禁全表 DELETE）
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1
+DB-2 faultCode=D54-TCSA-A10-17 countBefore=0 countAfter=1 draftId=DR-b8e4116e78172dbc1b4b6b3c1e7562ed reused2nd=true ledgerRows=2
+DB-3 cleanup deletedRows=2 residualAfterCleanup=0 pattern=D54-TCSA-%（禁全表 DELETE）
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1
+DB-2 faultCode=D54-TCSA-A10-17 countBefore=0 countAfter=1 draftId=DR-b8e4116e78172dbc1b4b6b3c1e7562ed reused2nd=true ledgerRows=2
+DB-3 cleanup deletedRows=2 residualAfterCleanup=0 pattern=D54-TCSA-%（禁全表 DELETE）
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1
+DB-2 faultCode=D54-TCSA-A10-17 countBefore=0 countAfter=1 draftId=DR-b8e4116e78172dbc1b4b6b3c1e7562ed reused2nd=true ledgerRows=2
+DB-3 cleanup deletedRows=2 residualAfterCleanup=0 pattern=D54-TCSA-%（禁全表 DELETE）
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1
+DB-2 faultCode=D54-TCSA-A10-17 countBefore=0 countAfter=1 draftId=DR-b8e4116e78172dbc1b4b6b3c1e7562ed reused2nd=true ledgerRows=2
+DB-3 cleanup deletedRows=2 residualAfterCleanup=0 pattern=D54-TCSA-%（禁全表 DELETE）
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1
+DB-2 faultCode=D54-TCSA-A10-17 countBefore=0 countAfter=1 draftId=DR-b8e4116e78172dbc1b4b6b3c1e7562ed reused2nd=true ledgerRows=2
+DB-3 cleanup deletedRows=3 residualAfterCleanup=0 pattern=D54-TCSA-%（禁全表 DELETE）
+DB-1 faultCode=D54-TCSA-A10-13 countBefore=0 countAfter=1 draftId=DR-1e1f0c752a97085d3f02b7eb06fc5a73 rowCountByKey=1

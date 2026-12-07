@@ -1,0 +1,83 @@
+# D54 git 工作区终态（追加件，非覆盖；命令：git status --porcelain -uall）
+# 采集时刻：2026-12-08，晚于 .gitignore 追加与两份 proj_docs 落盘，故 M 数由 porcelain-after.txt 的 5 变为 6
+# 硬熔断面零命中核对：pom.xml=0 / tool-catalog(json|schema|matrix)=0 / logback=1 / Disabled*Adapter=0 / 台账列定义件=0
+
+## M（已跟踪并修改，6 件）
+ M .gitignore
+ M D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/e2e/E2eScenario.java
+ M D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/e2e/E2eScenarioRunner.java
+ M D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/service/DeepSeekAiChatService.java
+ M D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/tool/config/ToolRegistrationGuard.java
+ M D54/D54_ToolCalling_SA/src/main/resources/application.yml
+
+## ??（未跟踪新增，66 行；按目录归类）
+?? D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/tool/callback/CatalogBackedToolCallback.java
+?? D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/tool/callback/CatalogToolCallbackProvider.java
+?? D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/tool/config/ToolCallbackConfiguration.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/D54StartupWiringTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/D54TestKit.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/ToolContractConsistencyTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/ToolFailureClassifierTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/ToolRetryLoopServiceTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/audit/ToolExecRecordLedgerTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/callback/CatalogCallbackInvokeTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/callback/ModelFaceDbAcceptanceTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/callback/ModelFacingSmokeTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/callback/MountSetGuardTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/callback/StubModelToolLoopTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/config/ToolConfigValidationTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/config/ToolRetryPolicyTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/fault/D54DbTimeoutSideEffectTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/fault/D54FaultInjectionTestConfiguration.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/fault/FaultInjectingToolPortExecutor.java
+?? docs/evidence/D54/chain/chain-trace.jsonl
+?? docs/evidence/D54/chain/negative-empty.jsonl
+?? docs/evidence/D54/chain/negative-fault-model-face.jsonl
+?? docs/evidence/D54/db/approval-ledger-944312.jsonl
+?? docs/evidence/D54/db/approval-ledger-944317.jsonl
+?? docs/evidence/D54/db/approval-ledger-944318.jsonl
+?? docs/evidence/D54/db/approval-ledger-944320.jsonl
+?? docs/evidence/D54/db/approval-ledger-944325.jsonl
+?? docs/evidence/D54/db/approval-ledger-944328.jsonl
+?? docs/evidence/D54/db/approval-ledger-literal-944312.jsonl
+?? docs/evidence/D54/db/approval-ledger-literal-944317.jsonl
+?? docs/evidence/D54/db/approval-ledger-literal-944318.jsonl
+?? docs/evidence/D54/db/approval-ledger-literal-944320.jsonl
+?? docs/evidence/D54/db/approval-ledger-literal-944325.jsonl
+?? docs/evidence/D54/db/approval-ledger-literal-944328.jsonl
+?? docs/evidence/D54/db/approval-ledger-literal.jsonl
+?? docs/evidence/D54/db/approval-ledger.jsonl
+?? docs/evidence/D54/db/approval-literal-gate.txt
+?? docs/evidence/D54/db/db-recon.txt
+?? docs/evidence/D54/demo/step1-mount.json
+?? docs/evidence/D54/demo/step2-model-chain.json
+?? docs/evidence/D54/demo/step3-dual-ledger.json
+?? docs/evidence/D54/demo/step4-draft-no-approval.json
+?? docs/evidence/D54/demo/stub-tool-calls-raw.json
+?? docs/evidence/D54/demo/transcript.md
+?? docs/evidence/D54/fault/timeout-side-effect-db.jsonl
+?? docs/evidence/D54/git/porcelain-after.txt
+?? docs/evidence/D54/git/tracked-temp-docs.txt
+?? docs/evidence/D54/iteration_records/D54_state_R01.md
+?? docs/evidence/D54/scan/baseline.md
+?? docs/evidence/D54/scan/dep-tree-full.txt
+?? docs/evidence/D54/startup/mount-log-line.txt
+?? docs/evidence/D54/startup/second-provider-rejected.txt
+?? docs/evidence/D54/startup/u12-default-options.txt
+?? docs/evidence/D54/test/surefire-summary.md
+?? docs/evidence/D54/verify/acceptance-checklist.md
+?? docs/evidence/D54/verify/catalog-appendix.md
+?? docs/evidence/D54/verify/e2e-toolcalling-report.json
+?? docs/evidence/D54/verify/s13-normal-chain.json
+?? docs/evidence/D54/verify/s14-auth-denial.json
+?? docs/evidence/D54/verify/s15-empty-search.json
+?? docs/evidence/D54/verify/s16-fault-both-faces.json
+?? docs/evidence/D54/verify/s17-idempotent-replay.json
+?? docs/evidence/D54/verify/s18-approval-reject.json
+?? docs/evidence/D54/verify/scenario-summary.txt
+?? "docs/proj_docs/D54/D54-01_ToolCalling\351\230\266\346\256\265\351\252\214\346\224\266\345\205\250\351\207\217\344\277\241\346\201\257\344\270\216\346\223\215\344\275\234.md"
+?? "docs/proj_docs/D54/D54-02_ToolCalling\351\252\214\346\224\266\345\256\236\350\267\265\346\214\207\345\215\227\344\270\216\346\274\224\347\244\272\350\204\232\346\234\254\346\211\213\345\206\214.md"
+
+## 分组小结
+- 主源 M：4 件（e2e 两件 + service 一件 + tool\config 一件）+ 配置 M：application.yml 1 件 + 仓根 M：.gitignore 1 件
+- 新增未跟踪：桥接 3 件（tool\callback\ 2 件 + tool\config\ToolCallbackConfiguration.java）、测试族 16 件、证据与文档件

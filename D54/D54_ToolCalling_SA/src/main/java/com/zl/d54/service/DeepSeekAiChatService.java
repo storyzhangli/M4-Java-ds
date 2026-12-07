@@ -10,6 +10,7 @@ import com.zl.d54.service.AiChatService;
 import com.zl.d54.service.ChatInvocation;
 import com.zl.d54.service.StreamChunk;
 import com.zl.d54.service.ThinkingSettings;
+import com.zl.d54.tool.callback.CatalogToolCallbackProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -21,6 +22,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.deepseek.DeepSeekAssistantMessage;
 import org.springframework.ai.deepseek.DeepSeekChatOptions;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -69,6 +71,28 @@ public class DeepSeekAiChatService implements AiChatService {
      * 可由应用级配置 app.ai.thinking.reasoner-model 或 AI_REASONER_MODEL 覆盖。
      */
     private final String reasonerModel;
+
+    /**
+     *  模型面工具挂载集（可选装配，未开即 null）。
+     *
+     * <p>只在 {@code app.tool.enabled=true ∧ app.tool.model-facing=true} 时由
+     * {@code ToolCallbackConfiguration} 产出并被注入。用<b>可选 setter</b> 而非改构造器：
+     * 构造器签名 {@code (ChatModel, AiProperties)} 是前代在册形态（且被
+     * {@code D54DbTimeoutSideEffectTest} 等直接构造使用），扩参即改公共契约（L1 面）；
+     * 本字段不参与构造期不变量，缺省 null 即"零工具"，与 D53 终态逐字段等价。</p>
+     */
+    private volatile CatalogToolCallbackProvider modelFacingToolCallbacks;
+
+    /** 注入挂载集（{@code required = false}：开关未开时 Bean 不存在，容器仍须能起）。 */
+    @Autowired(required = false)
+    public void setModelFacingToolCallbacks(CatalogToolCallbackProvider provider) {
+        this.modelFacingToolCallbacks = provider;
+    }
+
+    /** 诊断面：当前是否已挂载模型侧工具（文档与 T-L 断言用）。 */
+    public boolean isModelFacingMounted() {
+        return modelFacingToolCallbacks != null;
+    }
 
     public DeepSeekAiChatService(
             ChatModel chatModel,
@@ -351,9 +375,36 @@ public class DeepSeekAiChatService implements AiChatService {
 
     /**
      * 按请求构造模型覆盖选项；1.1.8 仅支持模型级开关，不存在 effort 字段，故此处只设置 model。
+     *
+     * <p><b> 本方法是 D54 桥接层的唯一注入点</b>（§4 裁决七：制定轮"挂
+     * {@code ChatClient:77}"的形态被行级实测推翻——演示链走
+     * {@code chat(ChatInvocation, ThinkingSettings)} 的 {@code chatModel.call(prompt)}，
+     * 根本不经 ChatClient）。它是 {@code :187/:216/:246/:261} 四个带 options 出口的
+     * 唯一产地，改这一处即覆盖四点，<b>无需</b>动 ChatClient 构造（未授权面）。</p>
+     *
+     * <p><b>零差异承诺（§15-1 硬判据）</b>：挂载集未注入（双闸任一为 false）时
+     * <b>逐字返回原表达式结果</b>——不调 {@code beginChain()}、不建工具列表，
+     * 返回对象的 {@code getToolCallbacks()}/{@code getToolNames()} 恒空。</p>
+     *
+     * <p><b>刻意只注入 {@code toolCallbacks}，不注入 {@code toolNames}</b>：
+     * 字符串式挂载会经自动装配的 {@code SpringBeanToolCallbackResolver} 回落到
+     * bean 扫描，正中 F06/F07 重名 {@code @Tool} 抢注（I10/§13 死路 18）。</p>
+     *
+     * <p><b>有意不覆盖的三个出口</b>：{@code chat(String)}、{@code chat(ChatInvocation)}、
+     * {@code streamChat(String)} 的 {@code Prompt} 不带 options，保持零工具是<b>受意的
+     * 设计边界</b>（它们服务 D44–D52 既有对话业务，注入即扩面），并由 T-L 负向断言钉死。</p>
      */
     private DeepSeekChatOptions buildModelOptions(String effectiveModel) {
-        return DeepSeekChatOptions.builder().model(effectiveModel).build();
+        CatalogToolCallbackProvider provider = this.modelFacingToolCallbacks;
+        if (provider == null) {
+            return DeepSeekChatOptions.builder().model(effectiveModel).build();
+        }
+        // 链轴起点：一次模型请求 = 一条 chainId，本请求内工具回调各跳归入该链。
+        provider.beginChain();
+        return DeepSeekChatOptions.builder()
+                .model(effectiveModel)
+                .toolCallbacks(List.of(provider.getToolCallbacks()))
+                .build();
     }
 
     private String effectiveModel(ThinkingSettings settings) {

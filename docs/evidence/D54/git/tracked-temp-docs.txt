@@ -1,0 +1,13 @@
+HEAD 中已入库的模块级 temp_docs 件（A16 遗留台账，D54 为第 7 件且系骨架基线自带）
+命令：& git ls-files -- "*docs/temp_docs/*"
+core.autocrlf=true（无 .gitattributes）
+
+D50/D50_TSAID/docs/temp_docs/D50/tool-ledger.jsonl
+D51/D51_WODAIK/docs/temp_docs/D51/tool-ledger.jsonl
+D52/D52_MAAA/docs/temp_docs/D52/tool-ledger.jsonl
+D53/D53_TTLAFR/docs/temp_docs/D53/tool-ledger.jsonl
+D54/D54_ToolCalling_SA/docs/temp_docs/D54/tool-ledger.jsonl
+
+处置：本轮按 D-04 乙只补 .gitignore D54 行；git rm --cached 会改写前代提交内容，
+属 L1 未授权，未执行。D54 件字节对照：HEAD=6605 B / 磁盘=6616 B，
+差 11 B = 该件 11 行的 LF→CRLF 归一化量（git diff HEAD 该件为空 → 内容零变更）。

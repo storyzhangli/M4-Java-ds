@@ -1,0 +1,25 @@
+S18b REJECT=APPROVAL_ARGS_INVALID(4003) effective=false | 对照 REJECTED=APPROVAL_IDEMPOTENT_REPLAY(201) stored=PENDING_APPROVAL
+S18b 四臂实测：REJECT(非法)=APPROVAL_ARGS_INVALID | 首裁=SUCCESS/REJECTED | 同轴重放=APPROVAL_IDEMPOTENT_REPLAY/REJECTED | 改判冲突=APPROVAL_ALREADY_DECIDED/REJECTED
+夹具码=D54-TCSA-A10-18B-944317（含运行位，跨轮不互染）
+注①：审批台账文件按运行位隔离——Ledger 只追加，复用同一文件会把上一轮残行计入本轮计数（run9 首跑即因此假红）。
+注②（机理）：run8 的「改判臂落 SUCCESS」并非生产缺陷，而是跨轮残行组合：夹具按 fault_code 删草稿行后同键重建 → 草稿回到 PENDING_APPROVAL，而 two_ticket_approval 未清（本代未获授权对该表 DML）→ 同人同草稿的APPROVED 于是成为该草稿的合法首裁。生产侧无草稿删除通道，该组合不可达；本轮已用运行位消除，并在质量报告登记为夹具边界。
+S18b 四臂实测：REJECT(非法)=APPROVAL_ARGS_INVALID | 首裁=SUCCESS/REJECTED | 同轴重放=APPROVAL_IDEMPOTENT_REPLAY/REJECTED | 改判冲突=APPROVAL_ALREADY_DECIDED/REJECTED
+夹具码=D54-TCSA-A10-18B-944318（含运行位，跨轮不互染）
+注①：审批台账文件按运行位隔离——Ledger 只追加，复用同一文件会把上一轮残行计入本轮计数（run9 首跑即因此假红）。
+注②（机理）：run8 的「改判臂落 SUCCESS」并非生产缺陷，而是跨轮残行组合：夹具按 fault_code 删草稿行后同键重建 → 草稿回到 PENDING_APPROVAL，而 two_ticket_approval 未清（本代未获授权对该表 DML）→ 同人同草稿的APPROVED 于是成为该草稿的合法首裁。生产侧无草稿删除通道，该组合不可达；本轮已用运行位消除，并在质量报告登记为夹具边界。
+S18b 四臂实测：REJECT(非法)=APPROVAL_ARGS_INVALID | 首裁=SUCCESS/REJECTED | 同轴重放=APPROVAL_IDEMPOTENT_REPLAY/REJECTED | 改判冲突=APPROVAL_ALREADY_DECIDED/REJECTED
+夹具码=D54-TCSA-A10-18B-944320（含运行位，跨轮不互染）
+注①：审批台账文件按运行位隔离——Ledger 只追加，复用同一文件会把上一轮残行计入本轮计数（run9 首跑即因此假红）。
+注②（机理）：run8 的「改判臂落 SUCCESS」并非生产缺陷，而是跨轮残行组合：夹具按 fault_code 删草稿行后同键重建 → 草稿回到 PENDING_APPROVAL，而 two_ticket_approval 未清（本代未获授权对该表 DML）→ 同人同草稿的APPROVED 于是成为该草稿的合法首裁。生产侧无草稿删除通道，该组合不可达；本轮已用运行位消除，并在质量报告登记为夹具边界。
+S18b 四臂实测：REJECT(非法)=APPROVAL_ARGS_INVALID | 首裁=SUCCESS/REJECTED | 同轴重放=APPROVAL_IDEMPOTENT_REPLAY/REJECTED | 改判冲突=APPROVAL_ALREADY_DECIDED/REJECTED
+夹具码=D54-TCSA-A10-18B-944325（含运行位，跨轮不互染）
+注①：审批台账文件按运行位隔离——Ledger 只追加，复用同一文件会把上一轮残行计入本轮计数（run9 首跑即因此假红）。
+注②（机理）：run8 的「改判臂落 SUCCESS」并非生产缺陷，而是跨轮残行组合：夹具按 fault_code 删草稿行后同键重建 → 草稿回到 PENDING_APPROVAL，而 two_ticket_approval 未清（本代未获授权对该表 DML）→ 同人同草稿的APPROVED 于是成为该草稿的合法首裁。生产侧无草稿删除通道，该组合不可达；本轮已用运行位消除，并在质量报告登记为夹具边界。
+S18b 四臂实测：REJECT(非法)=APPROVAL_ARGS_INVALID | 首裁=SUCCESS/REJECTED | 同轴重放=APPROVAL_IDEMPOTENT_REPLAY/REJECTED | 改判冲突=APPROVAL_ALREADY_DECIDED/REJECTED
+夹具码=D54-TCSA-A10-18B-944328（含运行位，跨轮不互染）
+注①：审批台账文件按运行位隔离——Ledger 只追加，复用同一文件会把上一轮残行计入本轮计数（run9 首跑即因此假红）。
+注②（机理）：run8 的「改判臂落 SUCCESS」并非生产缺陷，而是跨轮残行组合：夹具按 fault_code 删草稿行后同键重建 → 草稿回到 PENDING_APPROVAL，而 two_ticket_approval 未清（本代未获授权对该表 DML）→ 同人同草稿的APPROVED 于是成为该草稿的合法首裁。生产侧无草稿删除通道，该组合不可达；本轮已用运行位消除，并在质量报告登记为夹具边界。
+S18b 四臂实测：REJECT(非法)=APPROVAL_ARGS_INVALID | 首裁=SUCCESS/REJECTED | 同轴重放=APPROVAL_IDEMPOTENT_REPLAY/REJECTED | 改判冲突=APPROVAL_ALREADY_DECIDED/REJECTED
+夹具码=D54-TCSA-A10-18B-944337（含运行位，跨轮不互染）
+注①：审批台账文件按运行位隔离——Ledger 只追加，复用同一文件会把上一轮残行计入本轮计数（run9 首跑即因此假红）。
+注②（机理）：run8 的「改判臂落 SUCCESS」并非生产缺陷，而是跨轮残行组合：夹具按 fault_code 删草稿行后同键重建 → 草稿回到 PENDING_APPROVAL，而 two_ticket_approval 未清（本代未获授权对该表 DML）→ 同人同草稿的APPROVED 于是成为该草稿的合法首裁。生产侧无草稿删除通道，该组合不可达；本轮已用运行位消除，并在质量报告登记为夹具边界。

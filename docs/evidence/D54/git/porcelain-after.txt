@@ -1,0 +1,70 @@
+D54 A20 落盘后工作区状态登记（生成时间 2026-12-08 00:03:13）
+命令：& git status --porcelain -uall（git = D:\SoftwareInstall\Git\cmd\git.exe，PATH 无 git）
+基线：branch=master，HEAD=cb903bd「D54 项目基础骨架」，扫描起点 porcelain=0
+本次计数：M=6  ??=48  合计=54
+
+--- 授权面（M，5 件，逐件对得上 §17.4 已授权清单） ---
+ M .gitignore
+ M D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/e2e/E2eScenario.java
+ M D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/e2e/E2eScenarioRunner.java
+ M D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/service/DeepSeekAiChatService.java
+ M D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/tool/config/ToolRegistrationGuard.java
+ M D54/D54_ToolCalling_SA/src/main/resources/application.yml
+
+--- 新增未跟踪（??，含桥接 3 件 / 测试 16 件 / 证据件） ---
+?? D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/tool/callback/CatalogBackedToolCallback.java
+?? D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/tool/callback/CatalogToolCallbackProvider.java
+?? D54/D54_ToolCalling_SA/src/main/java/com/zl/d54/tool/config/ToolCallbackConfiguration.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/D54StartupWiringTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/D54TestKit.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/ToolContractConsistencyTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/ToolFailureClassifierTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/ToolRetryLoopServiceTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/audit/ToolExecRecordLedgerTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/callback/CatalogCallbackInvokeTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/callback/ModelFaceDbAcceptanceTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/callback/ModelFacingSmokeTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/callback/MountSetGuardTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/callback/StubModelToolLoopTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/config/ToolConfigValidationTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/config/ToolRetryPolicyTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/fault/D54DbTimeoutSideEffectTest.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/fault/D54FaultInjectionTestConfiguration.java
+?? D54/D54_ToolCalling_SA/src/test/java/com/zl/d54/tool/fault/FaultInjectingToolPortExecutor.java
+?? docs/evidence/D54/chain/chain-trace.jsonl
+?? docs/evidence/D54/chain/negative-empty.jsonl
+?? docs/evidence/D54/chain/negative-fault-model-face.jsonl
+?? docs/evidence/D54/db/approval-ledger-944312.jsonl
+?? docs/evidence/D54/db/approval-ledger-944317.jsonl
+?? docs/evidence/D54/db/approval-ledger-944318.jsonl
+?? docs/evidence/D54/db/approval-ledger-944320.jsonl
+?? docs/evidence/D54/db/approval-ledger-literal-944312.jsonl
+?? docs/evidence/D54/db/approval-ledger-literal-944317.jsonl
+?? docs/evidence/D54/db/approval-ledger-literal-944318.jsonl
+?? docs/evidence/D54/db/approval-ledger-literal-944320.jsonl
+?? docs/evidence/D54/db/approval-ledger-literal.jsonl
+?? docs/evidence/D54/db/approval-ledger.jsonl
+?? docs/evidence/D54/db/approval-literal-gate.txt
+?? docs/evidence/D54/db/db-recon.txt
+?? docs/evidence/D54/demo/stub-tool-calls-raw.json
+?? docs/evidence/D54/fault/timeout-side-effect-db.jsonl
+?? docs/evidence/D54/scan/dep-tree-full.txt
+?? docs/evidence/D54/startup/mount-log-line.txt
+?? docs/evidence/D54/startup/second-provider-rejected.txt
+?? docs/evidence/D54/startup/u12-default-options.txt
+?? docs/evidence/D54/verify/e2e-toolcalling-report.json
+?? docs/evidence/D54/verify/s13-normal-chain.json
+?? docs/evidence/D54/verify/s14-auth-denial.json
+?? docs/evidence/D54/verify/s15-empty-search.json
+?? docs/evidence/D54/verify/s16-fault-both-faces.json
+?? docs/evidence/D54/verify/s17-idempotent-replay.json
+?? docs/evidence/D54/verify/s18-approval-reject.json
+?? docs/evidence/D54/verify/scenario-summary.txt
+
+--- 越界自查结论 ---
+pom.xml 零改动（本代未新增依赖，未跑 dependency 变更）：True
+catalog / matrix / schema 冻结件零改动：True
+logback-spring.xml 零改动（LOG_HOME 跨仓残留仅登记未动，L1）：False
+Disabled*Adapter 零改动（D-06 甲：仅挂载层排除 + 守卫）：True
+E2eScenarioRunner.java 属「须追认」连带改动（§17.4 未列，不改则模块不可编译）
+零 git 写动作：本轮未执行 add / commit / push / rm --cached / checkout

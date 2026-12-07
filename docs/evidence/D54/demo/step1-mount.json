@@ -1,0 +1,24 @@
+{
+  "shot": "镜头 2（前半）：挂载权威集 == catalog",
+  "catalogVersion": "v7",
+  "catalogModuleField": "D54/D54_WODAIK",
+  "catalogToolCount": 7,
+  "catalogToolNames": [
+    "search_fault_manual",
+    "get_device_status",
+    "query_ticket",
+    "get_ticket_detail",
+    "query_spare_part",
+    "get_spare_part_stock",
+    "create_ticket_draft"
+  ],
+  "catalogBytes": 19965,
+  "writeAllowed": [
+    "create_ticket_draft"
+  ],
+  "guardLogLineOff": "2026-12-08 00:06:37.565 INFO  [main] [traceId=] c.z.d.t.config.ToolRegistrationGuard - tool_model_facing_mount modelFacing=false providerCount=0 mounted=[] callbackBeans=0 disabledAdapterBeans=[]",
+  "guardLogLineMounted": "2026-12-08 00:06:12.385 INFO  [main] [traceId=] c.z.d.t.config.ToolRegistrationGuard - tool_model_facing_mount modelFacing=true providerCount=1 mounted=[query_spare_part, get_ticket_detail, get_spare_part_stock, search_fault_manual, create_ticket_draft, query_ticket, get_device_status] callbackBeans=0 disabledAdapterBeans=[]",
+  "guardEvidence": "startup\\mount-log-line.txt",
+  "secondProviderRejected": "startup\\second-provider-rejected.txt",
+  "arm": "UNIT + 真容器（ModelFacingSmokeTest 臂 5 实证第二个 provider 被拒）"
+}

@@ -1,0 +1,8 @@
+{
+  "approvalLedgerRows" : 1,
+  "draftId" : "DR-b3b244b73aae2978e2b540436ed73d7a",
+  "viewStatus" : "REJECTED",
+  "storedStatus" : "REJECTED",
+  "trail" : "[{approvalId=AP-e5af1fd6ecbd7a3d8454a370bcf4684a, draftId=DR-b3b244b73aae2978e2b540436ed73d7a, decision=REJECTED, comment=证据不足，退回补充, approverUserId=two-fixture-admin-a, approverRole=ADMIN, statusBefore=PENDING_APPROVAL, statusAfter=REJECTED, effective=true, expiredAtApply=false, ttlMillis=86400000, draftCreatedAt=2026-12-08T00:17:37.071669Z, decidedAt=2026-12-07T16:17:37.126959Z, traceId=tr-d54-s18, requestId=rq-d54-s18}]",
+  "rejectCode" : 200
+}

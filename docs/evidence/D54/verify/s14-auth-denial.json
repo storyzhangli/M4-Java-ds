@@ -1,0 +1,5 @@
+{
+  "contextArm" : "{\"toolName\":\"create_ticket_draft\",\"status\":\"DENIED\",\"reasonCode\":\"TOOL_DENIED_CONTEXT\",\"message\":\"缺少服务端可信身份，工具未执行（模型侧不可自证身份）\",\"items\":[],\"totalCount\":0,\"attemptCount\":0}",
+  "roleArm" : "{\"toolName\":\"query_ticket\",\"status\":\"DENIED\",\"reasonCode\":\"TOOL_DENIED_ROLE\",\"message\":\"工具未返回数据：治理面判定为 DENIED/TOOL_DENIED_ROLE\",\"items\":[],\"totalCount\":0,\"elapsedMillis\":2,\"timeoutMillis\":3000,\"budgetGate\":\"NONE\",\"perTurn\":1,\"traceId\":\"d7622f0294934b129cf6232a697b020e\",\"requestId\":\"4f84cf45d73843c59e39984d52c55143\"}",
+  "scopeArm" : "{\"toolName\":\"get_device_status\",\"status\":\"DENIED\",\"reasonCode\":\"TOOL_DENIED_SCOPE\",\"message\":\"工具未返回数据：治理面判定为 DENIED/TOOL_DENIED_SCOPE\",\"items\":[],\"totalCount\":0,\"elapsedMillis\":1,\"timeoutMillis\":3000,\"budgetGate\":\"NONE\",\"perTurn\":1,\"traceId\":\"3c606552467941878544a4d246dc49eb\",\"requestId\":\"fccbadf6e4bc4caabda8aebd54393db7\"}"
+}
